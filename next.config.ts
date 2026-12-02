@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { gatewayOrigin } from "./src/config/apiuri";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -15,8 +17,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/:path*",
-        destination: "http://app-alb-1347922990.ap-northeast-2.elb.amazonaws.com/api/:path*",
+        source: "/api/:path((?!auth).*)",
+        destination: `${gatewayOrigin()}/api/:path`,
       },
     ];
   },

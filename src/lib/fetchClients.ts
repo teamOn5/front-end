@@ -1,0 +1,117 @@
+import type { ApiResponse } from "@/types/response/apiResponse";
+
+type QueryValue = string | number | boolean | null | undefined;
+
+export type ClientRequest = {
+  params?: Record<string, QueryValue>;
+  headers?: HeadersInit;
+  signal?: AbortSignal;
+  timeout?: number;
+};
+
+const CONNECT_FAILURE_MESSAGE = "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+
+function isAbsoluteUrl(url: string) {
+  return /^https?:\/\//i.test(url);
+}
+
+function queryString(params?: Record<string, QueryValue>) {
+  if (!params) return "";
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === "") continue;
+    search.append(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+function buildUrl(baseUrl: string, path: string, params?: Record<string, QueryValue>) {
+  const search = queryString(params);
+  if (isAbsoluteUrl(path)) return `${path}${search}`;
+  const base = baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${base}${normalized}${search}`;
+}
+
+function headerRecord(input?: HeadersInit): Record<string, string> {
+  if (!input) return {};
+  if (input instanceof Headers) return Object.fromEntries(input.entries());
+  if (Array.isArray(input)) return Object.fromEntries(input);
+  return { ...input };
+}
+
+function isApiBody<T>(value: unknown): value is ApiResponse<T> {
+  if (!value || typeof value !== "object") return false;
+  const body = value as Record<string, unknown>;
+  return typeof body.status === "number" && typeof body.code === "string";
+}
+
+function failure<T>(status: number, code: string, message: string): ApiResponse<T> {
+  return { status, code, message, data: null, errors: null };
+}
+
+export function createFetchClient(baseUrl: string) {
+  async function request<T>(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    body?: unknown,
+    options: ClientRequest = {}
+  ): Promise<ApiResponse<T>> {
+    if (!baseUrl && !isAbsoluteUrl(path)) {
+      return failure(0, "CLIENT0000", "API 주소가 설정되지 않았습니다.");
+    }
+
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      ...headerRecord(options.headers),
+    };
+    const controller = new AbortController();
+    const timeout = options.timeout;
+    const timer =
+      timeout && timeout > 0 ? setTimeout(() => controller.abort(), timeout) : undefined;
+    if (options.signal) {
+      options.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    }
+
+    const init: RequestInit = {
+      method,
+      headers,
+      signal: controller.signal,
+    };
+    if (body !== undefined && method !== "GET") {
+      init.body = JSON.stringify(body);
+      headers["Content-Type"] = "application/json";
+    }
+
+    try {
+      const response = await fetch(buildUrl(baseUrl, path, options.params), init);
+      const parsed: unknown = await response.json().catch(() => undefined);
+      if (isApiBody<T>(parsed)) return parsed;
+      if (!response.ok) {
+        return failure(response.status, "CLIENT4000", "요청에 실패했습니다.");
+      }
+      return {
+        status: response.status,
+        code: "CLIENT2000",
+        message: "",
+        data: (parsed ?? null) as T | null,
+        errors: null,
+      };
+    } catch {
+      return failure(0, "CLIENT0001", CONNECT_FAILURE_MESSAGE);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  return {
+    get: <T>(path: string, options?: ClientRequest) => request<T>("GET", path, undefined, options),
+    post: <T>(path: string, body?: unknown, options?: ClientRequest) =>
+      request<T>("POST", path, body, options),
+  };
+}
+
+export function isSuccess<T>(response: ApiResponse<T>) {
+  return response.status >= 200 && response.status < 300 && response.data !== null;
+}

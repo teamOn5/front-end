@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-primary: #d92d57;
+  --brand-subtle: #fff0f4;
+  --brand-border: #f4ccd7;
+  --status-live: #ef4058;
+  --surface-default: #ffffff;
+  --surface-subtle: #f6f7f5;
+  --surface-inverse: #1c201e;
+  --border-default: #e3e7e4;
+  --text-primary: #1c201e;
+  --text-secondary: #6d756f;
+  --text-on-media: #ffffff;
+  --text-on-primary: #ffffff;
+  --reaction-primary: #f48aa3;
+  --space-page: 64px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-pill: 999px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-brand-border: var(--brand-border);
+  --color-status-live: var(--status-live);
+  --color-surface: var(--surface-default);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-line: var(--border-default);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-on-media: var(--text-on-media);
+  --color-on-primary: var(--text-on-primary);
+  --color-reaction: var(--reaction-primary);
+  --font-sans: var(--font-noto);
+  --font-display: var(--font-inter);
+  --radius-pill: var(--radius-pill);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface-default);
+  color: var(--text-primary);
+  font-family: var(--font-noto), "Noto Sans KR", sans-serif;
 }
