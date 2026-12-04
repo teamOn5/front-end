@@ -1,5 +1,5 @@
-import { mockOk } from "@/mocks/apiResponse";
-import { MOCK_SELLER_ACCOUNT_UUID, mockMyProfile, mockSellerProfile } from "@/mocks/user";
+import { mockOk } from "@/service/mockOk";
+import { MOCK_SELLER_ACCOUNT_UUID, mockMyProfile, mockSellerProfile } from "./profileData";
 
 import type { ProfilePort } from "./profilePort";
 

@@ -1,5 +1,5 @@
-import { mockOk } from "@/mocks/apiResponse";
-import { mockMyShops } from "@/mocks/shops";
+import { mockOk } from "@/service/mockOk";
+import { mockMyShops } from "./shopData";
 
 import type { ShopPort } from "./shopPort";
 

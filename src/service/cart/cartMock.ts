@@ -1,5 +1,5 @@
-import { mockOk } from "@/mocks/apiResponse";
-import { mockCartSummary } from "@/mocks/cart";
+import { mockOk } from "@/service/mockOk";
+import { mockCartSummary } from "./cartData";
 
 import type { CartPort } from "./cartPort";
 

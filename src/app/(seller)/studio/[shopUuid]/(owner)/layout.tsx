@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
-import { OwnerOnly } from "@/components/seller/common/templates/OwnerOnly";
+import { OwnerOnly } from "@/components/seller/studio/OwnerOnly";
 
 type OwnerLayoutProps = {
   children: ReactNode;

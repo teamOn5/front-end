@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { Badge } from "@/components/shared/atoms/Badge";
-import { Icon } from "@/components/shared/atoms/Icon";
+import { Badge } from "@/components/shared/ui/Badge";
+import { Icon } from "@/components/shared/ui/Icon";
 import { sellerLinks, studioHref } from "@/config/seller/navigation";
 import { apiMode } from "@/lib/apiMode";
 import { readSession } from "@/lib/session";
-import { MOCK_SELLER_ACCOUNT_UUID } from "@/mocks/user";
+import { MOCK_SELLER_ACCOUNT_UUID } from "@/service/profile/profileData";
 import { shopService } from "@/service/shop";
 
 /**

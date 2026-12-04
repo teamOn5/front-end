@@ -1,5 +1,5 @@
-import { mockOk } from "@/mocks/apiResponse";
-import { mockCategories } from "@/mocks/categories";
+import { mockOk } from "@/service/mockOk";
+import { mockCategories } from "./categoryData";
 
 import type { CategoryPort } from "./categoryPort";
 
