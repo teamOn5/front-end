@@ -1,0 +1,27 @@
+import { Logo } from "@/components/shared/atoms/Logo";
+import { companyInfo } from "@/config/user/footer";
+
+import { CustomerCenterCard } from "../molecules/CustomerCenterCard";
+import { FooterLinks } from "../molecules/FooterLinks";
+
+/** 유저 공통 푸터. 항상 같고, 링크는 모달로 연다. */
+export function UserFooter() {
+  return (
+    <footer className="border-t border-line-soft bg-surface px-5 py-8 sm:px-6 lg:px-10 lg:py-10">
+      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <Logo />
+        <FooterLinks />
+      </div>
+
+      <div className="flex flex-col gap-6 pt-6 sm:pt-8 md:flex-row md:items-start md:justify-between">
+        <div className="flex min-w-0 flex-col gap-1.5 text-xs leading-5 break-keep text-neutral-700">
+          <p className="font-semibold text-neutral">{companyInfo.headline}</p>
+          <p>{companyInfo.registration}</p>
+          <p>{companyInfo.address}</p>
+          <p className="mt-2 font-mono text-xs text-neutral-500">{companyInfo.copyright}</p>
+        </div>
+        <CustomerCenterCard />
+      </div>
+    </footer>
+  );
+}

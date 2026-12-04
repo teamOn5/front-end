@@ -7,12 +7,12 @@
 
 자료 출처
 
-| 자료 | 위치 | 기준 |
-| --- | --- | --- |
+| 자료           | 위치                                              | 기준                                          |
+| -------------- | ------------------------------------------------- | --------------------------------------------- |
 | 팀 저장소 17개 | GitHub `teamOn5` (사본: `C:\livepick-team-repos`) | develop 브랜치 (없으면 main), 2026-12-04 오전 |
-| 디자인 | `LIVE PICK 디자인.zip` | PNG 88장 |
-| 참고 구조 | `lgcns-dev-7th-fe-main.zip` → `lgcns-fe-next` | Next.js 16 예제 |
-| 정책 | 팀에서 확정한 정책 | 2026-12-03, 12-04 |
+| 디자인         | `LIVE PICK 디자인.zip`                            | PNG 88장                                      |
+| 참고 구조      | `lgcns-dev-7th-fe-main.zip` → `lgcns-fe-next`     | Next.js 16 예제                               |
+| 정책           | 팀에서 확정한 정책                                | 2026-12-03, 12-04                             |
 
 목차
 
@@ -35,44 +35,44 @@
 - 프론트는 **Next.js 16 (App Router) + React 19 + Tailwind 4 + next-auth**로 만든다.
 - 화면 사용자는 세 종류다.
 
-| 사용자 | 하는 일 | 대표 화면 |
-| --- | --- | --- |
-| 구매자 (USER) | 라이브·숏폼 시청, 상품 구매, 쇼핑몰 구독, 쿠폰, 문의 | 홈, 라이브 상세, 숏폼, 상품 상세, 장바구니, 주문, 마이페이지 |
-| 판매자 (OWNER / STAFF) | 쇼핑몰 운영, 상품·라이브·쿠폰·주문·문의 관리 | 판매자 STUDIO 대시보드 |
-| 플랫폼 관리자 (ADMIN) | 입점 심사, 카테고리 관리 | 관리자 대시보드 |
+| 사용자                 | 하는 일                                              | 대표 화면                                                    |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
+| 구매자 (USER)          | 라이브·숏폼 시청, 상품 구매, 쇼핑몰 구독, 쿠폰, 문의 | 홈, 라이브 상세, 숏폼, 상품 상세, 장바구니, 주문, 마이페이지 |
+| 판매자 (OWNER / STAFF) | 쇼핑몰 운영, 상품·라이브·쿠폰·주문·문의 관리         | 판매자 STUDIO 대시보드                                       |
+| 플랫폼 관리자 (ADMIN)  | 입점 심사, 카테고리 관리                             | 관리자 대시보드                                              |
 
 ---
 
 ## 2. 팀 저장소와 서비스 지도
 
-| 저장소 | 역할 | 진행 정도 (develop) | 프론트 관련 화면 |
-| --- | --- | --- | --- |
-| `front-end` | 프론트엔드 | 테스트용 화면 + 로그인 연결 | 전체 |
-| `gateway-server` | 입구. 라우팅, 토큰 확인 | 동작 | 모든 요청 |
-| `eureka` | 서비스 등록소 | 동작 | - |
-| `common-module` (main) | 공통 응답·에러·이벤트 | 동작 | 응답 형식 |
-| `auth-service` | 회원가입, 로그인, 토큰, OTP | API 있음 | 로그인, 회원가입, 찾기 |
-| `user-service` (`user-profile-service`) | 프로필 | API 있음 | 마이페이지, 개인정보 수정 |
-| `shop-service` | 쇼핑몰, 구독, 공지, 사업자 정보, 직원 | API 있음 | 스토어 홈, 판매자 대시보드, 구독 |
-| `product-service` | 상품, 재고 | 빈 저장소 | 상품 상세, 상품 관리 |
-| `category-service` | 카테고리 | API 있음 | 홈 카테고리, 관리자 |
-| `coupon-service` | 쿠폰 발급·사용 | API 일부 | 쿠폰함, 판매자 쿠폰, 라이브 쿠폰 |
-| `live-service` | 라이브 방송, 예약, 라이브 쿠폰·상품 | API 가장 많음 | 홈, 라이브 목록·상세, 판매자 라이브 |
-| `shortform-service` | 숏폼 | 도메인만 | 숏폼 목록·뷰어, 판매자 숏폼 |
-| `order-service` | 주문, 결제 연동 | 조회 API + 이벤트 설계 | 장바구니, 주문, 주문 내역, 판매자 주문 |
-| `notification-service` | 알림 | 도메인만 | 알림 목록, 알림 설정 |
-| `.github` | 이슈·PR 템플릿 | - | - |
-| `test-service`, `test-service2` | 연습용 | - | 없음 |
+| 저장소                                  | 역할                                  | 진행 정도 (develop)         | 프론트 관련 화면                       |
+| --------------------------------------- | ------------------------------------- | --------------------------- | -------------------------------------- |
+| `front-end`                             | 프론트엔드                            | 테스트용 화면 + 로그인 연결 | 전체                                   |
+| `gateway-server`                        | 입구. 라우팅, 토큰 확인               | 동작                        | 모든 요청                              |
+| `eureka`                                | 서비스 등록소                         | 동작                        | -                                      |
+| `common-module` (main)                  | 공통 응답·에러·이벤트                 | 동작                        | 응답 형식                              |
+| `auth-service`                          | 회원가입, 로그인, 토큰, OTP           | API 있음                    | 로그인, 회원가입, 찾기                 |
+| `user-service` (`user-profile-service`) | 프로필                                | API 있음                    | 마이페이지, 개인정보 수정              |
+| `shop-service`                          | 쇼핑몰, 구독, 공지, 사업자 정보, 직원 | API 있음                    | 스토어 홈, 판매자 대시보드, 구독       |
+| `product-service`                       | 상품, 재고                            | 빈 저장소                   | 상품 상세, 상품 관리                   |
+| `category-service`                      | 카테고리                              | API 있음                    | 홈 카테고리, 관리자                    |
+| `coupon-service`                        | 쿠폰 발급·사용                        | API 일부                    | 쿠폰함, 판매자 쿠폰, 라이브 쿠폰       |
+| `live-service`                          | 라이브 방송, 예약, 라이브 쿠폰·상품   | API 가장 많음               | 홈, 라이브 목록·상세, 판매자 라이브    |
+| `shortform-service`                     | 숏폼                                  | 도메인만                    | 숏폼 목록·뷰어, 판매자 숏폼            |
+| `order-service`                         | 주문, 결제 연동                       | 조회 API + 이벤트 설계      | 장바구니, 주문, 주문 내역, 판매자 주문 |
+| `notification-service`                  | 알림                                  | 도메인만                    | 알림 목록, 알림 설정                   |
+| `.github`                               | 이슈·PR 템플릿                        | -                           | -                                      |
+| `test-service`, `test-service2`         | 연습용                                | -                           | 없음                                   |
 
 아직 저장소가 없는 기능
 
-| 기능 | 현재 상황 |
-| --- | --- |
+| 기능           | 현재 상황                                                            |
+| -------------- | -------------------------------------------------------------------- |
 | 결제 (payment) | order-service 문서에 "payment 모듈"로 나온다. 토스페이먼츠 사용 예정 |
-| 장바구니 | order-service 주문 출처(`CART`)로만 나온다. API 없음 |
-| 배송지 주소록 | order-service 문서상 user-service 소유. 아직 API 없음 |
-| 1:1 문의, 리뷰 | 알림 종류(`INQUIRY_*`)에만 나온다. 담당 서비스 미정 |
-| 정산 | 화면만 만든다 |
+| 장바구니       | order-service 주문 출처(`CART`)로만 나온다. API 없음                 |
+| 배송지 주소록  | order-service 문서상 user-service 소유. 아직 API 없음                |
+| 1:1 문의, 리뷰 | 알림 종류(`INQUIRY_*`)에만 나온다. 담당 서비스 미정                  |
+| 정산           | 화면만 만든다                                                        |
 
 ---
 
@@ -86,17 +86,17 @@
 
 게이트웨이 라우팅 (develop)
 
-| 경로 | 서비스 |
-| --- | --- |
-| `/api/v1/auth/**` | auth |
-| `/api/v1/profiles/**` | user-profile |
-| `/api/v1/shops/**`, `/api/shop/**`, `/api/shops/**` | shop |
-| `/api/v1/lives/**`, `/api/v1/seller/shops/*/lives/**` | live |
-| `/api/v1/orders/**`, `/api/v1/seller/shops/*/orders/**` | order |
-| `/api/v1/products/**` | product |
-| `/api/v1/shortforms/**` | shortform |
-| `/api/v1/categories/**` | category |
-| `/api/v1/coupons/**` | coupon |
+| 경로                                                         | 서비스       |
+| ------------------------------------------------------------ | ------------ |
+| `/api/v1/auth/**`                                            | auth         |
+| `/api/v1/profiles/**`                                        | user-profile |
+| `/api/v1/shops/**`, `/api/shop/**`, `/api/shops/**`          | shop         |
+| `/api/v1/lives/**`, `/api/v1/seller/shops/*/lives/**`        | live         |
+| `/api/v1/orders/**`, `/api/v1/seller/shops/*/orders/**`      | order        |
+| `/api/v1/products/**`                                        | product      |
+| `/api/v1/shortforms/**`                                      | shortform    |
+| `/api/v1/categories/**`                                      | category     |
+| `/api/v1/coupons/**`                                         | coupon       |
 | `/api/v1/notifications/**`, `/api/v1/admin/notifications/**` | notification |
 
 ### 3-2. 로그인과 인증
@@ -122,7 +122,7 @@
   "status": 200,
   "code": "COMMON2000",
   "message": "성공",
-  "data": { },
+  "data": {},
   "errors": null,
   "timestamp": "2026-12-04T01:00:00.000Z"
 }
@@ -142,14 +142,14 @@
 
 ### 4-1. auth-service — 회원가입·로그인
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| POST | `/api/v1/auth/signup` | 구매자 회원가입 | 회원가입 |
-| POST | `/api/v1/auth/login` | 로그인 | 로그인 |
-| POST | `/api/v1/auth/refresh` | 토큰 갱신 | (자동) |
-| POST | `/api/v1/auth/logout` | 로그아웃 | 헤더, 마이페이지 |
-| POST | `/api/v1/auth/otp` | 메일 인증번호 발급 | 회원가입, 찾기 |
-| POST | `/api/v1/auth/otp/verify` | 인증번호 확인 | 회원가입, 찾기 |
+| 메서드 | 경로                      | 용도               | 화면             |
+| ------ | ------------------------- | ------------------ | ---------------- |
+| POST   | `/api/v1/auth/signup`     | 구매자 회원가입    | 회원가입         |
+| POST   | `/api/v1/auth/login`      | 로그인             | 로그인           |
+| POST   | `/api/v1/auth/refresh`    | 토큰 갱신          | (자동)           |
+| POST   | `/api/v1/auth/logout`     | 로그아웃           | 헤더, 마이페이지 |
+| POST   | `/api/v1/auth/otp`        | 메일 인증번호 발급 | 회원가입, 찾기   |
+| POST   | `/api/v1/auth/otp/verify` | 인증번호 확인      | 회원가입, 찾기   |
 
 - 회원가입 입력: `loginId`, `password`, `email`, `nickname`, `displayName`, `contact`
 - 로그인 입력: `loginId`, `password`
@@ -158,10 +158,10 @@
 
 ### 4-2. user-service — 프로필
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/profiles/me` | 내 프로필 | 유저 대시보드, 헤더 |
-| PATCH | `/api/v1/profiles/me` | 프로필 수정 | 개인정보 수정 |
+| 메서드 | 경로                  | 용도        | 화면                |
+| ------ | --------------------- | ----------- | ------------------- |
+| GET    | `/api/v1/profiles/me` | 내 프로필   | 유저 대시보드, 헤더 |
+| PATCH  | `/api/v1/profiles/me` | 프로필 수정 | 개인정보 수정       |
 
 - 응답: `accountUuid`, `nickname`, `displayName`, `imageRef`, `gradeLabel`, `contact`
 - 수정 가능: `nickname`, `displayName`, `imageRef`, `contact` (`gradeLabel`은 표시용, 수정 안 됨)
@@ -171,26 +171,26 @@
 
 사용자용
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/shop/list` | 쇼핑몰 목록 | 검색 결과, 브랜드 |
-| GET | `/api/v1/shop/list/{shopUuid}` | 쇼핑몰 상세 (조회용 DB) | 스토어 홈 |
-| GET | `/api/v1/shop/{shopUuid}` | 쇼핑몰 정보 | 쇼핑몰 정보 |
-| GET | `/api/v1/shop/{shopUuid}/notices`, `/{noticeUuid}` | 공지 | 쇼핑몰 공지사항 |
-| GET / PUT / DELETE | `/api/v1/shop/{shopUuid}/subscription` | 구독 여부 / 구독 / 해제 | 스토어 홈 [구독 전·후], 라이브 상세 |
+| 메서드             | 경로                                               | 용도                    | 화면                                |
+| ------------------ | -------------------------------------------------- | ----------------------- | ----------------------------------- |
+| GET                | `/api/v1/shop/list`                                | 쇼핑몰 목록             | 검색 결과, 브랜드                   |
+| GET                | `/api/v1/shop/list/{shopUuid}`                     | 쇼핑몰 상세 (조회용 DB) | 스토어 홈                           |
+| GET                | `/api/v1/shop/{shopUuid}`                          | 쇼핑몰 정보             | 쇼핑몰 정보                         |
+| GET                | `/api/v1/shop/{shopUuid}/notices`, `/{noticeUuid}` | 공지                    | 쇼핑몰 공지사항                     |
+| GET / PUT / DELETE | `/api/v1/shop/{shopUuid}/subscription`             | 구독 여부 / 구독 / 해제 | 스토어 홈 [구독 전·후], 라이브 상세 |
 
 판매자용
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET / PATCH | `/api/v1/seller/shop/{shopUuid}` | 쇼핑몰 기본 정보 | 스토어 정보 수정 |
-| GET | `/api/v1/seller/shop/{shopUuid}/dashboard` | 대시보드 | 오너·직원 대시보드 |
-| PATCH | `.../operating-status` | 운영 상태 변경 | 스토어 정보 수정 |
-| GET / PATCH | `.../business-info` | 사업자 정보 | 스토어 정보 수정 |
-| POST | `.../business-info/verification-requests` | 사업자 인증 요청 | 입점 신청서 |
-| GET / PATCH | `.../customer-service` | 고객센터 정보 | 스토어 정보 수정 |
-| GET | `.../subscriptions` | 구독자 목록 | 대시보드 |
-| GET / POST / PATCH / DELETE | `.../notices` | 공지 관리 | 스토어 공지사항 등록 및 관리 |
+| 메서드                      | 경로                                       | 용도             | 화면                         |
+| --------------------------- | ------------------------------------------ | ---------------- | ---------------------------- |
+| GET / PATCH                 | `/api/v1/seller/shop/{shopUuid}`           | 쇼핑몰 기본 정보 | 스토어 정보 수정             |
+| GET                         | `/api/v1/seller/shop/{shopUuid}/dashboard` | 대시보드         | 오너·직원 대시보드           |
+| PATCH                       | `.../operating-status`                     | 운영 상태 변경   | 스토어 정보 수정             |
+| GET / PATCH                 | `.../business-info`                        | 사업자 정보      | 스토어 정보 수정             |
+| POST                        | `.../business-info/verification-requests`  | 사업자 인증 요청 | 입점 신청서                  |
+| GET / PATCH                 | `.../customer-service`                     | 고객센터 정보    | 스토어 정보 수정             |
+| GET                         | `.../subscriptions`                        | 구독자 목록      | 대시보드                     |
+| GET / POST / PATCH / DELETE | `.../notices`                              | 공지 관리        | 스토어 공지사항 등록 및 관리 |
 
 - 쇼핑몰 상태: `PENDING`(심사 중), `ACTIVE`, `INACTIVE`(휴업), `SUSPENDED`(정지)
 - 관리자 역할: `OWNER`, `STAFF` / 관리자 상태: `PENDING`, `ACTIVE`, `REJECTED`, `SUSPENDED`
@@ -207,23 +207,23 @@
 
 ### 4-5. category-service — 카테고리
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/categories`, `/{categoryUuid}` | 카테고리 조회 | 홈 왼쪽 카테고리, 상품 등록 |
-| GET / POST | `/api/v1/admin/categories` | 관리자 목록·등록 | 관리자 |
-| GET / PUT / DELETE | `/api/v1/admin/categories/{categoryUuid}` | 관리자 상세·수정·삭제 | 관리자 |
-| PATCH | `/api/v1/admin/categories/{categoryUuid}/status` | 사용 여부 | 관리자 |
+| 메서드             | 경로                                             | 용도                  | 화면                        |
+| ------------------ | ------------------------------------------------ | --------------------- | --------------------------- |
+| GET                | `/api/v1/categories`, `/{categoryUuid}`          | 카테고리 조회         | 홈 왼쪽 카테고리, 상품 등록 |
+| GET / POST         | `/api/v1/admin/categories`                       | 관리자 목록·등록      | 관리자                      |
+| GET / PUT / DELETE | `/api/v1/admin/categories/{categoryUuid}`        | 관리자 상세·수정·삭제 | 관리자                      |
+| PATCH              | `/api/v1/admin/categories/{categoryUuid}/status` | 사용 여부             | 관리자                      |
 
 - 상태: `ACTIVE`, `INACTIVE`
 - 참고: live-service는 자체 카테고리 값(`FASHION`, `BEAUTY`, `FOOD`, `LIVING`, `DIGITAL_APPLIANCE`, `KIDS`, `SPORTS`)을 따로 쓴다.
 
 ### 4-6. coupon-service — 쿠폰
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/coupons/shops/{shopId}` | 쇼핑몰 쿠폰 목록 (사용자) | 스토어 홈, 라이브 쿠폰 탭 |
-| GET | `/api/v1/seller/shops/{shopId}/coupons`, `/{shopCouponId}` | 판매자 쿠폰 목록·상세 | 판매자 쿠폰 등록 및 관리 |
-| GET / POST / PATCH | `/api/v1/test/coupons/**` | 테스트용 | - |
+| 메서드             | 경로                                                       | 용도                      | 화면                      |
+| ------------------ | ---------------------------------------------------------- | ------------------------- | ------------------------- |
+| GET                | `/api/v1/coupons/shops/{shopId}`                           | 쇼핑몰 쿠폰 목록 (사용자) | 스토어 홈, 라이브 쿠폰 탭 |
+| GET                | `/api/v1/seller/shops/{shopId}/coupons`, `/{shopCouponId}` | 판매자 쿠폰 목록·상세     | 판매자 쿠폰 등록 및 관리  |
+| GET / POST / PATCH | `/api/v1/test/coupons/**`                                  | 테스트용                  | -                         |
 
 - 쿠폰 종류: `GENERAL`, `LIVE` / 할인: `FIXED`(원), `PERCENT`(%)
 - 판매자 쿠폰 상태: `SCHEDULED`, `ISSUING`, `ENDED`, `INACTIVE`
@@ -235,23 +235,23 @@
 
 사용자용
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/lives` | 라이브 목록 (로그인 불필요) | 홈, 라이브 목록, 검색 |
-| GET | `/api/v1/lives/{liveId}` | 라이브 상세 | 라이브 상세 |
-| GET | `/api/v1/lives/categories` | 라이브 카테고리 | 라이브 목록 필터 |
-| POST | `/api/v1/lives/{liveId}/reservations` | 방송 알림 예약 | 홈 편성, 구독 관리 (라이브 예약) |
+| 메서드 | 경로                                  | 용도                        | 화면                             |
+| ------ | ------------------------------------- | --------------------------- | -------------------------------- |
+| GET    | `/api/v1/lives`                       | 라이브 목록 (로그인 불필요) | 홈, 라이브 목록, 검색            |
+| GET    | `/api/v1/lives/{liveId}`              | 라이브 상세                 | 라이브 상세                      |
+| GET    | `/api/v1/lives/categories`            | 라이브 카테고리             | 라이브 목록 필터                 |
+| POST   | `/api/v1/lives/{liveId}/reservations` | 방송 알림 예약              | 홈 편성, 구독 관리 (라이브 예약) |
 
 - 목록 조건: `scope`(`ALL`, `RESERVED`), `status`(`LIVE`, `WAITING`, `ENDED`), `category`, `keyword`(20자), 정렬 `LATEST` / `SCHEDULED`
 
 판매자용
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/seller/shops/{shopId}/lives` | 내 라이브 목록 | 판매자 라이브 관리 및 목록 |
-| GET | `.../lives/status-counts` | 상태별 개수 | 라이브 관리 상단 |
-| POST | `/api/v1/seller/shops/{shopId}/lives` | 라이브 생성 (multipart) | 라이브 생성하기 |
-| POST | `.../lives/{liveId}/coupons` | 라이브 쿠폰 추가 | 라이브 생성·수정 |
+| 메서드 | 경로                                  | 용도                    | 화면                       |
+| ------ | ------------------------------------- | ----------------------- | -------------------------- |
+| GET    | `/api/v1/seller/shops/{shopId}/lives` | 내 라이브 목록          | 판매자 라이브 관리 및 목록 |
+| GET    | `.../lives/status-counts`             | 상태별 개수             | 라이브 관리 상단           |
+| POST   | `/api/v1/seller/shops/{shopId}/lives` | 라이브 생성 (multipart) | 라이브 생성하기            |
+| POST   | `.../lives/{liveId}/coupons`          | 라이브 쿠폰 추가        | 라이브 생성·수정           |
 
 - 라이브 상태: `CREATED`(예정) → `RUNNING` ↔ `PAUSED` → `TERMINATED`, 또는 `CANCELED`
 - 종료 이유: `SELLER_ENDED`, `TIME_LIMIT`, `DISCONNECTED`, `ADMIN_FORCED` → "라이브 종료", "접속 끊어짐" 화면과 연결
@@ -270,12 +270,12 @@
 
 ### 4-9. order-service — 주문
 
-| 메서드 | 경로 | 용도 | 화면 |
-| --- | --- | --- | --- |
-| GET | `/api/v1/orders` | 내 주문 목록 (`status`, 기간 `from`~`to`) | 마이페이지 주문 내역 |
-| GET | `/api/v1/orders/{orderId}` | 주문 상세 | 주문 상세 |
-| GET | `/api/v1/seller/shops/{shopId}/orders` | 판매자 주문 목록 | 실시간 주문 관리, 주문 현황 |
-| GET | `/api/v1/seller/shops/{shopId}/orders/{orderShopId}` | 판매자 주문 상세 | 송장 등록 모달 |
+| 메서드 | 경로                                                 | 용도                                      | 화면                        |
+| ------ | ---------------------------------------------------- | ----------------------------------------- | --------------------------- |
+| GET    | `/api/v1/orders`                                     | 내 주문 목록 (`status`, 기간 `from`~`to`) | 마이페이지 주문 내역        |
+| GET    | `/api/v1/orders/{orderId}`                           | 주문 상세                                 | 주문 상세                   |
+| GET    | `/api/v1/seller/shops/{shopId}/orders`               | 판매자 주문 목록                          | 실시간 주문 관리, 주문 현황 |
+| GET    | `/api/v1/seller/shops/{shopId}/orders/{orderShopId}` | 판매자 주문 상세                          | 송장 등록 모달              |
 
 - 주문 상태: `CREATED`(결제 전), `PAID`, `CANCEL_REQUESTED`, `PARTIALLY_CANCELED`, `CANCELED`, `COMPLETED`
 - 주문 상품 상태: `ORDERED`, `PAID`, `CANCEL_REQUESTED`, `CANCELED`, `RETURN_REQUESTED`, `REFUNDED`
@@ -331,17 +331,17 @@ order-service 문서(`AGENTS.md`, `docs/order_event_contract.md`)에 확정된 �
 
 ### 5-4. 쇼핑몰 오너·직원
 
-| 항목 | 규칙 |
-| --- | --- |
-| 쇼핑몰 1개 인원 | **최대 5명** (오너 1 + 직원 최대 4) |
-| 셀러 1명 | 오너로 **3개**, 직원으로 **3개**, 합계 최대 6개 쇼핑몰 |
-| 초대코드 | 쇼핑몰마다 1개. **기간 제한 없음.** 오너가 재설정해야 바뀐다. 인원이 다 차면 가입 불가 |
-| 쇼핑몰 추가 | 로그인 → 쇼핑몰 마이페이지 → 직원코드 입력 → 바로 STAFF |
-| 화면 구분 | 판매자 API 응답의 `sellerRole` (OWNER / STAFF) |
-| 오너 전용 | 직원 초대코드 조회·재설정, 직원 삭제, 스토어 정보 수정 & 환경설정 (직원에게는 메뉴도 숨김) |
-| 사용자에게 보이는 쇼핑몰 | `ACTIVE`, `INACTIVE`만. `PENDING`, `SUSPENDED`는 "없는 쇼핑몰" |
-| 구독 | 1인 최대 100개. `ACTIVE` 쇼핑몰만 구독 가능 |
-| 수정(PATCH) | `null`은 기존 값 유지, 빈 문자열 `""`은 지움 |
+| 항목                     | 규칙                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| 쇼핑몰 1개 인원          | **최대 5명** (오너 1 + 직원 최대 4)                                                        |
+| 셀러 1명                 | 오너로 **3개**, 직원으로 **3개**, 합계 최대 6개 쇼핑몰                                     |
+| 초대코드                 | 쇼핑몰마다 1개. **기간 제한 없음.** 오너가 재설정해야 바뀐다. 인원이 다 차면 가입 불가     |
+| 쇼핑몰 추가              | 로그인 → 쇼핑몰 마이페이지 → 직원코드 입력 → 바로 STAFF                                    |
+| 화면 구분                | 판매자 API 응답의 `sellerRole` (OWNER / STAFF)                                             |
+| 오너 전용                | 직원 초대코드 조회·재설정, 직원 삭제, 스토어 정보 수정 & 환경설정 (직원에게는 메뉴도 숨김) |
+| 사용자에게 보이는 쇼핑몰 | `ACTIVE`, `INACTIVE`만. `PENDING`, `SUSPENDED`는 "없는 쇼핑몰"                             |
+| 구독                     | 1인 최대 100개. `ACTIVE` 쇼핑몰만 구독 가능                                                |
+| 수정(PATCH)              | `null`은 기존 값 유지, 빈 문자열 `""`은 지움                                               |
 
 ### 5-5. 입점 (나 → 관리자는 A팀원)
 
@@ -378,12 +378,12 @@ lgcns-fe-next/
 
 아토믹 디자인
 
-| 계층 | 역할 | 가져올 수 있는 것 |
-| --- | --- | --- |
-| atoms | 버튼, 문구, 아이콘 하나 | ui 부품, provider |
-| molecules | atom 묶음 | atoms |
-| organisms | 폼, 카드처럼 동작이 있는 구역 | atoms, molecules, actions |
-| templates | 화면 골격 | organisms, molecules, atoms |
+| 계층      | 역할                          | 가져올 수 있는 것           |
+| --------- | ----------------------------- | --------------------------- |
+| atoms     | 버튼, 문구, 아이콘 하나       | ui 부품, provider           |
+| molecules | atom 묶음                     | atoms                       |
+| organisms | 폼, 카드처럼 동작이 있는 구역 | atoms, molecules, actions   |
+| templates | 화면 골격                     | organisms, molecules, atoms |
 
 - 아래 계층이 위 계층을 가져오지 않는다. organism끼리도 서로 가져오지 않는다.
 - molecule·atom은 action, service를 직접 가져오지 않는다. organism이 props로 넘긴다.
@@ -403,15 +403,15 @@ Action / Service
 
 ### 6-3. 현재 저장소와 비교
 
-| 항목 | 참고 구조 | 현재 `front-end` |
-| --- | --- | --- |
-| 폴더 위치 | 루트 | `src/` 아래 |
-| `actions/` | 있음 | 없음 |
-| `proxy.ts` | 있음 | 없음 |
-| shadcn `components/ui` | 있음 | 없음 |
-| zod `schema/` | 있음 | 없음 |
-| 아토믹 컴포넌트, `service/`, `types/`, `config/`, `lib/` | 있음 | 있음 |
-| Next.js | 16.4.3 | 16.4.6 |
+| 항목                                                     | 참고 구조 | 현재 `front-end` |
+| -------------------------------------------------------- | --------- | ---------------- |
+| 폴더 위치                                                | 루트      | `src/` 아래      |
+| `actions/`                                               | 있음      | 없음             |
+| `proxy.ts`                                               | 있음      | 없음             |
+| shadcn `components/ui`                                   | 있음      | 없음             |
+| zod `schema/`                                            | 있음      | 없음             |
+| 아토믹 컴포넌트, `service/`, `types/`, `config/`, `lib/` | 있음      | 있음             |
+| Next.js                                                  | 16.4.3    | 16.4.6           |
 
 ---
 
@@ -419,10 +419,10 @@ Action / Service
 
 ### 7-1. 역할 분담
 
-| 담당 | 범위 |
-| --- | --- |
-| **A** (사용자 + 전체 관리자) | 회원가입(소셜), 로그인, 아이디·비밀번호 찾기 (판매자 포함) · 유저 대시보드 (프로필, 배송지, 문의, 판매자 답변) · 장바구니, 주문, 결제 · 알림 내역·설정 · 관리자 승인 페이지, 대시보드 · 판매자 숏폼 관리 (추출 포함) · 숏폼 무한 스크롤 · 사용자 쿠폰·주문·문의 |
-| **B** (판매자 + 메인) | 라이브 상세 (송출, 채팅, 장애 대응) · 쇼핑몰 등록 · 상품 상세, 상품 수정 (HTML 입력) · 홈 (검색 헤더, 추천) · 검색 결과 (숏폼, 라이브, 상품, 쇼핑몰) · 판매자 대시보드 (쇼핑몰 정보, 통계, 주문, 상품) · 판매자 쿠폰·주문·문의 · 판매자 라이브 관리 · 쇼핑몰 오너/직원 |
+| 담당                         | 범위                                                                                                                                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** (사용자 + 전체 관리자) | 회원가입(소셜), 로그인, 아이디·비밀번호 찾기 (판매자 포함) · 유저 대시보드 (프로필, 배송지, 문의, 판매자 답변) · 장바구니, 주문, 결제 · 알림 내역·설정 · 관리자 승인 페이지, 대시보드 · 판매자 숏폼 관리 (추출 포함) · 숏폼 무한 스크롤 · 사용자 쿠폰·주문·문의        |
+| **B** (판매자 + 메인)        | 라이브 상세 (송출, 채팅, 장애 대응) · 쇼핑몰 등록 · 상품 상세, 상품 수정 (HTML 입력) · 홈 (검색 헤더, 추천) · 검색 결과 (숏폼, 라이브, 상품, 쇼핑몰) · 판매자 대시보드 (쇼핑몰 정보, 통계, 주문, 상품) · 판매자 쿠폰·주문·문의 · 판매자 라이브 관리 · 쇼핑몰 오너/직원 |
 
 정산은 **화면만** 만든다.
 
@@ -430,64 +430,61 @@ Action / Service
 
 **공통 (5)**: 공통 헤더 2종, 공통 푸터, Global Footer, 공통 대시보드 사이드바
 
-| 묶음 | 화면 | 쓰는 서비스 |
-| --- | --- | --- |
-| 홈·검색 (6) | 홈화면 (로그인 전/후), 검색화면, 라이브 목록, 상품상세, 상품상세 (품절) | live, product, shortform, shop, category |
-| 라이브 상세 (7) | 진입중, 상품 탭, 채팅 탭, 쿠폰 탭, PIP 모드, 접속 끊어짐, 종료 | live, coupon, shop(구독) |
-| 쇼핑몰 화면 (4) | 스토어 홈 [구독 전/후], 쇼핑몰 정보, 쇼핑몰 공지사항 | shop, product, live |
-| 입점 (2) | 판매자 입점 신청서, 입점 심사 신청 완료 | shop |
-| 대시보드·오너 (4) | 오너 대시보드 홈, 직원용 대시보드, 직원 초대 & 권한 관리, 스토어 정보 수정 & 환경설정 | shop, order, coupon |
-| 상품 (5) | 상품 관리 및 신규 등록, 빠른 패널, 상품 및 가용 재고 관리, 상품 정보 수정, 신규 상품 풀 등록 콘솔 | product, category |
-| 라이브 관리 (4) | 라이브 관리 및 목록, 생성, 수정, 준비하기 | live, product, coupon |
-| 주문 (3) | 실시간 주문 관리 현황, 주문 현황 및 발주/배송, 송장 등록 모달 | order |
-| 쿠폰·문의·공지 (3) | 쿠폰 등록 및 관리, 1:1 고객 문의 및 답변, 스토어 공지사항 | coupon, (문의 미정), shop |
-| 정산 (4) | 정산 요약, 정산 요약 (빈 상태), 정산현황, 건별 수수료 명세 | 없음 (화면만) |
-| 디자인 없음 | 쇼핑몰 마이페이지: 내 쇼핑몰 목록 + 직원코드로 추가 | shop |
+| 묶음               | 화면                                                                                              | 쓰는 서비스                              |
+| ------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 홈·검색 (6)        | 홈화면 (로그인 전/후), 검색화면, 라이브 목록, 상품상세, 상품상세 (품절)                           | live, product, shortform, shop, category |
+| 라이브 상세 (7)    | 진입중, 상품 탭, 채팅 탭, 쿠폰 탭, PIP 모드, 접속 끊어짐, 종료                                    | live, coupon, shop(구독)                 |
+| 쇼핑몰 화면 (4)    | 스토어 홈 [구독 전/후], 쇼핑몰 정보, 쇼핑몰 공지사항                                              | shop, product, live                      |
+| 입점 (2)           | 판매자 입점 신청서, 입점 심사 신청 완료                                                           | shop                                     |
+| 대시보드·오너 (4)  | 오너 대시보드 홈, 직원용 대시보드, 직원 초대 & 권한 관리, 스토어 정보 수정 & 환경설정             | shop, order, coupon                      |
+| 상품 (5)           | 상품 관리 및 신규 등록, 빠른 패널, 상품 및 가용 재고 관리, 상품 정보 수정, 신규 상품 풀 등록 콘솔 | product, category                        |
+| 라이브 관리 (4)    | 라이브 관리 및 목록, 생성, 수정, 준비하기                                                         | live, product, coupon                    |
+| 주문 (3)           | 실시간 주문 관리 현황, 주문 현황 및 발주/배송, 송장 등록 모달                                     | order                                    |
+| 쿠폰·문의·공지 (3) | 쿠폰 등록 및 관리, 1:1 고객 문의 및 답변, 스토어 공지사항                                         | coupon, (문의 미정), shop                |
+| 정산 (4)           | 정산 요약, 정산 요약 (빈 상태), 정산현황, 건별 수수료 명세                                        | 없음 (화면만)                            |
+| 디자인 없음        | 쇼핑몰 마이페이지: 내 쇼핑몰 목록 + 직원코드로 추가                                               | shop                                     |
 
-
-| 묶음 | 화면 | 쓰는 서비스 |
-| --- | --- | --- |
-| 인증 (5) | 로그인, 회원가입, 회원가입 완료 모달, 아이디 및 비밀번호 찾기, 비밀번호 재설정 | auth, user |
-| 마이페이지 (9) | 유저 대시보드 홈, 개인정보 수정, 배송지 관리, 배송지 모달, 쿠폰함, 쇼핑몰 구독 관리, 구독 관리 (라이브 예약), 문의 내역 홈, 1:1 문의 작성/수정 | user, coupon, shop, live, (배송지·문의 미정) |
-| 주문·결제 (10) | 장바구니, 주문서 작성 및 결제, 주문 및 결제 완료, 결제 실패, 주문 내역, 주문 상세 (표), 주문 상세 및 취소·환불·반품, 주문 취소 및 환불, 반품/교환 접수 완료, 배송 내역 조회 | order, (payment), coupon |
-| 숏폼 (9) | 숏폼 목록, 피드 뷰어, 뷰어, 뷰어 댓글, 뷰어 비로그인, 뷰어 연결 상품, 판매자 숏폼 관리, 숏폼 등록·직접 업로드, 라이브에서 숏폼 추출 | shortform, product, live |
-| 알림 (3) | 알림 modal, 알림관리페이지, 알림수신설정페이지 | notification |
-| 관리자 (2) | 쇼핑몰 입점 심사 관리, 입점 및 판매자 적격성 심사 상세 | shop, (관리자 API 미정) |
-
-
+| 묶음           | 화면                                                                                                                                                                        | 쓰는 서비스                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| 인증 (5)       | 로그인, 회원가입, 회원가입 완료 모달, 아이디 및 비밀번호 찾기, 비밀번호 재설정                                                                                              | auth, user                                   |
+| 마이페이지 (9) | 유저 대시보드 홈, 개인정보 수정, 배송지 관리, 배송지 모달, 쿠폰함, 쇼핑몰 구독 관리, 구독 관리 (라이브 예약), 문의 내역 홈, 1:1 문의 작성/수정                              | user, coupon, shop, live, (배송지·문의 미정) |
+| 주문·결제 (10) | 장바구니, 주문서 작성 및 결제, 주문 및 결제 완료, 결제 실패, 주문 내역, 주문 상세 (표), 주문 상세 및 취소·환불·반품, 주문 취소 및 환불, 반품/교환 접수 완료, 배송 내역 조회 | order, (payment), coupon                     |
+| 숏폼 (9)       | 숏폼 목록, 피드 뷰어, 뷰어, 뷰어 댓글, 뷰어 비로그인, 뷰어 연결 상품, 판매자 숏폼 관리, 숏폼 등록·직접 업로드, 라이브에서 숏폼 추출                                         | shortform, product, live                     |
+| 알림 (3)       | 알림 modal, 알림관리페이지, 알림수신설정페이지                                                                                                                              | notification                                 |
+| 관리자 (2)     | 쇼핑몰 입점 심사 관리, 입점 및 판매자 적격성 심사 상세                                                                                                                      | shop, (관리자 API 미정)                      |
 
 ### 7-3. 레이아웃 (디자인 기준)
 
-| 영역 | 모양 |
-| --- | --- |
-| 구매자 | 왼쪽 세로 메뉴 (홈, 라이브, 숏폼, 상품, 장바구니, 구독 관리, 마이페이지) + 위쪽 검색 헤더 | 나 + A |
-| 마이페이지 | 구매자 레이아웃 + 왼쪽에 마이페이지 메뉴 묶음 | A |
-| 판매자 STUDIO | `LIVE PICK STUDIO` 헤더 + 왼쪽 메뉴. 맨 위 **쇼핑몰 선택**. 오너에게만 "오너 전용 메뉴" | 나 (+ A 숏폼) |
-| 입점 신청 | 위쪽 가로 메뉴만 있는 단독 화면 |
-| 인증 | 헤더 없는 단독 화면 | 
-| 관리자 | 관리자 전용 대시보드 |
+| 영역          | 모양                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------- |
+| 구매자        | 왼쪽 세로 메뉴 (홈, 라이브, 숏폼, 상품, 장바구니, 구독 관리, 마이페이지) + 위쪽 검색 헤더 | 나 + A        |
+| 마이페이지    | 구매자 레이아웃 + 왼쪽에 마이페이지 메뉴 묶음                                             | A             |
+| 판매자 STUDIO | `LIVE PICK STUDIO` 헤더 + 왼쪽 메뉴. 맨 위 **쇼핑몰 선택**. 오너에게만 "오너 전용 메뉴"   | 나 (+ A 숏폼) |
+| 입점 신청     | 위쪽 가로 메뉴만 있는 단독 화면                                                           |
+| 인증          | 헤더 없는 단독 화면                                                                       |
+| 관리자        | 관리자 전용 대시보드                                                                      |
 
 ### 7-4. 디자인 시스템 — 색
 
 팀 디자인 시스템 표 기준이다. 색마다 진한 색 → 흰색까지 10단계가 있어서, 토큰도 단계별로 만든다 (`primary-50` ~ `primary-900` 식).
 
-| 이름 | 기준 색 | 쓰임 |
-| --- | --- | --- |
-| Primary | `#133826` | 진초록. 선택된 메뉴, 프로필 버튼, 기본 버튼, USER 배지, 장바구니 숫자 |
-| Secondary | `#40916C` | 중간 초록. 보조 강조, 진행 막대 |
-| Tertiary | `#D8F3DC` | 연한 초록. 배지 배경 같은 옅은 면 |
-| Neutral | `#1B2420` | 거의 검정. 기본 글자, Inverted 버튼 |
+| 이름      | 기준 색   | 쓰임                                                                  |
+| --------- | --------- | --------------------------------------------------------------------- |
+| Primary   | `#133826` | 진초록. 선택된 메뉴, 프로필 버튼, 기본 버튼, USER 배지, 장바구니 숫자 |
+| Secondary | `#40916C` | 중간 초록. 보조 강조, 진행 막대                                       |
+| Tertiary  | `#D8F3DC` | 연한 초록. 배지 배경 같은 옅은 면                                     |
+| Neutral   | `#1B2420` | 거의 검정. 기본 글자, Inverted 버튼                                   |
 
 공통 화면 PNG에서 측정한 색
 
-| 쓰이는 곳 | 측정한 색 | 팔레트에서 가까운 색 |
-| --- | --- | --- |
-| 페이지 배경, 검색창·아이콘 버튼 배경 | `#F2FCF5` | Tertiary 계열 |
-| 사이드바·푸터 배경 | `#ECF6EF` | Tertiary 계열 |
-| 고객센터 카드, 구분선 | `#DBE5DE`, `#D2DCD6` | Neutral 밝은 단계 |
-| 로고 점, 선택 점, LIVE 점, 알림 점 | `#10B981` | (팔레트에 없음) Secondary `#40916C`와 비슷 |
-| LIVE 배지 배경 | `#D1FAE5` | Tertiary `#D8F3DC`와 비슷 |
-| 헤더, 카드 | `#FFFFFF` | - |
+| 쓰이는 곳                            | 측정한 색            | 팔레트에서 가까운 색                       |
+| ------------------------------------ | -------------------- | ------------------------------------------ |
+| 페이지 배경, 검색창·아이콘 버튼 배경 | `#F2FCF5`            | Tertiary 계열                              |
+| 사이드바·푸터 배경                   | `#ECF6EF`            | Tertiary 계열                              |
+| 고객센터 카드, 구분선                | `#DBE5DE`, `#D2DCD6` | Neutral 밝은 단계                          |
+| 로고 점, 선택 점, LIVE 점, 알림 점   | `#10B981`            | (팔레트에 없음) Secondary `#40916C`와 비슷 |
+| LIVE 배지 배경                       | `#D1FAE5`            | Tertiary `#D8F3DC`와 비슷                  |
+| 헤더, 카드                           | `#FFFFFF`            | -                                          |
 
 > 결정 (2026-12-04): 팔레트에 없는 색(`#10B981`, `#D1FAE5` 등)도 **화면 PNG 색 그대로** 쓴다. 토큰에 강조색(`accent`)으로 추가한다. 화면 PNG가 기준이고, 팔레트는 PNG에 없는 곳을 채울 때 쓴다.
 
@@ -495,11 +492,11 @@ Action / Service
 
 ### 7-5. 디자인 시스템 — 글꼴
 
-| 용도 | 글꼴 | 불러오는 방법 |
-| --- | --- | --- |
-| 기본 (본문, 한글 전체) | **Pretendard** | 설치하지 않고 `globals.css`에서 CDN `@import`로 불러온다 |
-| 제목, 포인트 (로고 글자, 큰 숫자, 섹션 제목 등) | **Epilogue** → 한글은 Pretendard | Google Fonts. `next/font/google` 또는 `@import` |
-| 라벨, 코드·숫자 (디자인 시스템 표의 Label) | JetBrains Mono → 한글은 Pretendard | Google Fonts. 쓰는 곳이 나오면 추가 |
+| 용도                                            | 글꼴                               | 불러오는 방법                                            |
+| ----------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
+| 기본 (본문, 한글 전체)                          | **Pretendard**                     | 설치하지 않고 `globals.css`에서 CDN `@import`로 불러온다 |
+| 제목, 포인트 (로고 글자, 큰 숫자, 섹션 제목 등) | **Epilogue** → 한글은 Pretendard   | Google Fonts. `next/font/google` 또는 `@import`          |
+| 라벨, 코드·숫자 (디자인 시스템 표의 Label)      | JetBrains Mono → 한글은 Pretendard | Google Fonts. 쓰는 곳이 나오면 추가                      |
 
 - Epilogue, Plus Jakarta Sans, JetBrains Mono는 영문 전용이라 한글이 없다. 그래서 모든 글꼴 뒤에 Pretendard를 붙인다.
 - 디자인 시스템 표의 본문 글꼴은 Plus Jakarta Sans지만, 한글이 대부분이라 본문은 Pretendard로 통일한다 (2026-12-04 결정).
@@ -507,17 +504,17 @@ Action / Service
 
 ### 7-6. 유저 공통 부분 결정 사항
 
-| 부분 | 결정 |
-| --- | --- |
-| 헤더 | `[☰] [LIVE PICK •]  🔍 검색  [이름 님 USER] 🔔 🛍 👤`. ☰는 로고 왼쪽, 누르면 아래 사이드바가 열리고 닫힌다 |
-| 로그인 전 헤더 | 이름 칩·🔔 자리에 `로그인 \| 회원가입 \| 아이디찾기 \| 비밀번호찾기` |
-| 이름 칩 | 표시만 한다. 회원 등급이 없으므로 배지는 `USER`로 고정 |
-| 👤 프로필 버튼 | 마이페이지로 이동 |
-| 🛍 장바구니 숫자 | 담았을 때 표시 (지금은 가짜 데이터) |
-| 사이드바 | 로고 없이 MENU(홈·라이브·쇼츠·상품 전체)부터. CATEGORIES는 가짜 목록 (바뀔 수 있음). PARTNER 카드는 나중에 |
-| 푸터 | 항상 같음. 이용약관·개인정보처리방침 등 링크는 모달로 연다 |
-| 로고 | 새 로고 이미지를 마지막에 `Logo` 자리에 넣는다 |
-| 데이터 | 전부 가짜 데이터. 화면은 `service`만 부른다 |
+| 부분            | 결정                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| 헤더            | `[☰] [LIVE PICK •]  🔍 검색  [이름 님 USER] 🔔 🛍 👤`. ☰는 로고 왼쪽, 누르면 아래 사이드바가 열리고 닫힌다 |
+| 로그인 전 헤더  | 이름 칩·🔔 자리에 `로그인 \| 회원가입 \| 아이디찾기 \| 비밀번호찾기`                                        |
+| 이름 칩         | 표시만 한다. 회원 등급이 없으므로 배지는 `USER`로 고정                                                      |
+| 👤 프로필 버튼  | 마이페이지로 이동                                                                                           |
+| 🛍 장바구니 숫자 | 담았을 때 표시 (지금은 가짜 데이터)                                                                         |
+| 사이드바        | 로고 없이 MENU(홈·라이브·쇼츠·상품 전체)부터. CATEGORIES는 가짜 목록 (바뀔 수 있음). PARTNER 카드는 나중에  |
+| 푸터            | 항상 같음. 이용약관·개인정보처리방침 등 링크는 모달로 연다                                                  |
+| 로고            | 새 로고 이미지를 마지막에 `Logo` 자리에 넣는다                                                              |
+| 데이터          | 전부 가짜 데이터. 화면은 `service`만 부른다                                                                 |
 
 ---
 
@@ -539,7 +536,7 @@ Action / Service
 ```
 src/
 ├─ app/
-│  ├─ layout.tsx                   모든 화면 공통: 폰트, 메타, <Suspense> + AuthShell
+│  ├─ layout.tsx                   모든 화면 공통: 폰트, 메타, AuthProvider + <Suspense>
 │  ├─ globals.css                  색·글꼴 토큰
 │  ├─ loading.tsx
 │  │
@@ -580,16 +577,16 @@ src/
 │
 ├─ components/
 │  ├─ shared/                      세 영역 공용 (모양이 똑같은 것만)
-│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, IconButton, Dot, Icon(SVG)
+│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, Dot, Icon(SVG), Modal(<dialog>)
 │  │  ├─ molecules/                SidebarToggleButton(☰), NavItem, NavSection
-│  │  └─ providers/                AuthShell, AuthProvider, SidebarProvider
+│  │  └─ providers/                AuthProvider, SidebarProvider
 │  │
 │  ├─ user/
 │  │  ├─ common/                   유저 공통
 │  │  │  ├─ molecules/             SearchBar, UserChip, NotificationButton, CartButton,
-│  │  │  │                         ProfileButton, AuthLinks, FooterLinks, CustomerCenterCard
-│  │  │  ├─ organisms/             UserHeader, UserSidebar, UserFooter, PolicyModal
-│  │  │  └─ templates/             UserShell, UserHeaderData
+│  │  │  │                         ProfileButton, AuthLinks, FooterLinks(약관 모달 포함), CustomerCenterCard
+│  │  │  ├─ organisms/             UserHeader, UserSidebar, UserFooter
+│  │  │  └─ templates/             UserShell, UserHeaderData, UserSidebarData
 │  │  └─ (화면별 폴더: home/, live/, product/ … 화면 만들 때 추가)
 │  │
 │  ├─ seller/
@@ -640,23 +637,23 @@ app/(user)/layout.tsx
             ├─ UserSidebar  ← config/user/navigation.ts (MENU + CATEGORIES)
             ├─ {본문}
             └─ UserFooter   ← config/user/footer.ts
-                 링크 → PolicyModal ← config/user/policies.ts
+                 링크 → FooterLinks 안의 Modal ← config/user/policies.ts
 ```
 
 ### 8-4. 사용하는 Next.js 기법 (참고 구조에서)
 
-| 기법 | 쓰는 곳 |
-| --- | --- |
-| 괄호 폴더별 `layout.tsx` | 유저·판매자·관리자 틀 분리 |
-| `<Suspense>` + 서버에서 세션 읽기 (`AuthShell`) → `AuthProvider` | 헤더 로그인 전/후 |
-| 데이터 읽는 헤더를 `<Suspense>`로 감싸고 뼈대 먼저 표시 | `UserHeaderData` (`cacheComponents` 사용 중이라 필요) |
-| `"use client"`는 상호작용 조각만 | ☰ 토글, SidebarProvider, 약관 모달 |
-| 서랍·모달·아이콘은 Tailwind + SVG로 직접 (shadcn, lucide 쓰지 않음) | 모바일 사이드바, 약관 모달, 🔍🔔🛍👤☰ |
-| `service` Port + Adapter, `actions`가 구현 선택 | 가짜 데이터 → 진짜 API 교체 |
-| `"use cache"` + `cacheTag` / `updateTag` | 카테고리처럼 자주 안 바뀌는 조회 |
-| `params`, `searchParams`는 Promise, `<Suspense>` 안에서 `await` | `[shopUuid]`, `[liveId]` 등 |
-| `proxy.ts` + `config/initial.ts` | 로그인 필요 주소 보호 |
-| Tailwind 클래스는 완성된 이름으로만 | 사이드바 선택/미선택 스타일 |
+| 기법                                                                                               | 쓰는 곳                                                           |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 괄호 폴더별 `layout.tsx`                                                                           | 유저·판매자·관리자 틀 분리                                        |
+| 헤더 안에서 서버 세션 읽기 (`getServerSession`, `<Suspense>` 안) + `AuthProvider`(SessionProvider) | 헤더 로그인 전/후. 루트에서 세션을 기다리지 않아 본문이 먼저 뜬다 |
+| 데이터 읽는 헤더를 `<Suspense>`로 감싸고 뼈대 먼저 표시                                            | `UserHeaderData` (`cacheComponents` 사용 중이라 필요)             |
+| `"use client"`는 상호작용 조각만                                                                   | ☰ 토글, SidebarProvider, 약관 모달                               |
+| 서랍·모달·아이콘은 Tailwind + SVG로 직접 (shadcn, lucide 쓰지 않음)                                | 모바일 사이드바, 약관 모달, 🔍🔔🛍👤☰                             |
+| `service` Port + Adapter, `actions`가 구현 선택                                                    | 가짜 데이터 → 진짜 API 교체                                       |
+| `"use cache"` + `cacheTag` / `updateTag`                                                           | 카테고리처럼 자주 안 바뀌는 조회                                  |
+| `params`, `searchParams`는 Promise, `<Suspense>` 안에서 `await`                                    | `[shopUuid]`, `[liveId]` 등                                       |
+| `proxy.ts` + `config/initial.ts`                                                                   | 로그인 필요 주소 보호                                             |
+| Tailwind 클래스는 완성된 이름으로만                                                                | 사이드바 선택/미선택 스타일                                       |
 
 ### 8-5. 참고
 
@@ -671,29 +668,29 @@ app/(user)/layout.tsx
 
 프론트 팀 (A팀원과)
 
-| # | 내용 |
-| --- | --- |
-| 1 | ~~`src/` 폴더 유지 여부~~ → 유지로 결정 (8장) |
-| 2 | 공통 레이아웃 3종(구매자, 판매자, 관리자)과 공통 컴포넌트를 누가 먼저 만들지 |
-| 3 | ~~shadcn 도입 여부~~ → 쓰지 않음 (lucide도 쓰지 않음). zod 도입 여부는 미정 |
-| 4 | 7-2의 담당 확인 필요 화면 3개 |
-| 5 | 로그인 세션에 `refreshToken`을 저장하고 자동 갱신할지 |
+| #   | 내용                                                                         |
+| --- | ---------------------------------------------------------------------------- |
+| 1   | ~~`src/` 폴더 유지 여부~~ → 유지로 결정 (8장)                                |
+| 2   | 공통 레이아웃 3종(구매자, 판매자, 관리자)과 공통 컴포넌트를 누가 먼저 만들지 |
+| 3   | ~~shadcn 도입 여부~~ → 쓰지 않음 (lucide도 쓰지 않음). zod 도입 여부는 미정  |
+| 4   | 7-2의 담당 확인 필요 화면 3개                                                |
+| 5   | 로그인 세션에 `refreshToken`을 저장하고 자동 갱신할지                        |
 
 백엔드 팀
 
-| # | 내용 | 관련 서비스 |
-| --- | --- | --- |
-| 1 | 게이트웨이 shop 경로: 게이트웨이는 `/api/v1/shops/**`, 서비스는 `/api/v1/shop/...`, `/api/v1/seller/shop/...` → 지금은 닿지 않음 | gateway, shop |
-| 2 | 판매자 쿠폰 경로 `/api/v1/seller/shops/*/coupons`가 게이트웨이에 없음 | gateway, coupon |
-| 3 | 판매자 경로 모양 통일: shop은 `seller/shop/{shopUuid}`, live·order·coupon은 `seller/shops/{shopId}` | shop, live, order, coupon |
-| 4 | 사용자 식별 헤더: 게이트웨이는 `X-Account-Id`, shop-service 임시 헤더는 `X-User-UUID` | shop |
-| 5 | 비로그인 공개 범위: 지금은 라이브·상품·숏폼 **목록**만 공개. 상세, 쇼핑몰, 카테고리도 공개할지 | gateway |
-| 6 | 판매자 가입 / 판매자 권한 확인 방법 (토큰에 역할이 있는지) | auth, shop |
-| 7 | 라이브 채팅·시청자 수 실시간 방식 (WebSocket?) | live |
-| 8 | 알림 실시간 방식 (SSE / WebSocket / 푸시) | notification |
-| 9 | 결제(payment), 장바구니, 배송지, 1:1 문의·리뷰를 어느 서비스가 맡는지 | order, user, ? |
-| 10 | 상품 API 일정 (상품 상세·관리 화면이 기다림) | product |
-| 11 | 카테고리 기준 통일: category-service vs live-service 자체 카테고리 | category, live |
+| #   | 내용                                                                                                                             | 관련 서비스               |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 1   | 게이트웨이 shop 경로: 게이트웨이는 `/api/v1/shops/**`, 서비스는 `/api/v1/shop/...`, `/api/v1/seller/shop/...` → 지금은 닿지 않음 | gateway, shop             |
+| 2   | 판매자 쿠폰 경로 `/api/v1/seller/shops/*/coupons`가 게이트웨이에 없음                                                            | gateway, coupon           |
+| 3   | 판매자 경로 모양 통일: shop은 `seller/shop/{shopUuid}`, live·order·coupon은 `seller/shops/{shopId}`                              | shop, live, order, coupon |
+| 4   | 사용자 식별 헤더: 게이트웨이는 `X-Account-Id`, shop-service 임시 헤더는 `X-User-UUID`                                            | shop                      |
+| 5   | 비로그인 공개 범위: 지금은 라이브·상품·숏폼 **목록**만 공개. 상세, 쇼핑몰, 카테고리도 공개할지                                   | gateway                   |
+| 6   | 판매자 가입 / 판매자 권한 확인 방법 (토큰에 역할이 있는지)                                                                       | auth, shop                |
+| 7   | 라이브 채팅·시청자 수 실시간 방식 (WebSocket?)                                                                                   | live                      |
+| 8   | 알림 실시간 방식 (SSE / WebSocket / 푸시)                                                                                        | notification              |
+| 9   | 결제(payment), 장바구니, 배송지, 1:1 문의·리뷰를 어느 서비스가 맡는지                                                            | order, user, ?            |
+| 10  | 상품 API 일정 (상품 상세·관리 화면이 기다림)                                                                                     | product                   |
+| 11  | 카테고리 기준 통일: category-service vs live-service 자체 카테고리                                                               | category, live            |
 
 ---
 
