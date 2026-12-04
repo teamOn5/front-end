@@ -557,15 +557,16 @@ src/
 │  │
 │  ├─ (seller)/                    ── 판매자 영역 ──
 │  │  ├─ studio/
-│  │  │  ├─ page.tsx               내 쇼핑몰 목록 + 직원코드로 추가              ← 나
+│  │  │  ├─ page.tsx               내 쇼핑몰 목록 (임시) + 직원코드로 추가        ← 나
 │  │  │  └─ [shopUuid]/
-│  │  │     ├─ layout.tsx          SidebarProvider + SellerShell + sellerRole 확인
-│  │  │     ├─ page.tsx            대시보드 (오너용 / 직원용)                   ← 나
-│  │  │     ├─ products/ orders/ lives/ coupons/ inquiries/ notices/          ← 나
-│  │  │     ├─ settlement/         정산 (화면만)                              ← 나
-│  │  │     ├─ shorts/             숏폼 관리·업로드·추출                        ← A
-│  │  │     ├─ staff/              직원 초대 & 권한 [오너 전용]                 ← 나
-│  │  │     └─ settings/           스토어 정보 수정 [오너 전용]                 ← 나
+│  │  │     ├─ layout.tsx          SidebarProvider + SellerShell (헤더 + 토글 사이드바 + 푸터)
+│  │  │     ├─ page.tsx            대시보드 홈 (오너용 / 직원용)                ← 나
+│  │  │     ├─ products/ orders/ lives/ coupons/ inquiries/ notices/ search/   ← 나
+│  │  │     ├─ shorts/             숏폼 관리·등록·추출                          ← 나(화면)
+│  │  │     └─ (owner)/            오너 전용 묶음. layout.tsx 에서 직원이면 대시보드로
+│  │  │        ├─ settlement/      정산 (화면만)                              ← 나
+│  │  │        ├─ staff/           직원 초대코드 & 권한                        ← 나
+│  │  │        └─ settings/        스토어 정보 수정 & 환경설정                  ← 나
 │  │  └─ seller/apply/             입점 신청서 → 완료 (단순 틀)                 ← 나
 │  │
 │  ├─ (admin)/                     ── 관리자 영역 ──
@@ -590,10 +591,11 @@ src/
 │  │  └─ (화면별 폴더: home/, live/, product/ … 화면 만들 때 추가)
 │  │
 │  ├─ seller/
-│  │  ├─ common/                   판매자 공통 (디자인 받은 뒤)
-│  │  │  ├─ molecules/             ShopSwitcher, SellerUserChip …
-│  │  │  ├─ organisms/             SellerHeader, SellerSidebar, SellerFooter
-│  │  │  └─ templates/             SellerShell
+│  │  ├─ common/                   판매자 공통
+│  │  │  ├─ molecules/             StudioLogo, SellerSearchBar, StoreShortcutButton, SellerNotificationButton,
+│  │  │  │                         SellerChip(오너/직원), SellerProfileButton, ShopSwitcher, BroadcastHubCard, PartnerCenterCard
+│  │  │  ├─ organisms/             SellerHeader, SellerHeaderPending, SellerSidebar, SellerFooter, StudioPlaceholder
+│  │  │  └─ templates/             SellerShell, SellerHeaderData, SellerSidebarData, OwnerOnly
 │  │  └─ (화면별 폴더)
 │  │
 │  └─ admin/
@@ -658,7 +660,7 @@ app/(user)/layout.tsx
 ### 8-5. 참고
 
 - 현재 테스트 코드의 `shop/`은 "상품" 뜻이다. 백엔드의 shop은 "쇼핑몰"이라 헷갈려서, 상품은 `products/`, 쇼핑몰은 `stores/`로 나눴다.
-- 오너 전용 화면은 `proxy.ts`에 더해 `studio/[shopUuid]/layout.tsx`에서 한 번 더 막는다.
+- 오너 전용 화면은 `studio/[shopUuid]/(owner)/layout.tsx`의 `OwnerOnly`가 막는다 (직원이면 대시보드로). 나중에 `proxy.ts`에서도 막는다.
 - 디자인은 바꾸지 않는다. 로고는 새 로고 이미지를 마지막에 `Logo` 자리에 넣는다. 회원 등급은 없으므로 이름 칩 배지는 `USER`로 고정한다.
 - 추가 패키지는 쓰지 않는다 (2026-12-04 결정). shadcn, lucide 없이 Next.js + Tailwind만으로 만든다. 아이콘은 SVG로 직접 그린다.
 
