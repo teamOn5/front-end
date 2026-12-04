@@ -51,6 +51,18 @@
   --color-accent: #10b981; /* 로고 점, 선택 점, LIVE 점, 알림 점 */
   --color-accent-soft: #d1fae5; /* LIVE 배지 배경 */
 
+  /* 판매자(STUDIO) 화면 PNG에서 잰 색 */
+  --color-primary-deep: #002213; /* 쇼핑몰 아이콘 네모 */
+  --color-shop-card: #e8f2ea; /* 사이드바 쇼핑몰 선택 카드 */
+  --color-danger: #ba1a1a; /* 빨간 LIVE 배지, 경고 */
+  --color-owner: #a1f4c8; /* OWNER ONLY, 헤더 "오너" 배지 */
+  --color-owner-tag: #cee9d3; /* 메뉴 옆 OWNER 표시 */
+  --color-owner-tag-text: #526b5a;
+  --color-hub: #e5efe9; /* BROADCAST HUB 카드 */
+  --color-hub-dot: #116c4a;
+  --color-studio-footer: #eaf3ed; /* 판매자 푸터 배경 */
+  --color-studio-footer-card: #e2eae5; /* 파트너 고객센터 카드 */
+
   /* 글꼴 (md 7-5) — 영문 글꼴 뒤에 항상 Pretendard */
   --font-sans:
     "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
