@@ -1,48 +1,69 @@
+/* 기본 글꼴 Pretendard: 설치하지 않고 CDN에서 불러온다 (md 7-5) */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
-:root {
-  --brand-primary: #d92d57;
-  --brand-subtle: #fff0f4;
-  --brand-border: #f4ccd7;
-  --status-live: #ef4058;
-  --surface-default: #ffffff;
-  --surface-subtle: #f6f7f5;
-  --surface-inverse: #1c201e;
-  --border-default: #e3e7e4;
-  --text-primary: #1c201e;
-  --text-secondary: #6d756f;
-  --text-on-media: #ffffff;
-  --text-on-primary: #ffffff;
-  --reaction-primary: #f48aa3;
-  --space-page: 64px;
-  --radius-8: 8px;
-  --radius-12: 12px;
-  --radius-16: 16px;
-  --radius-24: 24px;
-  --radius-pill: 999px;
+/*
+ * 색 토큰 (md 7-4)
+ * - 팔레트 4색은 기준 색 + 흰색 쪽으로 옅어지는 단계 (50 ~ 900, 900 이 기준 색)
+ * - 화면 PNG에서 잰 색은 이름을 붙여 그대로 쓴다. PNG 색이 우선이다.
+ */
+@theme {
+  /* Primary 진초록 */
+  --color-primary: #133826;
+  --color-primary-900: #133826;
+  --color-primary-800: color-mix(in oklab, #133826 88%, white);
+  --color-primary-700: color-mix(in oklab, #133826 76%, white);
+  --color-primary-600: color-mix(in oklab, #133826 64%, white);
+  --color-primary-500: color-mix(in oklab, #133826 52%, white);
+  --color-primary-400: color-mix(in oklab, #133826 40%, white);
+  --color-primary-300: color-mix(in oklab, #133826 28%, white);
+  --color-primary-200: color-mix(in oklab, #133826 18%, white);
+  --color-primary-100: color-mix(in oklab, #133826 10%, white);
+  --color-primary-50: color-mix(in oklab, #133826 5%, white);
+
+  /* Secondary 중간 초록 */
+  --color-secondary: #40916c;
+  --color-secondary-900: #40916c;
+  --color-secondary-700: color-mix(in oklab, #40916c 76%, white);
+  --color-secondary-500: color-mix(in oklab, #40916c 52%, white);
+  --color-secondary-300: color-mix(in oklab, #40916c 28%, white);
+  --color-secondary-100: color-mix(in oklab, #40916c 10%, white);
+
+  /* Tertiary 연한 초록 */
+  --color-tertiary: #d8f3dc;
+
+  /* Neutral 거의 검정 (기본 글자) */
+  --color-neutral: #1b2420;
+  --color-neutral-900: #1b2420;
+  --color-neutral-700: color-mix(in oklab, #1b2420 76%, white);
+  --color-neutral-500: color-mix(in oklab, #1b2420 52%, white);
+  --color-neutral-400: color-mix(in oklab, #1b2420 40%, white);
+  --color-neutral-300: color-mix(in oklab, #1b2420 28%, white);
+  --color-neutral-200: color-mix(in oklab, #1b2420 15%, white);
+  --color-neutral-100: color-mix(in oklab, #1b2420 8%, white);
+
+  /* 화면 PNG에서 잰 색 */
+  --color-page: #f2fcf5; /* 페이지 배경, 검색창·아이콘 버튼 배경 */
+  --color-surface: #ecf6ef; /* 사이드바·푸터 배경 */
+  --color-card-muted: #dbe5de; /* 고객센터 카드 */
+  --color-line: #d2dcd6; /* 구분선 */
+  --color-line-soft: #dbe5de;
+  --color-accent: #10b981; /* 로고 점, 선택 점, LIVE 점, 알림 점 */
+  --color-accent-soft: #d1fae5; /* LIVE 배지 배경 */
+
+  /* 글꼴 (md 7-5) — 영문 글꼴 뒤에 항상 Pretendard */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-epilogue), "Pretendard Variable", Pretendard, sans-serif;
+  --font-mono: var(--font-jetbrains), "Pretendard Variable", Pretendard, monospace;
 }
 
-@theme inline {
-  --color-brand-primary: var(--brand-primary);
-  --color-brand-subtle: var(--brand-subtle);
-  --color-brand-border: var(--brand-border);
-  --color-status-live: var(--status-live);
-  --color-surface: var(--surface-default);
-  --color-surface-subtle: var(--surface-subtle);
-  --color-surface-inverse: var(--surface-inverse);
-  --color-line: var(--border-default);
-  --color-ink: var(--text-primary);
-  --color-muted: var(--text-secondary);
-  --color-on-media: var(--text-on-media);
-  --color-on-primary: var(--text-on-primary);
-  --color-reaction: var(--reaction-primary);
-  --font-sans: var(--font-noto);
-  --font-display: var(--font-inter);
-  --radius-pill: var(--radius-pill);
+html {
+  background: var(--color-page);
+  color: var(--color-neutral);
 }
 
 body {
-  background: var(--surface-default);
-  color: var(--text-primary);
-  font-family: var(--font-noto), "Noto Sans KR", sans-serif;
+  font-family: var(--font-sans);
 }
