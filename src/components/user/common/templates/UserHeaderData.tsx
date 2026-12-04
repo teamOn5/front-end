@@ -1,6 +1,4 @@
-import { getServerSession } from "next-auth";
-
-import { authOptions } from "@/lib/authOptions";
+import { readSession } from "@/lib/session";
 import { cartService } from "@/service/cart";
 import { notificationService } from "@/service/notification";
 import { profileService } from "@/service/profile";
@@ -12,7 +10,7 @@ import { UserHeader, type UserHeaderViewer } from "../organisms/UserHeader";
  * MOCK_LOGIN=true 이면 로그인하지 않아도 가짜 사용자로 로그인 후 헤더를 보여 준다.
  */
 export async function UserHeaderData() {
-  const session = await getServerSession(authOptions);
+  const session = await readSession();
   const accountUuid =
     session?.accountUuid ?? (process.env.MOCK_LOGIN === "true" ? "mock-account-uuid" : null);
 
