@@ -527,7 +527,8 @@ Action / Service
 - `src/` 안에 둔다. `tsconfig.json`의 `@/*`가 `./src/*`를 가리킨다.
 - 화면(`app/`)과 컴포넌트(`components/`)를 모두 **유저 / 판매자 / 관리자** 세 영역으로 먼저 나눈다.
 - 각 영역 안에 그 영역의 **공통 부분**(헤더, 사이드바, 푸터, 틀)을 둔다. 세 영역에서 모양이 똑같은 작은 부품만 `shared/`에 둔다.
-- 각 영역의 컴포넌트 안은 아토믹 단계(atoms / molecules / organisms / templates)로 나눈다. 아래 계층이 위 계층을 가져오지 않는다.
+- 각 영역의 컴포넌트 안은 **기능 단위**로 나눈다 (2026-12-04 변경, 아토믹 단계는 쓰지 않음). 공통 틀은 `layout/header`, `layout/sidebar`, `layout/footer`, 화면은 `products/`, `orders/`처럼 기능 이름 폴더. 한 기능에 쓰는 부품은 그 폴더 안에 같이 둔다.
+- 가짜 데이터도 기능(서비스) 폴더 안에 둔다. 예: `service/cart/cartData.ts`.
 - 영역끼리 서로 가져오지 않는다. `user/`는 `seller/`를 가져오지 않는다. 같이 써야 하면 `shared/`로 옮긴다.
 - 화면은 `service/`만 부른다. API가 없으면 가짜 데이터 구현(Mock)을 쓰고, 나중에 진짜 구현(Api)으로 바꾼다.
 
@@ -543,8 +544,7 @@ src/
 │  ├─ (user)/                      ── 유저 영역 ──
 │  │  ├─ layout.tsx                SidebarProvider + UserShell (헤더 + 토글 사이드바 + 푸터)
 │  │  ├─ page.tsx                  홈                                        ← 나
-│  │  ├─ (auth)/                   로그인·회원가입·찾기·재설정 (사이드바 없는 단순 틀) ← A
-│  │  ├─ search/                   검색 결과                                  ← 나
+│  │  │  ├─ search/                   검색 결과                                  ← 나
 │  │  ├─ lives/ , lives/[liveId]/  라이브 목록·상세                            ← 나
 │  │  ├─ products/ , products/[productId]/   상품 전체·상세                    ← 나
 │  │  ├─ categories/[categoryId]/  사이드바 카테고리                           ← 나
@@ -554,6 +554,9 @@ src/
 │  │  ├─ order/                    주문서·결제·완료·실패                       ← A
 │  │  ├─ notifications/            알림                                       ← A
 │  │  └─ mypage/                   유저 대시보드 일체 (프로필 버튼 → 여기)       ← A
+│  │
+│  ├─ (auth)/                      ── 로그인 영역 ── (유저 헤더·사이드바 없는 단독 화면)
+│  │                               로그인·회원가입·아이디/비밀번호 찾기 ← A
 │  │
 │  ├─ (seller)/                    ── 판매자 영역 ──
 │  │  ├─ studio/
@@ -576,33 +579,36 @@ src/
 │  │
 │  └─ api/auth/[...nextauth]/route.ts
 │
-├─ components/
+├─ components/                    기능 단위
 │  ├─ shared/                      세 영역 공용 (모양이 똑같은 것만)
-│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, Dot, Icon(SVG), Modal(<dialog>)
-│  │  ├─ molecules/                SidebarToggleButton(☰), NavItem, NavSection
-│  │  └─ providers/                AuthProvider, SidebarProvider
+│  │  ├─ ui/                       Badge, CountBadge, Dot, Icon(SVG), Modal(<dialog>)
+│  │  ├─ logo/                     Logo ← 로고 이미지는 이 파일 하나만 바꾼다
+│  │  ├─ sidebar/                  SidebarProvider(열림/닫힘), SidebarToggleButton(☰), NavItem, NavSection
+│  │  ├─ policy/                   PolicyLinks (약관 링크 + 모달)
+│  │  └─ auth/                     AuthProvider
 │  │
 │  ├─ user/
-│  │  ├─ common/                   유저 공통
-│  │  │  ├─ molecules/             SearchBar, UserChip, NotificationButton, CartButton,
-│  │  │  │                         ProfileButton, AuthLinks, FooterLinks(약관 모달 포함), CustomerCenterCard
-│  │  │  ├─ organisms/             UserHeader, UserSidebar, UserFooter
-│  │  │  └─ templates/             UserShell, UserHeaderData, UserSidebarData
-│  │  └─ (화면별 폴더: home/, live/, product/ … 화면 만들 때 추가)
+│  │  ├─ layout/                   유저 공통 틀
+│  │  │  ├─ UserShell.tsx          헤더 + 사이드바 + 본문 + 푸터 조립
+│  │  │  ├─ header/                UserHeader, UserHeaderData(데이터 읽기), SearchBar, UserChip,
+│  │  │  │                         NotificationButton, CartButton, ProfileButton, AuthLinks, LoginButton
+│  │  │  ├─ sidebar/               UserSidebar, UserSidebarData
+│  │  │  └─ footer/                UserFooter, CustomerCenterCard
+│  │  └─ (기능 폴더: home/, lives/, products/ … 화면 만들 때 추가)
 │  │
 │  ├─ seller/
-│  │  ├─ common/                   판매자 공통
-│  │  │  ├─ molecules/             StudioLogo, SellerSearchBar, StoreShortcutButton, SellerNotificationButton,
-│  │  │  │                         SellerChip(오너/직원), SellerProfileButton, ShopSwitcher, BroadcastHubCard, PartnerCenterCard
-│  │  │  ├─ organisms/             SellerHeader, SellerHeaderPending, SellerSidebar, SellerFooter, StudioPlaceholder
-│  │  │  └─ templates/             SellerShell, SellerHeaderData, SellerSidebarData, OwnerOnly
-│  │  └─ (화면별 폴더)
+│  │  ├─ layout/                   판매자 공통 틀
+│  │  │  ├─ SellerShell.tsx
+│  │  │  ├─ header/                SellerHeader, SellerHeaderData, SellerHeaderPending, StudioLogo, SellerSearchBar,
+│  │  │  │                         StoreShortcutButton, SellerNotificationButton, SellerChip(오너/직원), SellerProfileButton
+│  │  │  ├─ sidebar/               SellerSidebar, SellerSidebarData, ShopSwitcher, BroadcastHubCard
+│  │  │  └─ footer/                SellerFooter, PartnerCenterCard
+│  │  ├─ studio/                   MyShopList(내 쇼핑몰 목록), OwnerOnly(오너 전용 막기), StudioPlaceholder
+│  │  └─ (기능 폴더: products/, orders/, lives/, shorts/ … 화면 만들 때 추가)
 │  │
 │  └─ admin/
-│     ├─ common/                   관리자 공통 (디자인 받은 뒤)
-│     │  ├─ organisms/             AdminHeader, AdminSidebar, AdminFooter
-│     │  └─ templates/             AdminShell
-│     └─ (화면별 폴더)
+│     ├─ layout/                   관리자 공통 틀 (디자인 받은 뒤: AdminShell, header/, sidebar/, footer/)
+│     └─ (기능 폴더)
 │
 ├─ config/
 │  ├─ apiuri.ts                    게이트웨이 주소
@@ -614,10 +620,10 @@ src/
 ├─ service/                        백엔드 서비스 이름과 1:1
 │  ├─ auth/  profile/  notification/  cart/  category/
 │  ├─ shop/  product/  live/  coupon/  shortform/  order/
-│  └─ 각 폴더: xxxPort.ts (약속) · xxxMock.ts (가짜, 지금) · xxxApi.ts (진짜, 나중)
+│  ├─ mockOk.ts                    가짜 응답을 공통 응답 모양으로 감싸기
+│  └─ 각 폴더: xxxPort.ts (약속) · xxxMock.ts (가짜, 지금) · xxxData.ts (가짜 데이터) · xxxApi.ts (진짜, 나중) · index.ts (고르기)
 │
 ├─ actions/                        "use server". 구현 고르기 (API_MODE=mock | api), 이동
-├─ mocks/                          가짜 데이터 (user, categories, notifications, cart …)
 ├─ schema/                         입력 검증
 ├─ types/                          공통 응답(ApiResponse) + 서비스별 타입
 ├─ lib/                            fetchClients, authOptions, utils(cn), 조회 캐시
@@ -631,15 +637,15 @@ src/
 ```
 app/(user)/layout.tsx
   └─ SidebarProvider                       열림/닫힘 상태 하나
-       └─ UserShell                        templates
-            ├─ UserHeaderData              <Suspense> 안에서 이름·알림·장바구니 숫자 읽기
-            │    └─ UserHeader             organisms
+       └─ UserShell                        user/layout/
+            ├─ UserHeaderData              header/ · <Suspense> 안에서 이름·알림·장바구니 숫자 읽기
+            │    └─ UserHeader             header/
             │         [☰][LIVE PICK •]  🔍 검색   [이름 USER] 🔔 🛍 👤
             │         로그인 전: 이름 칩·🔔 대신 로그인|회원가입|아이디찾기|비밀번호찾기
             ├─ UserSidebar  ← config/user/navigation.ts (MENU + CATEGORIES)
             ├─ {본문}
             └─ UserFooter   ← config/user/footer.ts
-                 링크 → FooterLinks 안의 Modal ← config/user/policies.ts
+                 링크 → shared/policy/PolicyLinks 안의 Modal ← config/user/policies.ts
 ```
 
 ### 8-4. 사용하는 Next.js 기법 (참고 구조에서)

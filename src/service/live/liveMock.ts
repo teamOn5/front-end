@@ -1,5 +1,5 @@
-import { mockBroadcastHub } from "@/mocks/broadcastHub";
-import { mockOk } from "@/mocks/apiResponse";
+import { mockBroadcastHub } from "./liveData";
+import { mockOk } from "@/service/mockOk";
 
 import type { LivePort } from "./livePort";
 

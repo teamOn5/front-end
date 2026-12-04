@@ -3,7 +3,7 @@ import { cache } from "react";
 
 import { apiMode } from "@/lib/apiMode";
 import { readSession } from "@/lib/session";
-import { MOCK_SELLER_ACCOUNT_UUID } from "@/mocks/user";
+import { MOCK_SELLER_ACCOUNT_UUID } from "@/service/profile/profileData";
 import { liveService } from "@/service/live";
 import type { BroadcastHubStatus } from "@/service/live/livePort";
 import { notificationService } from "@/service/notification";

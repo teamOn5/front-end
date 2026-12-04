@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Logo } from "@/components/shared/atoms/Logo";
+import { Logo } from "@/components/shared/logo/Logo";
 import { MyShopList } from "@/components/seller/studio/MyShopList";
 
 /** /studio — 내 쇼핑몰 목록 + 직원 코드로 쇼핑몰 추가 (디자인 확정 전 임시 화면) */

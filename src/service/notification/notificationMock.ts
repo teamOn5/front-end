@@ -1,5 +1,5 @@
-import { mockOk } from "@/mocks/apiResponse";
-import { mockNotificationSummary } from "@/mocks/notifications";
+import { mockOk } from "@/service/mockOk";
+import { mockNotificationSummary } from "./notificationData";
 
 import type { NotificationPort } from "./notificationPort";
 

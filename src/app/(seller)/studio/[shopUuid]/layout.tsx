@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-import { SellerShell } from "@/components/seller/common/templates/SellerShell";
-import { SidebarProvider } from "@/components/shared/providers/SidebarProvider";
+import { SellerShell } from "@/components/seller/layout/SellerShell";
+import { SidebarProvider } from "@/components/shared/sidebar/SidebarProvider";
 
 type StudioLayoutProps = {
   children: ReactNode;

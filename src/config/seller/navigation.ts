@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/shared/atoms/Icon";
+import type { IconName } from "@/components/shared/ui/Icon";
 
 /**
  * 판매자(STUDIO) 사이드바 메뉴. 주소는 /studio/[shopUuid] 뒤에 붙는다.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { Epilogue, JetBrains_Mono } from "next/font/google";
 
-import { AuthProvider } from "@/components/shared/providers/AuthProvider";
+import { AuthProvider } from "@/components/shared/auth/AuthProvider";
 
 import "./globals.css";
 

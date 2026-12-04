@@ -1,4 +1,4 @@
-import { StudioPlaceholder } from "@/components/seller/common/organisms/StudioPlaceholder";
+import { StudioPlaceholder } from "@/components/seller/studio/StudioPlaceholder";
 
 /** 검색 결과 — 화면 작업 예정 (헤더 검색) */
 export default function Page() {
