@@ -469,52 +469,150 @@ Action / Service
 
 ---
 
-## 8. 프론트 폴더 구성 초안
+## 8. 프론트 폴더 구조
 
-참고 구조(6장)와 디자인(7장)을 합친 그림이다. 확정이 아니다.
+참고 구조(6장)의 Next.js 기법과 디자인(7장)을 합친 구조다. 2026-12-04에 정했다.
+
+### 8-1. 큰 원칙
+
+- `src/` 안에 둔다. `tsconfig.json`의 `@/*`가 `./src/*`를 가리킨다.
+- 화면(`app/`)과 컴포넌트(`components/`)를 모두 **유저 / 판매자 / 관리자** 세 영역으로 먼저 나눈다.
+- 각 영역 안에 그 영역의 **공통 부분**(헤더, 사이드바, 푸터, 틀)을 둔다. 세 영역에서 모양이 똑같은 작은 부품만 `shared/`에 둔다.
+- 각 영역의 컴포넌트 안은 아토믹 단계(atoms / molecules / organisms / templates)로 나눈다. 아래 계층이 위 계층을 가져오지 않는다.
+- 영역끼리 서로 가져오지 않는다. `user/`는 `seller/`를 가져오지 않는다. 같이 써야 하면 `shared/`로 옮긴다.
+- 화면은 `service/`만 부른다. API가 없으면 가짜 데이터 구현(Mock)을 쓰고, 나중에 진짜 구현(Api)으로 바꾼다.
+
+### 8-2. 전체 구조
 
 ```
-src/   (또는 루트 — 6-3 참고)
+src/
 ├─ app/
-│  ├─ (auth)/                    로그인·회원가입·찾기·재설정             ← A
-│  ├─ (store)/                   구매자 레이아웃
-│  │  ├─ page.tsx                홈                                     ← 나
-│  │  ├─ search/                 검색 결과                               ← 나
-│  │  ├─ lives/  lives/[liveId]/ 라이브 목록·상세                         ← 나
-│  │  ├─ products/[productId]/   상품 상세                               ← 나
-│  │  ├─ stores/[shopUuid]/      스토어 홈·정보·공지                      ← 나
-│  │  ├─ shorts/  shorts/[id]/   숏폼 목록·피드·뷰어                      ← A
-│  │  ├─ cart/                   장바구니                                ← A
-│  │  ├─ order/                  주문서·결제·완료·실패                    ← A
-│  │  ├─ notifications/          알림                                    ← A
-│  │  └─ mypage/                 대시보드, 개인정보, 배송지, 쿠폰,
-│  │                             주문·배송·취소, 문의, 구독               ← A
-│  ├─ seller/apply/              입점 신청서 → 완료                       ← 나
-│  ├─ studio/                    판매자 레이아웃 (STUDIO 헤더 + 쇼핑몰 선택)
-│  │  ├─ page.tsx                내 쇼핑몰 목록 + 직원코드로 추가          ← 나
-│  │  └─ [shopUuid]/             layout에서 sellerRole 확인
-│  │     ├─ page.tsx             대시보드 (오너용 / 직원용)               ← 나
-│  │     ├─ products/ orders/ lives/ coupons/ inquiries/ notices/       ← 나
-│  │     ├─ settlement/          정산 (화면만)                           ← 나
-│  │     ├─ shorts/              숏폼 관리·업로드·추출                     ← A
-│  │     ├─ staff/               직원 초대 & 권한 [오너 전용]              ← 나
-│  │     └─ settings/            스토어 정보 수정 [오너 전용]              ← 나
-│  ├─ admin/                     입점 심사, 카테고리                      ← A
-│  └─ api/auth/[...nextauth]/
-├─ actions/          서비스별 서버 액션 (auth, profile, shop, live, order, coupon …)
-├─ service/          auth, profile, shop, product, category, coupon, live, shortform, order, notification
-├─ components/       atoms / molecules / organisms / templates / ui / providers
-├─ schema/           zod 입력 검증
-├─ types/            서비스별 타입 + 공통 응답
-├─ config/           API 주소, 로그인 필요 경로
-├─ lib/              fetch 클라이언트, 인증 설정
-└─ proxy.ts          로그인·판매자·관리자 경로 보호
+│  ├─ layout.tsx                   모든 화면 공통: 폰트, 메타, <Suspense> + AuthShell
+│  ├─ globals.css                  색·글꼴 토큰
+│  ├─ loading.tsx
+│  │
+│  ├─ (user)/                      ── 유저 영역 ──
+│  │  ├─ layout.tsx                SidebarProvider + UserShell (헤더 + 토글 사이드바 + 푸터)
+│  │  ├─ page.tsx                  홈                                        ← 나
+│  │  ├─ (auth)/                   로그인·회원가입·찾기·재설정 (사이드바 없는 단순 틀) ← A
+│  │  ├─ search/                   검색 결과                                  ← 나
+│  │  ├─ lives/ , lives/[liveId]/  라이브 목록·상세                            ← 나
+│  │  ├─ products/ , products/[productId]/   상품 전체·상세                    ← 나
+│  │  ├─ categories/[categoryId]/  사이드바 카테고리                           ← 나
+│  │  ├─ stores/[shopUuid]/        스토어 홈·정보·공지                         ← 나
+│  │  ├─ shorts/ , shorts/[shortId]/   숏폼 목록·피드·뷰어                     ← A
+│  │  ├─ cart/                     장바구니                                   ← A
+│  │  ├─ order/                    주문서·결제·완료·실패                       ← A
+│  │  ├─ notifications/            알림                                       ← A
+│  │  └─ mypage/                   유저 대시보드 일체 (프로필 버튼 → 여기)       ← A
+│  │
+│  ├─ (seller)/                    ── 판매자 영역 ──
+│  │  ├─ studio/
+│  │  │  ├─ page.tsx               내 쇼핑몰 목록 + 직원코드로 추가              ← 나
+│  │  │  └─ [shopUuid]/
+│  │  │     ├─ layout.tsx          SidebarProvider + SellerShell + sellerRole 확인
+│  │  │     ├─ page.tsx            대시보드 (오너용 / 직원용)                   ← 나
+│  │  │     ├─ products/ orders/ lives/ coupons/ inquiries/ notices/          ← 나
+│  │  │     ├─ settlement/         정산 (화면만)                              ← 나
+│  │  │     ├─ shorts/             숏폼 관리·업로드·추출                        ← A
+│  │  │     ├─ staff/              직원 초대 & 권한 [오너 전용]                 ← 나
+│  │  │     └─ settings/           스토어 정보 수정 [오너 전용]                 ← 나
+│  │  └─ seller/apply/             입점 신청서 → 완료 (단순 틀)                 ← 나
+│  │
+│  ├─ (admin)/                     ── 관리자 영역 ──
+│  │  └─ admin/
+│  │     ├─ layout.tsx             SidebarProvider + AdminShell
+│  │     └─ page.tsx  shops/ …     입점 심사, 카테고리                         ← A
+│  │
+│  └─ api/auth/[...nextauth]/route.ts
+│
+├─ components/
+│  ├─ shared/                      세 영역 공용 (모양이 똑같은 것만)
+│  │  ├─ ui/                       shadcn 부품: button, sheet, dialog
+│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, IconButton, Dot
+│  │  ├─ molecules/                SidebarToggleButton(☰), NavItem, NavSection
+│  │  └─ providers/                AuthShell, AuthProvider, SidebarProvider
+│  │
+│  ├─ user/
+│  │  ├─ common/                   유저 공통
+│  │  │  ├─ molecules/             SearchBar, UserChip, NotificationButton, CartButton,
+│  │  │  │                         ProfileButton, AuthLinks, FooterLinks, CustomerCenterCard
+│  │  │  ├─ organisms/             UserHeader, UserSidebar, UserFooter, PolicyModal
+│  │  │  └─ templates/             UserShell, UserHeaderData
+│  │  └─ (화면별 폴더: home/, live/, product/ … 화면 만들 때 추가)
+│  │
+│  ├─ seller/
+│  │  ├─ common/                   판매자 공통 (디자인 받은 뒤)
+│  │  │  ├─ molecules/             ShopSwitcher, SellerUserChip …
+│  │  │  ├─ organisms/             SellerHeader, SellerSidebar, SellerFooter
+│  │  │  └─ templates/             SellerShell
+│  │  └─ (화면별 폴더)
+│  │
+│  └─ admin/
+│     ├─ common/                   관리자 공통 (디자인 받은 뒤)
+│     │  ├─ organisms/             AdminHeader, AdminSidebar, AdminFooter
+│     │  └─ templates/             AdminShell
+│     └─ (화면별 폴더)
+│
+├─ config/
+│  ├─ apiuri.ts                    게이트웨이 주소
+│  ├─ initial.ts                   로그인 필요 주소 목록 (proxy.ts가 사용)
+│  ├─ user/                        navigation.ts(MENU·CATEGORIES), footer.ts, policies.ts(약관 문구)
+│  ├─ seller/                      navigation.ts (오너 전용 표시 포함)
+│  └─ admin/                       navigation.ts
+│
+├─ service/                        백엔드 서비스 이름과 1:1
+│  ├─ auth/  profile/  notification/  cart/  category/
+│  ├─ shop/  product/  live/  coupon/  shortform/  order/
+│  └─ 각 폴더: xxxPort.ts (약속) · xxxMock.ts (가짜, 지금) · xxxApi.ts (진짜, 나중)
+│
+├─ actions/                        "use server". 구현 고르기 (API_MODE=mock | api), 이동
+├─ mocks/                          가짜 데이터 (user, categories, notifications, cart …)
+├─ schema/                         입력 검증
+├─ types/                          공통 응답(ApiResponse) + 서비스별 타입
+├─ lib/                            fetchClients, authOptions, utils(cn), 조회 캐시
+└─ proxy.ts                        로그인·판매자·관리자 주소 보호
 ```
 
-- `service/`, `types/`는 백엔드 서비스 이름과 1:1로 맞추면 찾기 쉽다.
-- 현재 테스트 코드의 `shop/`은 "상품" 뜻이다. 백엔드의 shop은 "쇼핑몰"이라 헷갈린다. 초안에서는 상품 `products/`, 쇼핑몰 `stores/`로 나눴다.
-- 공통 부품(헤더, 사이드바, 상품 카드, 라이브 카드, 가격 표시)은 두 사람이 같이 쓴다. 먼저 만드는 사람을 정해야 한다.
-- 로그인 보호: 마이페이지·장바구니·주문·판매자·관리자는 `proxy.ts`에서 막는다. 오너 전용 화면은 `studio/[shopUuid]/layout.tsx`에서 한 번 더 막는다.
+`(user)`처럼 괄호가 있는 폴더는 주소에 나오지 않는다. 유저 홈은 `/`, 판매자는 `/studio/...`, 관리자는 `/admin/...`이다.
+
+### 8-3. 공통 틀이 연결되는 방식 (유저 예시)
+
+```
+app/(user)/layout.tsx
+  └─ SidebarProvider                       열림/닫힘 상태 하나
+       └─ UserShell                        templates
+            ├─ UserHeaderData              <Suspense> 안에서 이름·알림·장바구니 숫자 읽기
+            │    └─ UserHeader             organisms
+            │         [☰][LIVE PICK •]  🔍 검색   [이름 USER] 🔔 🛍 👤
+            │         로그인 전: 이름 칩·🔔 대신 로그인|회원가입|아이디찾기|비밀번호찾기
+            ├─ UserSidebar  ← config/user/navigation.ts (MENU + CATEGORIES)
+            ├─ {본문}
+            └─ UserFooter   ← config/user/footer.ts
+                 링크 → PolicyModal ← config/user/policies.ts
+```
+
+### 8-4. 사용하는 Next.js 기법 (참고 구조에서)
+
+| 기법 | 쓰는 곳 |
+| --- | --- |
+| 괄호 폴더별 `layout.tsx` | 유저·판매자·관리자 틀 분리 |
+| `<Suspense>` + 서버에서 세션 읽기 (`AuthShell`) → `AuthProvider` | 헤더 로그인 전/후 |
+| 데이터 읽는 헤더를 `<Suspense>`로 감싸고 뼈대 먼저 표시 | `UserHeaderData` (`cacheComponents` 사용 중이라 필요) |
+| `"use client"`는 상호작용 조각만 | ☰ 토글, SidebarProvider, 약관 모달 |
+| shadcn `Sheet` / `Dialog` + lucide 아이콘 | 모바일 사이드바, 약관 모달, 🔍🔔🛍👤☰ |
+| `service` Port + Adapter, `actions`가 구현 선택 | 가짜 데이터 → 진짜 API 교체 |
+| `"use cache"` + `cacheTag` / `updateTag` | 카테고리처럼 자주 안 바뀌는 조회 |
+| `params`, `searchParams`는 Promise, `<Suspense>` 안에서 `await` | `[shopUuid]`, `[liveId]` 등 |
+| `proxy.ts` + `config/initial.ts` | 로그인 필요 주소 보호 |
+| Tailwind 클래스는 완성된 이름으로만 | 사이드바 선택/미선택 스타일 |
+
+### 8-5. 참고
+
+- 현재 테스트 코드의 `shop/`은 "상품" 뜻이다. 백엔드의 shop은 "쇼핑몰"이라 헷갈려서, 상품은 `products/`, 쇼핑몰은 `stores/`로 나눴다.
+- 오너 전용 화면은 `proxy.ts`에 더해 `studio/[shopUuid]/layout.tsx`에서 한 번 더 막는다.
+- 디자인은 바꾸지 않는다. 로고는 새 로고 이미지를 마지막에 `Logo` 자리에 넣는다. 회원 등급은 없으므로 이름 칩 배지는 `USER`로 고정한다.
+- 공통 작업 때 필요한 패키지: `@base-ui/react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`, `lucide-react` (설치 전에 확인).
 
 ---
 
@@ -524,7 +622,7 @@ src/   (또는 루트 — 6-3 참고)
 
 | # | 내용 |
 | --- | --- |
-| 1 | `src/` 폴더 유지 여부 |
+| 1 | ~~`src/` 폴더 유지 여부~~ → 유지로 결정 (8장) |
 | 2 | 공통 레이아웃 3종(구매자, 판매자, 관리자)과 공통 컴포넌트를 누가 먼저 만들지 |
 | 3 | shadcn, zod 도입 여부 |
 | 4 | 7-2의 담당 확인 필요 화면 3개 |
