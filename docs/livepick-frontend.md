@@ -528,8 +528,7 @@ src/
 │
 ├─ components/
 │  ├─ shared/                      세 영역 공용 (모양이 똑같은 것만)
-│  │  ├─ ui/                       shadcn 부품: button, sheet, dialog
-│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, IconButton, Dot
+│  │  ├─ atoms/                    Logo(이미지 자리), Badge, CountBadge, IconButton, Dot, Icon(SVG)
 │  │  ├─ molecules/                SidebarToggleButton(☰), NavItem, NavSection
 │  │  └─ providers/                AuthShell, AuthProvider, SidebarProvider
 │  │
@@ -600,7 +599,7 @@ app/(user)/layout.tsx
 | `<Suspense>` + 서버에서 세션 읽기 (`AuthShell`) → `AuthProvider` | 헤더 로그인 전/후 |
 | 데이터 읽는 헤더를 `<Suspense>`로 감싸고 뼈대 먼저 표시 | `UserHeaderData` (`cacheComponents` 사용 중이라 필요) |
 | `"use client"`는 상호작용 조각만 | ☰ 토글, SidebarProvider, 약관 모달 |
-| shadcn `Sheet` / `Dialog` + lucide 아이콘 | 모바일 사이드바, 약관 모달, 🔍🔔🛍👤☰ |
+| 서랍·모달·아이콘은 Tailwind + SVG로 직접 (shadcn, lucide 쓰지 않음) | 모바일 사이드바, 약관 모달, 🔍🔔🛍👤☰ |
 | `service` Port + Adapter, `actions`가 구현 선택 | 가짜 데이터 → 진짜 API 교체 |
 | `"use cache"` + `cacheTag` / `updateTag` | 카테고리처럼 자주 안 바뀌는 조회 |
 | `params`, `searchParams`는 Promise, `<Suspense>` 안에서 `await` | `[shopUuid]`, `[liveId]` 등 |
@@ -612,7 +611,7 @@ app/(user)/layout.tsx
 - 현재 테스트 코드의 `shop/`은 "상품" 뜻이다. 백엔드의 shop은 "쇼핑몰"이라 헷갈려서, 상품은 `products/`, 쇼핑몰은 `stores/`로 나눴다.
 - 오너 전용 화면은 `proxy.ts`에 더해 `studio/[shopUuid]/layout.tsx`에서 한 번 더 막는다.
 - 디자인은 바꾸지 않는다. 로고는 새 로고 이미지를 마지막에 `Logo` 자리에 넣는다. 회원 등급은 없으므로 이름 칩 배지는 `USER`로 고정한다.
-- 공통 작업 때 필요한 패키지: `@base-ui/react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`, `lucide-react` (설치 전에 확인).
+- 추가 패키지는 쓰지 않는다 (2026-12-04 결정). shadcn, lucide 없이 Next.js + Tailwind만으로 만든다. 아이콘은 SVG로 직접 그린다.
 
 ---
 
@@ -624,7 +623,7 @@ app/(user)/layout.tsx
 | --- | --- |
 | 1 | ~~`src/` 폴더 유지 여부~~ → 유지로 결정 (8장) |
 | 2 | 공통 레이아웃 3종(구매자, 판매자, 관리자)과 공통 컴포넌트를 누가 먼저 만들지 |
-| 3 | shadcn, zod 도입 여부 |
+| 3 | ~~shadcn 도입 여부~~ → 쓰지 않음 (lucide도 쓰지 않음). zod 도입 여부는 미정 |
 | 4 | 7-2의 담당 확인 필요 화면 3개 |
 | 5 | 로그인 세션에 `refreshToken`을 저장하고 자동 갱신할지 |
 
