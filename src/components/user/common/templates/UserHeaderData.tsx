@@ -1,4 +1,5 @@
 import { readSession } from "@/lib/session";
+import { MOCK_USER_ACCOUNT_UUID } from "@/mocks/user";
 import { cartService } from "@/service/cart";
 import { notificationService } from "@/service/notification";
 import { profileService } from "@/service/profile";
@@ -12,7 +13,7 @@ import { UserHeader, type UserHeaderViewer } from "../organisms/UserHeader";
 export async function UserHeaderData() {
   const session = await readSession();
   const accountUuid =
-    session?.accountUuid ?? (process.env.MOCK_LOGIN === "true" ? "mock-account-uuid" : null);
+    session?.accountUuid ?? (process.env.MOCK_LOGIN === "true" ? MOCK_USER_ACCOUNT_UUID : null);
 
   if (!accountUuid) return <UserHeader viewer={null} />;
 

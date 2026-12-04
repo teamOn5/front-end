@@ -1,10 +1,11 @@
 import { mockOk } from "@/mocks/apiResponse";
-import { mockMyProfile } from "@/mocks/user";
+import { MOCK_SELLER_ACCOUNT_UUID, mockMyProfile, mockSellerProfile } from "@/mocks/user";
 
 import type { ProfilePort } from "./profilePort";
 
 export const profileMock: ProfilePort = {
   async getMyProfile(accountUuid) {
-    return mockOk({ ...mockMyProfile, accountUuid });
+    const profile = accountUuid === MOCK_SELLER_ACCOUNT_UUID ? mockSellerProfile : mockMyProfile;
+    return mockOk({ ...profile, accountUuid });
   },
 };

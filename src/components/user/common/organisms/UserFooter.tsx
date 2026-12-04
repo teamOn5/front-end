@@ -1,8 +1,8 @@
 import { Logo } from "@/components/shared/atoms/Logo";
-import { companyInfo } from "@/config/user/footer";
+import { PolicyLinks } from "@/components/shared/molecules/PolicyLinks";
+import { companyInfo, footerLinks } from "@/config/user/footer";
 
 import { CustomerCenterCard } from "../molecules/CustomerCenterCard";
-import { FooterLinks } from "../molecules/FooterLinks";
 
 /** 유저 공통 푸터. 항상 같고, 링크는 모달로 연다. */
 export function UserFooter() {
@@ -10,7 +10,7 @@ export function UserFooter() {
     <footer className="border-t border-line-soft bg-surface px-5 py-8 sm:px-6 lg:px-10 lg:py-10">
       <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
         <Logo />
-        <FooterLinks />
+        <PolicyLinks links={footerLinks} />
       </div>
 
       <div className="flex flex-col gap-6 pt-6 sm:pt-8 md:flex-row md:items-start md:justify-between">

@@ -1,14 +1,9 @@
+import type { Policy } from "@/types/policy";
+
 /**
  * 푸터 모달 문구. 지금은 가짜 문구이고, 실제 약관이 나오면 이 파일만 바꾼다.
  */
-export type PolicyKey = "terms" | "privacy" | "partnership" | "support";
-
-export type Policy = {
-  title: string;
-  sections: { heading: string; body: string }[];
-};
-
-export const policies: Record<PolicyKey, Policy> = {
+export const policies = {
   terms: {
     title: "이용약관",
     sections: [
@@ -69,4 +64,4 @@ export const policies: Record<PolicyKey, Policy> = {
       },
     ],
   },
-};
+} satisfies Record<string, Policy>;

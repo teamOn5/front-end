@@ -1,11 +1,13 @@
-import type { PolicyKey } from "./policies";
+import type { PolicyLink } from "@/types/policy";
+
+import { policies } from "./policies";
 
 /** 푸터 오른쪽 링크. 누르면 모달로 연다. */
-export const footerLinks: { label: string; policy: PolicyKey }[] = [
-  { label: "이용약관", policy: "terms" },
-  { label: "개인정보처리방침", policy: "privacy" },
-  { label: "입점 제휴 문의", policy: "partnership" },
-  { label: "고객지원센터", policy: "support" },
+export const footerLinks: PolicyLink[] = [
+  { label: "이용약관", policy: policies.terms },
+  { label: "개인정보처리방침", policy: policies.privacy },
+  { label: "입점 제휴 문의", policy: policies.partnership },
+  { label: "고객지원센터", policy: policies.support },
 ];
 
 /** 회사 정보 (디자인 문구 그대로, 가짜 값) */
