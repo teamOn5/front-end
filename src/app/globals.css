@@ -100,3 +100,13 @@ html {
 body {
   font-family: var(--font-sans);
 }
+
+.site-logo {
+  height: 50px;
+  width: auto;
+}
+@media (min-width: 640px) {
+  .site-logo {
+    height: 40px;
+  }
+}

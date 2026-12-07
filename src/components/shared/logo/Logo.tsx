@@ -8,7 +8,6 @@ type LogoProps = {
   className?: string;
 };
 
-/** 로고. 이미지는 public/images/logo.png */
 export function Logo({ href = "/", className }: LogoProps) {
   return (
     <Link
@@ -19,10 +18,10 @@ export function Logo({ href = "/", className }: LogoProps) {
       <Image
         src="/images/mainLogo.png"
         alt="LIVE PICK"
-        width={140}
-        height={24}
+        width={300}
+        height={80}
         priority
-        className="h-5 w-auto sm:h-6"
+        className="site-logo"
       />
     </Link>
   );
