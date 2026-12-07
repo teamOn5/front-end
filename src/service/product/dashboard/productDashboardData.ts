@@ -1,0 +1,58 @@
+import type { ProductDashboard } from "./productDashboardPort";
+
+export const mockProductDashboard: ProductDashboard = {
+  topProducts: [
+    {
+      productId: "prod-9001",
+      rank: 1,
+      categoryName: "아우터",
+      name: "울 캐시미어 오버사이즈 싱글 코트",
+      price: 389000,
+      stock: 14,
+      lowStock: false,
+      soldCount: 42,
+      revenue: 16_338_000,
+    },
+    {
+      productId: "prod-9002",
+      rank: 2,
+      categoryName: "팬츠",
+      name: "와이드 핀턱 테일러드 슬랙스 (스톤)",
+      price: 128000,
+      stock: 38,
+      lowStock: false,
+      soldCount: 29,
+      revenue: 3_712_000,
+    },
+    {
+      productId: "prod-9003",
+      rank: 3,
+      categoryName: "상의",
+      name: "파인 메리노 모크넥 니트 (오트밀)",
+      price: 98000,
+      stock: 6,
+      lowStock: true,
+      soldCount: 21,
+      revenue: 2_058_000,
+    },
+    {
+      productId: "prod-9004",
+      rank: 4,
+      categoryName: "잡화",
+      name: "아카이브 매트 카프스킨 토트백",
+      price: 245000,
+      stock: 19,
+      lowStock: false,
+      soldCount: 14,
+      revenue: 3_430_000,
+    },
+  ],
+  categoryShare: [
+    { categoryName: "아우터", ratio: 54, amount: 9_900_000 },
+    { categoryName: "상의", ratio: 26, amount: 4_700_000 },
+    { categoryName: "하의", ratio: 14, amount: 2_500_000 },
+    { categoryName: "잡화", ratio: 6, amount: 1_100_000 },
+  ],
+  lowStockCount: 2,
+  reorderSuggestionCount: 1,
+};

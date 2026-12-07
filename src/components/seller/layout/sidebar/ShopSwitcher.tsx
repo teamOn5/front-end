@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/shared/ui/Badge";
 import { Icon } from "@/components/shared/ui/Icon";
 import { sellerLinks, sellerOwnerMenu, studioHref } from "@/config/seller/navigation";
-import type { MyShop } from "@/service/shop/shopPort";
+import { canEnterStudio, type MyShop } from "@/service/shop/shopPort";
 
 type ShopSwitcherProps = {
   current: MyShop;
@@ -90,6 +90,23 @@ export function ShopSwitcher({ current, shops, onNavigate }: ShopSwitcherProps) 
           <ul className="flex flex-col gap-0.5">
             {shops.map((shop) => {
               const selected = shop.shopUuid === current.shopUuid;
+              if (!canEnterStudio(shop)) {
+                return (
+                  <li key={shop.shopUuid}>
+                    <div
+                      aria-disabled="true"
+                      title="운영 정지된 쇼핑몰은 스튜디오에 들어갈 수 없어요"
+                      className="flex cursor-not-allowed items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-neutral-400"
+                    >
+                      <span className="min-w-0 flex-1 truncate">{shop.name}</span>
+                      <span className="shrink-0 text-[10px] font-semibold text-danger">
+                        운영 정지
+                      </span>
+                      <span className="size-4 shrink-0" />
+                    </div>
+                  </li>
+                );
+              }
               return (
                 <li key={shop.shopUuid}>
                   <Link
@@ -112,7 +129,7 @@ export function ShopSwitcher({ current, shops, onNavigate }: ShopSwitcherProps) 
           </ul>
           <div className="mt-2 flex flex-col gap-0.5 border-t border-line-soft pt-2">
             <Link
-              href={sellerLinks.studioHome}
+              href={`${sellerLinks.apply}#invite`}
               onClick={close}
               className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] text-neutral-700 hover:bg-page hover:text-primary"
             >
