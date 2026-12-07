@@ -1,13 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 
 import {
+  bulkSafetyStockAction,
+  bulkSaleStatusAction,
   loadProductsAction,
-  requestRestockAction,
+  stockInAction,
 } from "@/app/(seller)/studio/[shopUuid]/products/actions";
 import {
   StudioNoticeBar,
+  StudioPageHeading,
   studioCardClass,
   studioInputClass,
   studioOutlineButtonClass,
@@ -20,14 +24,14 @@ import { downloadCsv } from "@/lib/seller/csv";
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_SALE_STATUS_LABEL,
-  type LowStockProduct,
+  productCategoryLabel,
+  totalStockOf,
   type ProductList,
   type ProductListQuery,
-  type ProductSaleStatus,
   type ProductSummary,
+  type SellerProduct,
 } from "@/service/product/manage/productManagePort";
 
-import { LowStockPanel } from "./LowStockPanel";
 import { ProductKpiCards } from "./ProductKpiCards";
 import { ProductQuickForm } from "./ProductQuickForm";
 import { ProductTable } from "./ProductTable";
@@ -39,9 +43,10 @@ type ProductManagementProps = {
   initialSummary: ProductSummary;
 };
 
-const SALE_STATUSES = Object.keys(PRODUCT_SALE_STATUS_LABEL) as ProductSaleStatus[];
+const tabClass =
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs whitespace-nowrap transition-colors";
 
-/** 상품 관리 & 등록 (오너·직원 공통) */
+/** 상품 및 가용 재고 관리 (오너·직원 공통) */
 export function ProductManagement({
   shopUuid,
   initialList,
@@ -52,74 +57,203 @@ export function ProductManagement({
   const [query, setQuery] = useState(initialQuery);
   const [summary, setSummary] = useState(initialSummary);
   const [notice, setNotice] = useState<StudioNotice>(null);
-  const [searchOpen, setSearchOpen] = useState(Boolean(initialQuery.keyword));
   const [keyword, setKeyword] = useState(initialQuery.keyword);
-  const [restockingId, setRestockingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [safetyOpen, setSafetyOpen] = useState(false);
+  const [safetyValue, setSafetyValue] = useState("10");
+  const [stockingId, setStockingId] = useState<string | null>(null);
+  const [syncedAt, setSyncedAt] = useState<"just" | "loading">("just");
   const [loading, startLoading] = useTransition();
-  const [, startRestock] = useTransition();
+  const [working, startWorking] = useTransition();
   const formRef = useRef<HTMLElement>(null);
 
   const message = (tone: "success" | "error" | "info", text: string) => setNotice({ tone, text });
 
-  const load = (next: ProductListQuery) => {
+  const load = (next: ProductListQuery, after?: () => void) => {
     setQuery(next);
+    setSyncedAt("loading");
     startLoading(async () => {
       const result = await loadProductsAction(shopUuid, next);
-      if (result.ok) setList(result.data);
-      else message("error", result.message);
-    });
-  };
-
-  const openForm = () => {
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    formRef.current?.focus({ preventScroll: true });
-  };
-
-  const restock = (item: LowStockProduct) => {
-    setRestockingId(item.productId);
-    startRestock(async () => {
-      const result = await requestRestockAction(shopUuid, item.productId, item.suggestedQuantity);
-      setRestockingId(null);
+      setSyncedAt("just");
       if (!result.ok) {
         message("error", result.message);
         return;
       }
-      setSummary(result.data);
-      message("success", `${item.productName} ${item.suggestedQuantity}개 발주를 요청했어요.`);
-      load(query);
+      setList(result.data.list);
+      if (result.data.summary) setSummary(result.data.summary);
+      after?.();
     });
   };
 
-  const createOrderSheet = () => {
-    downloadCsv(`${shopUuid}-restock-request.csv`, [
-      ["상품 ID", "상품명", "현재 재고", "발주 수량"],
-      ...summary.lowStock.map((item) => [
+  const select = (productIds: string[], checked: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const id of productIds) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+
+  const requireSelection = () => {
+    if (selected.size > 0) return [...selected];
+    message("info", "먼저 표에서 상품을 골라 주세요.");
+    return null;
+  };
+
+  const pauseSelected = () => {
+    const ids = requireSelection();
+    if (!ids) return;
+    startWorking(async () => {
+      const result = await bulkSaleStatusAction(shopUuid, ids, "HIDDEN");
+      if (!result.ok) {
+        message("error", result.message);
+        return;
+      }
+      setSelected(new Set());
+      load(query, () =>
+        message(
+          "success",
+          `상품 ${ids.length}개를 판매중지(${PRODUCT_SALE_STATUS_LABEL.HIDDEN})로 바꿨어요.`
+        )
+      );
+    });
+  };
+
+  const applySafety = () => {
+    const ids = requireSelection();
+    if (!ids) return;
+    const value = Number(safetyValue);
+    if (!Number.isInteger(value) || value < 0) {
+      message("error", "안전재고는 0 이상 숫자로 입력해 주세요.");
+      return;
+    }
+    startWorking(async () => {
+      const result = await bulkSafetyStockAction(shopUuid, ids, value);
+      if (!result.ok) {
+        message("error", result.message);
+        return;
+      }
+      setSafetyOpen(false);
+      setSelected(new Set());
+      load(query, () =>
+        message("success", `상품 ${ids.length}개의 안전재고를 ${value}개로 맞췄어요.`)
+      );
+    });
+  };
+
+  const stockIn = (product: SellerProduct, quantity: number) => {
+    setStockingId(product.productId);
+    startWorking(async () => {
+      const result = await stockInAction(shopUuid, product.productId, quantity);
+      setStockingId(null);
+      if (!result.ok) {
+        message("error", result.message);
+        return;
+      }
+      load(query, () => message("success", `${product.productName} ${quantity}개를 입고했어요.`));
+    });
+  };
+
+  const exportCsv = () => {
+    downloadCsv(`${shopUuid}-products-page${list.page + 1}.csv`, [
+      [
+        "상품 ID",
+        "상품명",
+        "SKU",
+        "카테고리",
+        "정상가",
+        "판매가",
+        "판매 상태",
+        "옵션 수",
+        "가용 재고",
+        "안전재고",
+      ],
+      ...list.content.map((item) => [
         item.productId,
         item.productName,
-        item.totalStock,
-        item.suggestedQuantity,
+        item.sku,
+        productCategoryLabel(item.category),
+        item.price,
+        item.salePrice ?? "",
+        PRODUCT_SALE_STATUS_LABEL[item.saleStatus],
+        item.options.length,
+        totalStockOf(item.options),
+        item.safetyStock,
       ]),
     ]);
-    message("success", "긴급 발주 요청서(CSV)를 내려받았어요.");
+    message("success", "지금 보이는 상품 목록을 엑셀(CSV)로 내려받았어요.");
   };
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      <h1 className="sr-only">상품 관리 & 등록</h1>
+      <StudioPageHeading
+        crumbs={["스토어 카탈로그", "실시간 재고 & 옵션 제어"]}
+        title="상품 및 가용 재고 관리"
+        description="라이브 방송 송출 및 온사이트 주문 결제 시스템과 동기화된 가용 재고를 정밀 제어하고 긴급 입고를 처리합니다."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => load(query, () => message("success", "재고를 다시 동기화했어요."))}
+              disabled={loading}
+              className={cn(studioOutlineButtonClass, "h-11 text-xs")}
+            >
+              <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+              {syncedAt === "loading" ? "동기화 중…" : "동기화 완료: 방금 전"}
+              <DashboardIcon name="sync" size={14} className="text-neutral-400" />
+            </button>
+            <Link
+              href={`/studio/${encodeURIComponent(shopUuid)}/products/new`}
+              className={cn(studioPrimaryButtonClass, "h-11")}
+            >
+              <DashboardIcon name="plus" size={16} />
+              신규 상품 등록
+            </Link>
+          </>
+        }
+      />
+
       <ProductKpiCards summary={summary} />
 
       <StudioNoticeBar notice={notice} />
 
-      {/* 분류 탭 · 판매 상태 · 도구 */}
+      {/* 검색 · 분류 · 일괄 도구 */}
       <section
-        aria-label="상품 찾기와 도구"
-        className={cn(studioCardClass, "flex flex-col gap-3 p-3 sm:p-4")}
+        aria-label="상품 찾기와 일괄 도구"
+        className={cn(
+          studioCardClass,
+          "flex flex-col gap-3 p-4 lg:flex-row lg:items-end lg:justify-between"
+        )}
       >
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-col gap-3">
+          <form
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              load({ ...query, keyword: keyword.trim(), page: 0 });
+            }}
+            className="relative w-full lg:max-w-72"
+          >
+            <DashboardIcon
+              name="search"
+              size={15}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
+            />
+            <input
+              type="search"
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="상품명, SKU 바코드, 옵션 검색"
+              aria-label="상품명, SKU 바코드, 옵션 검색"
+              maxLength={50}
+              className={cn(studioInputClass, "h-10 pl-9 text-xs")}
+            />
+          </form>
           <div
             role="tablist"
             aria-label="카테고리"
-            className="flex gap-1 overflow-x-auto rounded-xl bg-page p-1 [scrollbar-width:none]"
+            className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]"
           >
             {[{ value: "ALL" as const, label: "전체" }, ...PRODUCT_CATEGORIES].map((tab) => {
               const active = query.category === tab.value;
@@ -131,138 +265,113 @@ export function ProductManagement({
                   aria-selected={active}
                   onClick={() => load({ ...query, category: tab.value, page: 0 })}
                   className={cn(
-                    "shrink-0 rounded-lg px-3 py-2 text-xs whitespace-nowrap transition-colors sm:text-[13px]",
+                    tabClass,
                     active
-                      ? "bg-white font-semibold text-neutral shadow-sm"
-                      : "text-neutral-500 hover:text-neutral"
+                      ? "border-primary bg-primary font-semibold text-white"
+                      : "border-line-soft bg-surface text-neutral-700 hover:border-secondary"
                   )}
                 >
-                  {tab.label} ({list.categoryCounts[tab.value].toLocaleString("ko-KR")})
+                  {tab.label}
+                  <span
+                    className={cn("text-[11px]", active ? "text-white/70" : "text-neutral-400")}
+                  >
+                    {list.categoryCounts[tab.value].toLocaleString("ko-KR")}
+                  </span>
                 </button>
               );
             })}
           </div>
-          <div className="relative w-full sm:w-52">
-            <select
-              value={query.saleStatus}
-              onChange={(event) =>
-                load({
-                  ...query,
-                  saleStatus: event.target.value as ProductListQuery["saleStatus"],
-                  page: 0,
-                })
-              }
-              aria-label="판매 상태"
-              className={cn(studioInputClass, "h-10 appearance-none pr-9 text-xs")}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={pauseSelected}
+              disabled={working}
+              className={cn(studioOutlineButtonClass, "h-10 rounded-lg px-3.5 text-xs")}
             >
-              <option value="ALL">판매 상태: 전체</option>
-              {SALE_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  판매 상태: {PRODUCT_SALE_STATUS_LABEL[status]}
-                </option>
-              ))}
-            </select>
-            <DashboardIcon
-              name="chevronDown"
-              size={15}
-              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-neutral-500"
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSearchOpen((open) => !open)}
-            aria-expanded={searchOpen}
-            aria-controls="product-search"
-            aria-label="상품 검색"
-            className={cn(studioOutlineButtonClass, "h-10 w-10 px-0")}
-          >
-            <DashboardIcon name="search" size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              message("info", "엑셀 일괄 등록은 상품 API가 연결되면 사용할 수 있어요.")
-            }
-            className={cn(studioOutlineButtonClass, "h-10 text-xs")}
-          >
-            <DashboardIcon name="upload" size={15} />
-            엑셀 일괄 등록
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              message("info", "재고 일괄 수정은 상품 API가 연결되면 사용할 수 있어요.")
-            }
-            className={cn(studioOutlineButtonClass, "h-10 text-xs")}
-          >
-            <DashboardIcon name="edit" size={15} />
-            재고 일괄 수정
-          </button>
-          <button
-            type="button"
-            onClick={openForm}
-            className={cn(studioPrimaryButtonClass, "h-10 text-xs")}
-          >
-            <DashboardIcon name="plus" size={15} />
-            신규 상품 등록
-          </button>
-        </div>
-
-        {searchOpen ? (
-          <form
-            id="product-search"
-            role="search"
-            className="flex gap-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              load({ ...query, keyword: keyword.trim(), page: 0 });
-            }}
-          >
-            <input
-              type="search"
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="상품명 또는 관리코드(SKU)"
-              aria-label="상품명 또는 관리코드 검색"
-              className={cn(studioInputClass, "h-10 text-xs")}
-            />
-            <button type="submit" className={cn(studioPrimaryButtonClass, "h-10 shrink-0 text-xs")}>
-              검색
+              <DashboardIcon name="pause" size={14} />
+              선택 일괄 판매중지
+              {selected.size > 0 ? (
+                <span className="rounded-full bg-primary px-1.5 text-[10px] text-white">
+                  {selected.size}
+                </span>
+              ) : null}
             </button>
-          </form>
-        ) : null}
+            <button
+              type="button"
+              onClick={() => setSafetyOpen((open) => !open)}
+              aria-expanded={safetyOpen}
+              aria-controls="bulk-safety"
+              className={cn(studioOutlineButtonClass, "h-10 rounded-lg px-3.5 text-xs")}
+            >
+              <DashboardIcon name="sliders" size={14} />
+              안전재고 일괄 설정
+            </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-secondary/40 bg-tertiary/40 px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-tertiary"
+            >
+              <DashboardIcon name="download" size={14} />
+              엑셀 내보내기
+            </button>
+          </div>
+          {safetyOpen ? (
+            <form
+              id="bulk-safety"
+              onSubmit={(event) => {
+                event.preventDefault();
+                applySafety();
+              }}
+              className="flex items-center justify-end gap-2 text-xs"
+            >
+              <label htmlFor="bulk-safety-input" className="text-neutral-500">
+                고른 상품 {selected.size}개의 안전재고
+              </label>
+              <input
+                id="bulk-safety-input"
+                inputMode="numeric"
+                value={safetyValue}
+                onChange={(event) => setSafetyValue(event.target.value.replace(/[^\d]/g, ""))}
+                className="h-9 w-20 rounded-md border border-line-soft px-2 text-right"
+              />
+              <span className="text-neutral-500">pcs</span>
+              <button
+                type="submit"
+                disabled={working}
+                className="h-9 rounded-md bg-primary px-3 font-semibold text-white disabled:opacity-60"
+              >
+                적용
+              </button>
+            </form>
+          ) : null}
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] sm:gap-6">
-        <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
-          <ProductTable
-            list={list}
-            loading={loading}
-            onPageChange={(page) => load({ ...query, page })}
-          />
-          <LowStockPanel
-            items={summary.lowStock}
-            restockingId={restockingId}
-            onRestock={restock}
-            onCreateOrderSheet={createOrderSheet}
-          />
-        </div>
-        <ProductQuickForm
-          ref={formRef}
-          shopUuid={shopUuid}
-          nextSku={summary.nextSku}
-          onMessage={message}
-          onCreated={(product, latest) => {
-            if (latest) setSummary(latest);
-            message("success", `${product.productName} 상품을 등록하고 판매를 시작했어요.`);
-            load({ ...query, category: "ALL", saleStatus: "ALL", keyword: "", page: 0 });
-            setKeyword("");
-          }}
-        />
-      </div>
+      <ProductTable
+        shopUuid={shopUuid}
+        list={list}
+        loading={loading}
+        selected={selected}
+        onSelect={select}
+        onPageChange={(page) => load({ ...query, page })}
+        stockingId={stockingId}
+        onStockIn={stockIn}
+      />
+
+      <ProductQuickForm
+        ref={formRef}
+        shopUuid={shopUuid}
+        onMessage={message}
+        onCreated={(product) => {
+          setKeyword("");
+          load({ ...query, category: "ALL", keyword: "", page: 0 }, () =>
+            message("success", `${product.productName} 상품을 등록했어요.`)
+          );
+        }}
+      />
     </div>
   );
 }

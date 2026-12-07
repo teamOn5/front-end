@@ -6,17 +6,16 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { productManageService } from "@/service/product/manage";
 import type { ProductListQuery } from "@/service/product/manage/productManagePort";
 
-export const metadata = { title: "상품 관리 & 등록 | LIVE PICK" };
+export const metadata = { title: "상품 및 가용 재고 관리 | LIVE PICK" };
 
 const FIRST_QUERY: ProductListQuery = {
   category: "ALL",
-  saleStatus: "ALL",
   keyword: "",
   page: 0,
   size: 10,
 };
 
-/** 상품 관리 & 등록 (오너·직원 공통) */
+/** 상품 및 가용 재고 관리 (오너·직원 공통) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/products">) {
   return (
     <section className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
