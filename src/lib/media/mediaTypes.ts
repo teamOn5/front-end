@@ -4,6 +4,8 @@
  * 2) 브라우저가 S3 로 직접 PUT
  * 3) POST {서비스}/media/{uploadId}/complete → mediaId 받기
  * 4) 도메인 API 에는 URL 이 아니라 mediaId 를 보낸다
+ * mediaId·uploadId 는 서비스마다 자기 Media 테이블의 UUID 다 (다른 서비스에 넘기지 않는다).
+ * 재시도할 때는 처음부터 다시 (새 업로드 주소). 라이브 방송 영상은 이 흐름을 쓰지 않는다.
  */
 export type MediaUploadRequest = {
   originalFileName: string;
@@ -24,7 +26,8 @@ export type MediaUploadTicket = {
 };
 
 export type UploadedMedia = {
-  mediaId: number;
+  /** 서비스 Media 테이블의 UUID */
+  mediaId: string;
   mediaKey: string;
   fileUrl: string | null;
   originalFileName: string;

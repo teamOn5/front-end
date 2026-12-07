@@ -32,15 +32,15 @@ type FormValues = {
   customerServicePhone: string;
   customerServiceEmail: string;
   shopAddress: string;
-  logoMediaId: number | null;
-  bannerMediaId: number | null;
+  logoMediaId: string | null;
+  bannerMediaId: string | null;
   businessNumber: string;
   businessName: string;
   representativeName: string;
   businessAddress: string;
   ecommerceLicenseNumber: string;
-  businessLicenseMediaId: number | null;
-  ecommerceLicenseMediaId: number | null;
+  businessLicenseMediaId: string | null;
+  ecommerceLicenseMediaId: string | null;
   agreeSellerTerms: boolean;
   agreeFinanceTerms: boolean;
 };
@@ -188,7 +188,7 @@ export function ShopApplyForm({
       const result = await applyShopAction({
         ...values,
         shopName: values.shopName.trim(),
-        businessLicenseMediaId: values.businessLicenseMediaId as number,
+        businessLicenseMediaId: values.businessLicenseMediaId as string,
       });
       if (result.ok) {
         setDone(result.data);

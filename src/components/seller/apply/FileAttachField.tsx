@@ -16,7 +16,7 @@ type FileAttachFieldProps = {
   rule: MediaRule;
   invalid?: boolean;
   describedBy?: string;
-  onChange: (mediaId: number | null) => void;
+  onChange: (mediaId: string | null) => void;
 };
 
 /** [📄 파일을 선택해 주세요 (PDF, JPG, PNG) ........ (파일 첨부)] 서류 첨부 한 줄 */
