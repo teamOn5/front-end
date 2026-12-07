@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { Logo } from "@/components/shared/logo/Logo";
 import { SidebarToggleButton } from "@/components/shared/sidebar/SidebarToggleButton";
 
@@ -7,6 +9,7 @@ import { LoginButton } from "./LoginButton";
 import { NotificationButton } from "./NotificationButton";
 import { ProfileButton } from "./ProfileButton";
 import { SearchBar } from "./SearchBar";
+import { SearchBarWithQuery } from "./SearchBarWithQuery";
 import { UserChip } from "./UserChip";
 
 export type UserHeaderViewer = {
@@ -42,7 +45,9 @@ export function UserHeader({ viewer, pending = false }: UserHeaderProps) {
         </div>
 
         <div className="hidden min-w-0 flex-1 md:block">
-          <SearchBar />
+          <Suspense fallback={<SearchBar />}>
+            <SearchBarWithQuery />
+          </Suspense>
         </div>
 
         {!pending && (
@@ -72,7 +77,9 @@ export function UserHeader({ viewer, pending = false }: UserHeaderProps) {
 
       {/* 모바일: 검색창 두 번째 줄 */}
       <div className="px-4 pb-3 md:hidden">
-        <SearchBar />
+        <Suspense fallback={<SearchBar />}>
+          <SearchBarWithQuery />
+        </Suspense>
       </div>
     </header>
   );

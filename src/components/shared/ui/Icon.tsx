@@ -34,6 +34,7 @@ export type IconName =
   | "heart"
   | "arrowRight"
   | "chevronRight"
+  | "chevronDown"
   | "badgeCheck";
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "name"> & {
@@ -237,6 +238,7 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   chevronRight: <path d="m9 6 6 6-6 6" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   badgeCheck: (
     <>
       <path d="M12 3.2 14.3 5l2.9-.2.8 2.8 2.4 1.6-1 2.8 1 2.8-2.4 1.6-.8 2.8-2.9-.2L12 20.8 9.7 19l-2.9.2-.8-2.8-2.4-1.6 1-2.8-1-2.8L6 7.6l.8-2.8 2.9.2L12 3.2Z" />

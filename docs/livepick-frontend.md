@@ -597,6 +597,7 @@ src/
 │  │  │  └─ footer/                UserFooter, CustomerCenterCard
 │  │  ├─ home/                     홈: HomeHero, PopularLives(메인 자동 교체), PopularShorts,
 │  │  │                            BestsellerAccordion(펼치기), SectionHeading
+│  │  ├─ search/                   검색 결과: SearchSummary(제목·탭·정렬), SearchResults, 종류별 카드(Live/Short/Product/Shop)
 │  │  └─ (기능 폴더: lives/, products/ … 화면 만들 때 추가)
 │  │
 │  ├─ seller/
@@ -624,6 +625,9 @@ src/
 │  ├─ auth/  profile/  notification/  cart/  category/
 │  ├─ shop/  product/  live/  coupon/  shortform/  order/
 │  ├─ mockOk.ts                    가짜 응답을 공통 응답 모양으로 감싸기
+│  ├─ gatewayClient.ts             서버에서 게이트웨이(GATEWAY_ORIGIN)로 부르는 클라이언트 (xxxApi.ts 가 사용)
+│  ├─ search/                      통합 검색: getSearchResult 가 아래 네 서비스의 search/ 를 동시에 불러 합친다
+│  ├─ <서비스>/search/              그 서비스의 검색만 (live · shortform · product · shop). 검색 API 연결은 여기서만 바꾼다
 │  └─ 각 폴더: xxxPort.ts (약속) · xxxMock.ts (가짜, 지금) · xxxData.ts (가짜 데이터) · xxxApi.ts (진짜, 나중) · index.ts (고르기)
 │
 ├─ actions/                        "use server". 구현 고르기 (API_MODE=mock | api), 이동
