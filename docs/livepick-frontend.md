@@ -18,13 +18,15 @@
 
 1. 한눈에 보기
 2. 팀 저장소와 서비스 지도
-3. 공통 규칙 (게이트웨이, 인증, 응답 형식)
+3. 공통 규칙 (게이트웨이, 인증, 응답 형식, 미디어 업로드)
 4. 서비스별 상세 (API, 상태값, 프론트에서 쓰는 곳)
 5. 주요 흐름 (회원가입·로그인, 주문·결제, 라이브, 쇼핑몰 직원)
 6. 참고 구조 (`lgcns-fe-next`)
 7. 역할 분담과 디자인 88장
 8. 프론트 폴더 구성 초안
 9. 정해야 할 것
+10. 코드 시작 전에
+11. 프론트 공용 개발 규칙
 
 ---
 
@@ -133,6 +135,95 @@
 - 에러 코드 형식: `서비스접두어 + HTTP상태 3자리 + 순번` (예: `SHOP4040`, `ORDER4000`).
 - 페이지 번호는 **0부터**, 기본 크기는 **20**.
 - 현재 저장소의 `src/types/response/apiResponse.ts`, `src/lib/fetchClients.ts`가 이 형식을 따른다. `timestamp`만 없다.
+
+### 3-4. 미디어(파일) 업로드
+
+> 2026-12-07 추가. 백엔드 미디어 업로드 문서 기준. 모든 서비스(쇼핑몰, 상품, 숏폼, 프로필 …)가 같은 흐름을 쓴다.
+
+- 이미지·서류 같은 파일은 **브라우저가 S3에 직접** 올린다. 백엔드는 파일 자체를 받지 않고 파일 정보만 저장한다.
+- 서비스마다 자기 `Media` 테이블이 있다. 그래서 `uploadId`, `mediaId`는 **그 서비스 안에서만** 쓴다. 다른 서비스로 넘기지 않는다.
+- 라이브 방송 영상(nginx-rtmp / HLS)은 이 흐름을 쓰지 않는다.
+
+흐름
+
+```
+브라우저 ─(1) 서버 액션─▶ Next 서버 ─POST {서비스}/media/upload-url─▶ 서비스
+         ◀──────── uploadId, uploadUrl, requiredHeaders ─────────
+브라우저 ─(2) PUT 파일 (uploadUrl 그대로)──────────────────────────▶ S3
+브라우저 ─(3) 서버 액션─▶ Next 서버 ─POST {서비스}/media/{uploadId}/complete─▶ 서비스
+         ◀──────────────────── mediaId, fileUrl ────────────────────
+(4) 저장 버튼 → 도메인 API(등록·수정)에 URL이 아니라 mediaId 를 담아 보낸다
+```
+
+| 단계          | 요청                                           | 보내는 것                                                | 받는 것                                                                                                       |
+| ------------- | ---------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1 업로드 주소 | `POST {서비스 경로}/media/upload-url`          | `originalFileName`, `contentType`, `fileSize`, `purpose` | `uploadId`(UUID), `uploadUrl`, `mediaKey`, `expiresIn`(초), `requiredHeaders`                                 |
+| 2 파일 올리기 | `PUT {uploadUrl}` (S3로 직접)                  | 파일 본문 + `Content-Type`                               | 200                                                                                                           |
+| 3 완료 알리기 | `POST {서비스 경로}/media/{uploadId}/complete` | `{}`                                                     | `mediaId`(UUID), `mediaKey`, `fileUrl`, `originalFileName`, `contentType`, `fileSize`, `purpose`, `createdAt` |
+| 4 도메인 저장 | 각 서비스의 등록·수정 API                      | `xxxMediaId` (UUID 문자열)                               | 도메인 응답 (표시용 `xxxUrl` 포함)                                                                            |
+
+- `{서비스 경로}`는 그 서비스 명세에 적힌 접두어를 그대로 쓴다. 예: shop-service는 `/api/v1/seller/shops/media/upload-url`.
+
+꼭 지킬 것
+
+| #   | 규칙                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 도메인 API에는 **mediaId**를 보낸다. URL을 보내지 않는다. 화면에 보여 줄 때만 `fileUrl`(또는 조회 응답의 `xxxUrl`)을 쓴다.                                                |
+| 2   | 수정(PATCH)에서 파일 필드는 **빼면 그대로, `""`이면 지우기, UUID면 바꾸기**다. 지울 때 `null`이 아니라 빈 문자열을 보낸다.                                                |
+| 3   | S3 PUT의 `Content-Type`은 1단계에서 보낸 `contentType`과 같아야 한다 (서명에 들어 있다). `requiredHeaders`가 오면 그 값이 우선이다.                                       |
+| 4   | `uploadUrl`은 쿼리까지 **그대로** 쓴다. 다시 인코딩하거나 붙이거나 고치지 않는다. S3 PUT에는 `Authorization` 헤더를 붙이지 않는다.                                        |
+| 5   | 다시 시도할 때는 **1단계부터** 새로 한다 (새 주소). 같은 `uploadUrl`을 다시 쓰지 않는다. `expiresIn`이 지나면 S3가 403을 준다.                                            |
+| 6   | `purpose`는 서비스가 정한 값만 쓴다. 프론트 서버 액션에서도 허용 목록을 한 번 확인한다.                                                                                   |
+| 7   | 파일 종류·크기는 프론트에서 먼저 확인하고(`MediaRule`), 최종 판단은 백엔드(400/413)가 한다.                                                                               |
+| 8   | 토큰이 필요한 1·3단계는 **서버 액션**에서 부른다. 브라우저 코드에 `accessToken`을 꺼내지 않는다.                                                                          |
+| 9   | 프론트에는 AWS 키가 필요 없다 (서명된 주소를 쓰므로). AWS 키를 `.env`나 코드에 넣지 않는다.                                                                               |
+| 10  | S3 버킷 CORS에 프론트 주소의 `PUT`이 허용돼야 한다 (백엔드·인프라 담당). `next/image`로 보여 주려면 `next.config.ts`의 `images.remotePatterns`에 S3 도메인이 있어야 한다. |
+
+오류 안내 (`src/lib/media/mediaErrors.ts`의 `mediaResult`가 바꿔 준다)
+
+| 상태      | 언제                                       | 화면 안내            |
+| --------- | ------------------------------------------ | -------------------- |
+| 401       | 토큰 없음·만료                             | 다시 로그인          |
+| 403       | 1·3단계: 권한 없음                         | 권한 없음            |
+| 403 (S3)  | 2단계: 주소 만료 또는 서명 불일치          | 처음부터 다시 올리기 |
+| 400 / 413 | 형식·크기 오류                             | 백엔드 메시지 그대로 |
+| 404       | `uploadId` 없음                            | 처음부터 다시 올리기 |
+| 409       | 업로드 만료, 상태 불일치, S3에 파일이 없음 | 처음부터 다시 올리기 |
+| 502 / 503 | 저장소 일시 장애                           | 잠시 후 다시 시도    |
+
+프론트 공용 코드
+
+| 파일                           | 하는 일                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `src/lib/media/mediaTypes.ts`  | 요청·응답 타입 (`MediaUploadRequest`, `MediaUploadTicket`, `UploadedMedia`), `ActionResult`, `MediaRule` |
+| `src/lib/media/uploadMedia.ts` | 브라우저용. `checkMediaFile` → 주소 받기 → S3 PUT → 완료 알리기를 한 번에. 실패하면 안내 문구를 돌려준다 |
+| `src/lib/media/mediaErrors.ts` | 서버 액션용. `mediaResult(response, 기본문구)` → `ActionResult` + 위 표의 안내 문구                      |
+
+다른 서비스에서 쓰는 방법 (예: 상품 이미지)
+
+1. `service/<서비스>/media/`에 `xxxMediaPort.ts`, `xxxMediaMock.ts`, `xxxMediaApi.ts`, `index.ts`를 만든다. `service/shop/media/`를 복사하고 **경로와 purpose 목록만** 바꾸면 된다.
+2. 서버 액션 두 개를 만든다 (`"use server"`).
+   - `requestXxxUploadAction(request)`: purpose 확인 → 세션 토큰 읽기 → `xxxMediaService().requestUploadUrl(...)` → `mediaResult(...)`
+   - `completeXxxUploadAction(uploadId)`: 세션 토큰 읽기 → `completeUpload(...)` → `mediaResult(...)`
+3. 클라이언트 컴포넌트(또는 훅)에서 `uploadMedia`를 부른다.
+
+```ts
+const result = await uploadMedia(file, {
+  purpose: "PRODUCT_IMAGE", // 서비스가 정한 값
+  rule: { accept: ["image/jpeg", "image/png", "image/webp"], maxMb: 10 },
+  requestUploadUrl: requestProductMediaUploadAction,
+  completeUpload: completeProductMediaUploadAction,
+});
+if (result.ok) setImage({ mediaId: result.data.mediaId, url: result.data.fileUrl });
+else setError(result.message);
+```
+
+4. 저장할 때 도메인 API에 `result.data.mediaId`를 보낸다.
+
+가짜 모드 (`API_MODE=mock`)
+
+- Mock은 `uploadUrl`을 `null`로 준다 → `uploadMedia`가 S3 PUT을 건너뛰고 바로 완료한다. `mediaId`는 `randomUUID()`로 만든다.
+- 그래서 S3·백엔드 없이도 화면 흐름(올리기, 미리보기, 지우기, 저장)을 끝까지 확인할 수 있다.
 
 ---
 
@@ -714,3 +805,75 @@ app/(user)/layout.tsx
 - `npm install` 후 `node_modules/next/dist/docs/`를 먼저 읽는다 (`AGENTS.md` 요구). 이 버전의 Next.js는 이전과 다른 점이 있다 (예: `middleware` 대신 `proxy.ts`).
 - 팀 규칙을 받은 뒤 8장 구조를 고친다.
 - 아직 API가 없는 서비스(product, shortform, notification, 장바구니, 결제)는 가짜 데이터로 화면을 먼저 만들고, API가 나오면 `service/`만 바꾼다.
+
+---
+
+## 11. 프론트 공용 개발 규칙
+
+> 2026-12-07 추가. 코드를 짜면서 정한 것, 직접 겪고 고친 것을 모았다. 유저·판매자·관리자 영역 모두 해당한다.
+
+### 11-1. 가짜 데이터 ↔ 진짜 API 바꾸기
+
+- `.env`의 `API_MODE`로 정한다. `mock`(기본, 비어 있어도 mock) 또는 `api`. 읽는 곳은 `src/lib/apiMode.ts` 하나다.
+- `service/<서비스>/<기능>/` 폴더는 항상 같은 모양이다.
+
+| 파일         | 하는 일                                                                     |
+| ------------ | --------------------------------------------------------------------------- |
+| `xxxPort.ts` | 약속 (타입 + 함수 모양). 화면은 이 타입만 안다                              |
+| `xxxData.ts` | 가짜 데이터                                                                 |
+| `xxxMock.ts` | 가짜 구현                                                                   |
+| `xxxApi.ts`  | 진짜 구현 (`gatewayClient`로 게이트웨이 호출)                               |
+| `index.ts`   | `apiMode()`를 보고 Mock / Api 중 하나를 돌려준다. 화면·액션은 이것만 부른다 |
+
+- 백엔드 API가 아직 없으면 `index.ts`에 `XXX_API_READY = false` 같은 스위치를 두고, `api` 모드여도 Mock을 쓴다. API가 생기면 `true`로만 바꾼다.
+- `gatewayClient`(`src/service/gatewayClient.ts`)는 **서버 전용**이다. 주소는 `.env`의 `GATEWAY_ORIGIN`. 메서드는 `get`, `post`, `patch`, `delete`이고 결과는 항상 공통 응답(`ApiResponse<T>`) 모양이다.
+- 백엔드 응답이 `data` 안에서 한 번 더 감싸져 오면 `xxxApi.ts`에서 풀어서 Port 타입에 맞춘다. 화면은 감싼 모양을 몰라야 한다.
+- 삭제 API처럼 본문이 없을 수 있는 응답은 `data`가 아니라 **상태 코드**로 성공을 판단한다.
+- 프론트를 먼저 만들 때 백엔드 응답에 아직 없는 필드는 `xxxApi.ts`의 변환 함수에서 `null`로 채운다. 그러면 백엔드가 필드를 추가해도 화면을 고칠 필요가 없다.
+
+### 11-2. 토큰, 서버 액션, 비밀값
+
+- `accessToken`은 **서버**(서버 컴포넌트, 서버 액션)에서만 쓴다. 클라이언트 컴포넌트 → 서버 액션 → `service` 순서로 부른다.
+- 서버 액션은 `ActionResult<T>`(`{ ok: true, data } | { ok: false, message }`)를 돌려준다. 화면은 `message`를 그대로 보여 준다.
+- 서버 액션은 누구나 직접 부를 수 있는 주소다. 버튼을 숨기는 것만으로 막지 말고 **액션 첫 줄에서 권한을 다시 확인**한다 (백엔드가 막지 않는 API는 특히).
+- 비밀값(`NEXTAUTH_SECRET`, AWS 키, DB 정보 등)은 `.env.local`에만 둔다. 코드·문서·커밋·채팅에 넣지 않는다.
+- `NEXT_PUBLIC_`으로 시작하는 환경 변수는 브라우저에 그대로 보인다. 비밀값에 절대 붙이지 않는다.
+
+### 11-3. Next 16 `cacheComponents`에서 자주 나는 오류
+
+`next.config.ts`에서 `cacheComponents`를 켜 두었다. 그래서 아래를 지키지 않으면 `npm run build`가 실패한다 (개발 서버에서는 잘 보여도).
+
+| 상황                                                                  | 해결                                                                                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 렌더 중 `new Date()`, `Date.now()`, `Math.random()`, `randomUUID()`   | 그 전에 요청 데이터(세션·쿠키·헤더)를 읽거나 `await connection()`을 먼저 부른다                               |
+| 가짜 데이터 함수가 안에서 `new Date()`를 씀                           | 그 함수보다 **먼저** 세션 읽기나 `connection()`을 `await`한다. `Promise.all`로 동시에 부르면 순서가 깨진다    |
+| 렌더 함수 안에서 `Date.now()`를 바로 쓰면 린트(순수 함수 규칙)에 걸림 | `connection()` 뒤에 작은 함수(예: `currentTime()`)로 빼서 부른다                                              |
+| 데이터를 읽는 컴포넌트                                                | `<Suspense>` 안에 둔다. `params`, `searchParams`는 Promise라서 `await`한다                                    |
+| `"use cache"`                                                         | 카테고리처럼 모두에게 같은 데이터에만 쓴다. 로그인한 사람마다 다른 데이터(판매자, 마이페이지)에는 쓰지 않는다 |
+
+### 11-4. 개발 모드의 가짜 저장소
+
+- 개발 서버에서는 화면(라우트)마다 모듈이 따로 올라올 수 있다. 그래서 모듈 변수에 둔 가짜 저장소는 화면끼리 값이 다르게 보인다 (A 화면에서 바꿨는데 B 화면은 그대로).
+- 수정되는 가짜 저장소는 `globalThis`에 하나만 둔다. 키 이름은 `__livepick<이름>Store` 형식으로 겹치지 않게 한다.
+- 저장소 **모양을 바꾸면 키 이름에 버전을 올린다** (`...StoreV2` → `...StoreV3`). 안 그러면 예전 모양이 메모리에 남아 오류가 난다.
+- 개발 서버를 다시 켜면 가짜 저장소는 처음 값으로 돌아간다.
+
+### 11-5. 화면 공통
+
+- **모바일 먼저** 만든다. 기본 클래스가 모바일이고 `sm:`, `md:`, `lg:`로 넓힌다. 375px 폭에서 가로 스크롤이 생기지 않는지 확인한다.
+- 외부 이미지를 `next/image`로 보여 주려면 `next.config.ts`의 `images.remotePatterns`에 도메인을 등록한다. 등록하지 않으면 화면에서 오류가 난다.
+- 디자인(PNG)에 있는 모양을 바꾸지 않는다. 아직 API가 없는 값은 가짜 데이터로 채운다.
+
+### 11-6. 작업을 마칠 때 (같이 작업 중이므로)
+
+| 순서 | 할 일                                                                                                                        |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `npx tsc --noEmit` — 타입 오류 없음                                                                                          |
+| 2    | `npx eslint <바꾼 파일들>` — 린트 오류 없음                                                                                  |
+| 3    | `npm run build` — `cacheComponents` 오류는 여기서만 보인다                                                                   |
+| 4    | 바꾼 화면만이 아니라 **다른 영역 화면도** 한 번씩 열어 본다 (공용 파일을 건드렸으면 특히)                                    |
+| 5    | 공용 파일(`lib/`, `service/gatewayClient.ts`, `lib/fetchClients.ts`, `components/shared/`, `config/`)을 바꿨으면 PR에 적는다 |
+
+- `prettier`는 **바꾼 파일에만** 쓴다 (`npx prettier --write <파일>`). `npm run format`(전체)은 다른 사람 파일까지 바꿔서 충돌이 난다.
+- 일부 파일은 줄바꿈이 CRLF다. 원래 줄바꿈을 그대로 두어 줄 전체가 바뀐 것처럼 보이지 않게 한다.
+- 공용 파일은 되도록 적게 고친다. 고쳐야 하면 기존 함수 모양을 바꾸지 말고 **추가**한다 (예: `fetchClients`에 `patch`, `delete`를 추가한 것처럼).
