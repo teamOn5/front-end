@@ -10,7 +10,12 @@ export async function SellerHeaderData({ params }: { params: Promise<{ shopUuid:
   return (
     <SellerHeader
       shopUuid={shopUuid}
-      viewer={{ name: context.sellerName, shop: context.shop, unreadCount: context.unreadCount }}
+      viewer={{
+        name: context.sellerName,
+        shop: context.shop,
+        shops: context.shops,
+        unreadCount: context.unreadCount,
+      }}
     />
   );
 }

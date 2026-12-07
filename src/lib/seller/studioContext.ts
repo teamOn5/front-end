@@ -9,7 +9,7 @@ import type { BroadcastHubStatus } from "@/service/live/livePort";
 import { notificationService } from "@/service/notification";
 import { profileService } from "@/service/profile";
 import { shopService } from "@/service/shop";
-import type { MyShop } from "@/service/shop/shopPort";
+import { canEnterStudio, type MyShop } from "@/service/shop/shopPort";
 
 export type StudioContext = {
   sellerName: string;
@@ -19,6 +19,8 @@ export type StudioContext = {
   shops: MyShop[];
   unreadCount: number;
   broadcastHub: BroadcastHubStatus;
+  /** 로그인 토큰 (진짜 API 를 부를 때 쓴다). 가짜 모드에서 로그인 안 했으면 null */
+  accessToken: string | null;
 };
 
 /**
@@ -43,6 +45,8 @@ export const getStudioContext = cache(async (shopUuid: string): Promise<StudioCo
   const myShops = shops.data ?? [];
   const shop = myShops.find((item) => item.shopUuid === shopUuid);
   if (!shop) notFound();
+  // 운영 정지된 쇼핑몰은 스튜디오에 못 들어간다 (내 쇼핑몰 관리로 돌려보냄)
+  if (!canEnterStudio(shop)) redirect("/studio");
 
   return {
     sellerName: profile.data?.name ?? "판매자",
@@ -50,5 +54,6 @@ export const getStudioContext = cache(async (shopUuid: string): Promise<StudioCo
     shops: myShops,
     unreadCount: notification.data?.unreadCount ?? 0,
     broadcastHub: hub.data ?? { version: "-", online: false },
+    accessToken: session?.accessToken ?? null,
   };
 });

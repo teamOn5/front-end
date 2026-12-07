@@ -4,7 +4,7 @@ import type { MyShop } from "@/service/shop/shopPort";
 
 import { SellerChip } from "./SellerChip";
 import { SellerNotificationButton } from "./SellerNotificationButton";
-import { SellerProfileButton } from "./SellerProfileButton";
+import { SellerProfileMenu } from "./SellerProfileMenu";
 import { SellerSearchBar } from "./SellerSearchBar";
 import { StoreShortcutButton } from "./StoreShortcutButton";
 import { StudioLogo } from "./StudioLogo";
@@ -15,13 +15,16 @@ type SellerHeaderProps = {
   viewer: {
     name: string;
     shop: MyShop;
+    /** 내 쇼핑몰 전부 (프로필 화살표 메뉴) */
+    shops: MyShop[];
     unreadCount: number;
   } | null;
 };
 
 /**
  * 판매자(STUDIO) 공통 헤더
- * [☰][LIVE PICK • STUDIO]  🔍 주문번호, 상품명, 고객 검색   [↗ 내 쇼핑몰 바로가기] 🔔 | 이름 [오너] 👤
+ * [☰][LIVE PICK • STUDIO]  🔍 주문번호, 상품명, 고객 검색   [↗ 내 쇼핑몰 바로가기] 🔔 | 이름 님 [오너] 👤⌄
+ * 👤 = 내 쇼핑몰 관리(/studio), 이름·⌄ = 내 쇼핑몰 목록 펼치기 (고르면 그 쇼핑몰 대시보드로)
  *
  * 반응형
  * - md 미만: 검색창이 두 번째 줄로 (헤더 높이 = --header-h, SellerShell)
@@ -50,14 +53,19 @@ export function SellerHeader({ shopUuid, viewer }: SellerHeaderProps) {
               href={sellerLinks.notifications}
               unreadCount={viewer.unreadCount}
             />
-            <div className="hidden lg:block">
-              <SellerChip
-                name={viewer.name}
-                role={viewer.shop.role}
-                staffNo={viewer.shop.staffNo}
-              />
-            </div>
-            <SellerProfileButton href={sellerLinks.studioHome} />
+            <SellerProfileMenu
+              name={viewer.name}
+              shops={viewer.shops}
+              currentShopUuid={shopUuid}
+              variant="avatar"
+              nameLabel={
+                <SellerChip
+                  name={viewer.name}
+                  role={viewer.shop.role}
+                  staffNo={viewer.shop.staffNo}
+                />
+              }
+            />
           </div>
         )}
       </div>
