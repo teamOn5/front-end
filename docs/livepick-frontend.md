@@ -585,7 +585,8 @@ src/
 │  │  ├─ logo/                     Logo ← 로고 이미지는 이 파일 하나만 바꾼다
 │  │  ├─ sidebar/                  SidebarProvider(열림/닫힘), SidebarToggleButton(☰), NavItem, NavSection
 │  │  ├─ policy/                   PolicyLinks (약관 링크 + 모달)
-│  │  └─ auth/                     AuthProvider
+│  │  ├─ auth/                     AuthProvider
+│  │  └─ media/                    MediaImage (백엔드 응답의 이미지 URL 표시, 없으면 빈 자리)
 │  │
 │  ├─ user/
 │  │  ├─ layout/                   유저 공통 틀
@@ -594,7 +595,9 @@ src/
 │  │  │  │                         NotificationButton, CartButton, ProfileButton, AuthLinks, LoginButton
 │  │  │  ├─ sidebar/               UserSidebar, UserSidebarData
 │  │  │  └─ footer/                UserFooter, CustomerCenterCard
-│  │  └─ (기능 폴더: home/, lives/, products/ … 화면 만들 때 추가)
+│  │  ├─ home/                     홈: HomeHero, PopularLives(메인 자동 교체), PopularShorts,
+│  │  │                            BestsellerAccordion(펼치기), SectionHeading
+│  │  └─ (기능 폴더: lives/, products/ … 화면 만들 때 추가)
 │  │
 │  ├─ seller/
 │  │  ├─ layout/                   판매자 공통 틀

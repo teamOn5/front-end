@@ -26,7 +26,15 @@ export type IconName =
   | "headset"
   | "check"
   | "plus"
-  | "key";
+  | "key"
+  | "play"
+  | "playCircle"
+  | "eye"
+  | "trendingUp"
+  | "heart"
+  | "arrowRight"
+  | "chevronRight"
+  | "badgeCheck";
 
 type IconProps = Omit<SVGProps<SVGSVGElement>, "name"> & {
   name: IconName;
@@ -198,6 +206,41 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <circle cx="8" cy="14" r="4" />
       <path d="m11 11 8.5-8.5M16.5 5.5l2.5 2.5M14 8l2 2" />
+    </>
+  ),
+  play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />,
+  playCircle: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M10.5 9v6l4.5-3-4.5-3Z" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  trendingUp: (
+    <>
+      <path d="m3 17 6-6 4 4 8-8" />
+      <path d="M15 7h6v6" />
+    </>
+  ),
+  heart: (
+    <path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z" />
+  ),
+  arrowRight: (
+    <>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </>
+  ),
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  badgeCheck: (
+    <>
+      <path d="M12 3.2 14.3 5l2.9-.2.8 2.8 2.4 1.6-1 2.8 1 2.8-2.4 1.6-.8 2.8-2.9-.2L12 20.8 9.7 19l-2.9.2-.8-2.8-2.4-1.6 1-2.8-1-2.8L6 7.6l.8-2.8 2.9.2L12 3.2Z" />
+      <path d="m9 12 2 2 4-4" />
     </>
   ),
 };
