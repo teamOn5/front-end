@@ -1,211 +1,146 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 import { StudioPagination, studioCardClass } from "@/components/seller/common/studioUi";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
 import { cn } from "@/lib/cn";
 import {
-  PRODUCT_SALE_STATUS_LABEL,
-  productCategoryLabel,
+  PRODUCT_BADGE_LABEL,
+  productCategoryShort,
+  stockStateOf,
+  totalStockOf,
+  type ProductBadge,
   type ProductList,
   type SellerProduct,
+  type StockState,
 } from "@/service/product/manage/productManagePort";
 
+import { won } from "./productMedia";
+
 type ProductTableProps = {
+  shopUuid: string;
   list: ProductList;
   loading: boolean;
+  selected: Set<string>;
+  onSelect: (productIds: string[], checked: boolean) => void;
   onPageChange: (page: number) => void;
+  stockingId: string | null;
+  onStockIn: (product: SellerProduct, quantity: number) => void;
 };
 
-function won(value: number) {
-  return `₩${value.toLocaleString("ko-KR")}`;
-}
+const BADGE_CLASS: Record<ProductBadge, string> = {
+  BARCODE_LINKED: "bg-tertiary text-secondary",
+  HOT_ORDER: "bg-danger/10 text-danger",
+  LIMITED: "bg-surface text-neutral-500",
+  RESTOCK_WAITING: "bg-amber-50 text-amber-700",
+};
 
-function PriceCell({ product }: { product: SellerProduct }) {
-  const selling = product.salePrice ?? product.price;
-  const rate = product.salePrice
-    ? Math.round(((product.price - product.salePrice) / product.price) * 100)
-    : 0;
-  return (
-    <div className="text-right">
-      <p className="text-sm font-bold text-neutral">{won(selling)}</p>
-      <p
-        className={cn(
-          "mt-0.5 text-[11px]",
-          rate > 0 ? "font-semibold text-danger" : "text-neutral-400"
-        )}
-      >
-        {rate > 0 ? `-${rate}%` : "정상가"}
-      </p>
-    </div>
-  );
-}
+const STOCK_LABEL: Record<StockState, string> = {
+  NORMAL: "정상 재고",
+  LOW: "품절 임박",
+  SOLD_OUT: "일시 품절",
+};
 
-/** 등록 상품 목록 (체크, 썸네일, 상품명/관리코드, 카테고리, 판매가) */
-export function ProductTable({ list, loading, onPageChange }: ProductTableProps) {
-  const [checked, setChecked] = useState<Set<string>>(new Set());
-  const ids = list.content.map((item) => item.productId);
-  const allChecked = ids.length > 0 && ids.every((id) => checked.has(id));
+const STOCK_IN_LABEL: Record<StockState, string> = {
+  NORMAL: "간편 입고",
+  LOW: "긴급 입고",
+  SOLD_OUT: "입고 등록",
+};
 
-  const toggleAll = () => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (allChecked) ids.forEach((id) => next.delete(id));
-      else ids.forEach((id) => next.add(id));
-      return next;
-    });
-  };
-
-  const toggle = (id: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
+/** 등록 상품 표 (옵션 매트릭스 · 가용 재고 현황 · 재고 관리 액션) */
+export function ProductTable({
+  shopUuid,
+  list,
+  loading,
+  selected,
+  onSelect,
+  onPageChange,
+  stockingId,
+  onStockIn,
+}: ProductTableProps) {
+  const rows = list.content;
+  const allChecked = rows.length > 0 && rows.every((row) => selected.has(row.productId));
   const from = list.totalElements === 0 ? 0 : list.page * list.size + 1;
-  const to = list.page * list.size + list.content.length;
+  const to = list.page * list.size + rows.length;
 
   return (
-    <section
-      className={cn(studioCardClass, "overflow-hidden")}
-      aria-labelledby="product-list-title"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5">
-        <h2
-          id="product-list-title"
-          className="flex items-center gap-2 text-[15px] font-semibold text-neutral"
-        >
-          등록 상품 목록
-          <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-neutral-700">
-            총 {list.totalElements.toLocaleString("ko-KR")}개
-          </span>
-        </h2>
-        <p className="text-xs text-neutral-500">
-          정렬 기준: <span className="font-semibold text-neutral">최신 등록순</span>
-        </p>
-      </div>
-
-      <div
-        className={cn("transition-opacity", loading && "pointer-events-none opacity-60")}
-        aria-busy={loading}
-      >
-        <table className="w-full table-fixed text-left">
-          <caption className="sr-only">등록 상품 목록</caption>
-          <thead className="border-y border-line-soft bg-page/60 text-[11px] font-medium text-neutral-500">
+    <section aria-label="등록 상품 목록" className={cn(studioCardClass, "overflow-hidden")}>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1040px] text-left text-xs">
+          <thead className="border-b border-line-soft bg-page/60 text-[11px] font-semibold text-neutral-700">
             <tr>
-              <th scope="col" className="w-11 py-3 pl-4 sm:w-12 sm:pl-5">
+              <th scope="col" className="w-12 py-4 pl-5">
                 <input
                   type="checkbox"
                   checked={allChecked}
-                  onChange={toggleAll}
-                  aria-label="이 쪽 상품 모두 선택"
+                  onChange={(event) =>
+                    onSelect(
+                      rows.map((row) => row.productId),
+                      event.target.checked
+                    )
+                  }
+                  aria-label="이 쪽 상품 모두 고르기"
                   className="size-4 accent-primary"
                 />
               </th>
-              <th scope="col" className="w-14 py-3 sm:w-20">
+              <th scope="col" className="w-20 px-3 text-center">
                 썸네일
               </th>
-              <th scope="col" className="py-3 pr-2">
-                상품명 / 관리코드
+              <th scope="col" className="min-w-56 px-3">
+                상품명 / SKU 식별코드
               </th>
-              <th scope="col" className="hidden w-28 py-3 sm:table-cell">
+              <th scope="col" className="w-20 px-2 text-center whitespace-nowrap">
                 카테고리
               </th>
-              <th scope="col" className="w-24 py-3 pr-4 text-right sm:w-28 sm:pr-5">
-                판매가
+              <th scope="col" className="w-28 px-3 text-right">
+                정상가 / 판매가
+              </th>
+              <th scope="col" className="px-3">
+                옵션 매트릭스
+              </th>
+              <th scope="col" className="w-36 px-3 text-center">
+                가용 재고 현황
+              </th>
+              <th scope="col" className="w-44 px-5 text-center">
+                재고 관리 액션
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line-soft">
-            {list.content.length === 0 ? (
+          <tbody className={cn("divide-y divide-line-soft", loading && "opacity-50")}>
+            {rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-14 text-center text-sm text-neutral-500">
+                <td colSpan={8} className="py-16 text-center text-sm text-neutral-500">
                   조건에 맞는 상품이 없어요.
                 </td>
               </tr>
             ) : (
-              list.content.map((product) => (
-                <tr key={product.productId} className="align-middle">
-                  <td className="py-3.5 pl-4 sm:pl-5">
-                    <input
-                      type="checkbox"
-                      checked={checked.has(product.productId)}
-                      onChange={() => toggle(product.productId)}
-                      aria-label={`${product.productName} 선택`}
-                      className="size-4 accent-primary"
-                    />
-                  </td>
-                  <td className="py-3.5">
-                    <div className="relative size-11 overflow-hidden rounded-md bg-surface sm:size-12">
-                      {product.thumbnailUrl ? (
-                        <Image
-                          src={product.thumbnailUrl}
-                          alt=""
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <span className="grid size-full place-items-center text-neutral-400">
-                          <DashboardIcon name="image" size={16} />
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="min-w-0 py-3.5 pr-2">
-                    <p className="line-clamp-2 text-[13px] font-semibold text-neutral">
-                      {product.productName}
-                    </p>
-                    <p className="mt-0.5 truncate font-mono text-[10px] text-neutral-400">
-                      {product.sku}
-                    </p>
-                    <p className="mt-1 flex flex-wrap gap-1 sm:hidden">
-                      <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] text-neutral-700">
-                        {productCategoryLabel(product.category)}
-                      </span>
-                      {product.saleStatus !== "ON_SALE" ? (
-                        <span className="rounded bg-danger/10 px-1.5 py-0.5 text-[10px] text-danger">
-                          {PRODUCT_SALE_STATUS_LABEL[product.saleStatus]}
-                        </span>
-                      ) : null}
-                    </p>
-                  </td>
-                  <td className="hidden py-3.5 sm:table-cell">
-                    <span className="inline-block rounded-md bg-surface px-2.5 py-1 text-[11px] text-neutral-700">
-                      {productCategoryLabel(product.category)}
-                    </span>
-                    {product.saleStatus !== "ON_SALE" ? (
-                      <span className="mt-1 block text-[10px] font-semibold text-danger">
-                        {PRODUCT_SALE_STATUS_LABEL[product.saleStatus]}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className="py-3.5 pr-4 sm:pr-5">
-                    <PriceCell product={product} />
-                  </td>
-                </tr>
+              rows.map((row) => (
+                <ProductRow
+                  key={row.productId}
+                  shopUuid={shopUuid}
+                  row={row}
+                  checked={selected.has(row.productId)}
+                  onCheck={(checked) => onSelect([row.productId], checked)}
+                  stocking={stockingId === row.productId}
+                  onStockIn={(quantity) => onStockIn(row, quantity)}
+                />
               ))
             )}
           </tbody>
         </table>
       </div>
-
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-line-soft px-4 py-4 sm:flex-row sm:px-5">
+      <footer className="flex flex-col items-center justify-between gap-3 border-t border-line-soft px-5 py-4 sm:flex-row">
         <p className="text-xs text-neutral-500">
-          표시:{" "}
-          <span className="font-semibold text-neutral">
-            {from}-{to}
-          </span>{" "}
+          표시 중:{" "}
+          <strong className="text-neutral">
+            {from} - {to}
+          </strong>{" "}
           / 전체{" "}
-          <span className="font-semibold text-neutral">
-            {list.totalElements.toLocaleString("ko-KR")}
-          </span>
-          개 항목
+          <strong className="text-neutral">{list.totalElements.toLocaleString("ko-KR")}</strong>{" "}
+          상품
         </p>
         <StudioPagination
           page={list.page}
@@ -213,7 +148,210 @@ export function ProductTable({ list, loading, onPageChange }: ProductTableProps)
           onChange={onPageChange}
           disabled={loading}
         />
-      </div>
+      </footer>
     </section>
+  );
+}
+
+type RowProps = {
+  shopUuid: string;
+  row: SellerProduct;
+  checked: boolean;
+  onCheck: (checked: boolean) => void;
+  stocking: boolean;
+  onStockIn: (quantity: number) => void;
+};
+
+function ProductRow({ shopUuid, row, checked, onCheck, stocking, onStockIn }: RowProps) {
+  const [stockOpen, setStockOpen] = useState(false);
+  const [quantity, setQuantity] = useState("10");
+  const state = stockStateOf(row);
+  const total = totalStockOf(row.options);
+  const shown = row.options.slice(0, 2);
+  const editHref = `/studio/${encodeURIComponent(shopUuid)}/products/${encodeURIComponent(row.productId)}/edit`;
+  const quantityId = `stock-in-${row.productId}`;
+
+  return (
+    <tr className="align-middle">
+      <td className="py-4 pl-5">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => onCheck(event.target.checked)}
+          aria-label={`${row.productName} 고르기`}
+          className="size-4 accent-primary"
+        />
+      </td>
+      <td className="px-3">
+        <div className="relative mx-auto size-12 overflow-hidden rounded-lg border border-line-soft bg-surface">
+          {row.thumbnailUrl ? (
+            <Image src={row.thumbnailUrl} alt="" fill sizes="48px" className="object-cover" />
+          ) : (
+            <span className="grid size-full place-items-center text-neutral-400">
+              <DashboardIcon name="image" size={16} />
+            </span>
+          )}
+        </div>
+      </td>
+      <td className="px-3">
+        <p className="text-[13px] font-semibold text-neutral">{row.productName}</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] text-neutral-400">
+          <span className="whitespace-nowrap">SKU: {row.sku}</span>
+          {row.badge ? (
+            <span
+              className={cn(
+                "rounded px-1.5 py-0.5 font-sans font-medium whitespace-nowrap",
+                BADGE_CLASS[row.badge]
+              )}
+            >
+              {PRODUCT_BADGE_LABEL[row.badge]}
+            </span>
+          ) : null}
+        </p>
+      </td>
+      <td className="px-2 text-center">
+        <span className="inline-block rounded border border-line-soft bg-page px-1.5 py-1 text-[10px] whitespace-nowrap text-neutral-700">
+          {productCategoryShort(row.category)}
+        </span>
+      </td>
+      <td className="px-3 text-right">
+        {row.salePrice ? (
+          <>
+            <p className="text-[10px] text-neutral-400 line-through">{won(row.price)}</p>
+            <p className="mt-0.5 text-[13px] font-bold text-neutral">{won(row.salePrice)}</p>
+          </>
+        ) : (
+          <>
+            <p className="text-[10px] text-neutral-400">정상가</p>
+            <p className="mt-0.5 text-[13px] font-bold text-neutral">{won(row.price)}</p>
+          </>
+        )}
+      </td>
+      <td className="px-3">
+        <ul className="flex flex-wrap gap-1.5">
+          {shown.map((option) => {
+            const empty = option.stock === 0;
+            const soldOut = state === "SOLD_OUT";
+            return (
+              <li
+                key={option.optionId}
+                className={cn(
+                  "rounded border px-2 py-1 font-mono text-[10px]",
+                  soldOut
+                    ? "border-line-soft text-neutral-300"
+                    : empty
+                      ? "border-danger/30 bg-danger/5 text-danger"
+                      : "border-line-soft bg-page text-neutral-700"
+                )}
+              >
+                {[option.color, option.size].filter(Boolean).join(" / ")} ({option.stock})
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-1.5 text-[10px] text-neutral-400">총 {row.options.length}개 옵션 조합</p>
+      </td>
+      <td className="px-3">
+        <div className="flex items-center justify-center gap-2">
+          <span
+            className={cn(
+              "rounded px-1.5 py-1 text-center text-[10px] leading-tight font-semibold",
+              state === "NORMAL" && "bg-tertiary text-secondary",
+              state === "LOW" && "bg-danger/10 text-danger",
+              state === "SOLD_OUT" && "bg-surface text-neutral-500"
+            )}
+          >
+            {STOCK_LABEL[state]}
+          </span>
+          <p
+            className={cn(
+              "text-lg font-bold",
+              state === "LOW"
+                ? "text-danger"
+                : state === "SOLD_OUT"
+                  ? "text-neutral-300"
+                  : "text-neutral"
+            )}
+          >
+            {total}
+            <span className="ml-1 text-[10px] font-medium text-neutral-400">pcs</span>
+          </p>
+        </div>
+        <p
+          className={cn(
+            "mt-1 text-center text-[10px]",
+            state === "LOW" ? "font-medium text-danger" : "text-neutral-400"
+          )}
+        >
+          {state === "SOLD_OUT" && row.restockDate
+            ? `재입고 예정일: ${row.restockDate.slice(5).replace("-", ".")}`
+            : state === "LOW"
+              ? `안전재고(${row.safetyStock} pcs) 미달`
+              : `안전재고 기준: ${row.safetyStock} pcs`}
+        </p>
+      </td>
+      <td className="px-5">
+        <div className="flex items-center justify-center gap-2">
+          <Link
+            href={editHref}
+            className="inline-flex h-10 items-center rounded-lg border border-line bg-white px-3 text-[11px] whitespace-nowrap font-medium text-neutral transition-colors hover:border-secondary hover:text-secondary"
+          >
+            옵션 수정
+          </Link>
+          <button
+            type="button"
+            onClick={() => setStockOpen((open) => !open)}
+            aria-expanded={stockOpen}
+            aria-controls={quantityId}
+            disabled={stocking}
+            className={cn(
+              "inline-flex h-10 items-center gap-1 rounded-lg px-3 text-[11px] font-semibold whitespace-nowrap transition-colors disabled:opacity-60",
+              state === "NORMAL" &&
+                "border border-secondary/40 bg-tertiary/40 text-secondary hover:bg-tertiary",
+              state === "LOW" && "bg-primary text-white hover:bg-primary-800",
+              state === "SOLD_OUT" &&
+                "border border-line bg-white text-neutral hover:border-secondary"
+            )}
+          >
+            <DashboardIcon name="plus" size={12} />
+            {stocking ? "입고 중…" : STOCK_IN_LABEL[state]}
+          </button>
+        </div>
+        {stockOpen ? (
+          <form
+            id={quantityId}
+            className="mt-2 flex items-center justify-center gap-1.5"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const amount = Number(quantity);
+              if (!Number.isInteger(amount) || amount <= 0) return;
+              onStockIn(amount);
+              setStockOpen(false);
+            }}
+          >
+            <label htmlFor={`${quantityId}-input`} className="sr-only">
+              입고 수량
+            </label>
+            <input
+              id={`${quantityId}-input`}
+              type="number"
+              min={1}
+              max={10000}
+              inputMode="numeric"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              className="h-8 w-16 rounded-md border border-line-soft px-2 text-right text-xs"
+            />
+            <span className="text-[10px] text-neutral-500">pcs</span>
+            <button
+              type="submit"
+              className="h-8 rounded-md bg-primary px-2.5 text-[11px] font-semibold text-white"
+            >
+              입고
+            </button>
+          </form>
+        ) : null}
+      </td>
+    </tr>
   );
 }

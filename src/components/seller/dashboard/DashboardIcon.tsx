@@ -64,7 +64,17 @@ export type DashboardIconName =
   | "smile"
   | "externalLink"
   | "calendar"
-  | "history";
+  | "history"
+  | "check"
+  | "minus"
+  | "arrowLeft"
+  | "arrowRight"
+  | "pause"
+  | "sliders"
+  | "swap"
+  | "quote"
+  | "bookmark"
+  | "divider";
 
 const paths: Record<DashboardIconName, React.ReactNode> = {
   cash: (
@@ -392,6 +402,21 @@ const paths: Record<DashboardIconName, React.ReactNode> = {
       <path d="M4 4v4.5h4.5M12 8v4l3 2" />
     </>
   ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  minus: <path d="M5 12h14" />,
+  arrowLeft: <path d="M19 12H5m6-6-6 6 6 6" />,
+  arrowRight: <path d="M5 12h14m-6-6 6 6-6 6" />,
+  pause: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M10 9v6M14 9v6" />
+    </>
+  ),
+  sliders: <path d="M5 4v6M5 14v6M12 4v10M12 18v2M19 4v2M19 10v10M3 10h4M10 14h4M17 6h4" />,
+  swap: <path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3" />,
+  quote: <path d="M5 17h4v-4.5H5.5c0-2.2 1-3.5 3-4M14 17h4v-4.5h-3.5c0-2.2 1-3.5 3-4" />,
+  bookmark: <path d="M6.5 3.5h11v17L12 16.5l-5.5 4v-17Z" />,
+  divider: <path d="M4 12h16M8 6h8M8 18h8" />,
 };
 
 type DashboardIconProps = Omit<SVGProps<SVGSVGElement>, "name"> & {

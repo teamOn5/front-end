@@ -1,104 +1,133 @@
-import type { ReactNode } from "react";
-
-import { studioCardClass } from "@/components/seller/common/studioUi";
 import { DashboardIcon, type DashboardIconName } from "@/components/seller/dashboard/DashboardIcon";
 import { cn } from "@/lib/cn";
 import type { ProductSummary } from "@/service/product/manage/productManagePort";
 
-type KpiProps = {
+type CardProps = {
   label: string;
   icon: DashboardIconName;
-  value: ReactNode;
-  unit: string;
-  foot: ReactNode;
-  warning?: boolean;
+  danger?: boolean;
+  children: React.ReactNode;
+  footer: React.ReactNode;
 };
 
-function Kpi({ label, icon, value, unit, foot, warning }: KpiProps) {
+function KpiCard({ label, icon, danger, children, footer }: CardProps) {
   return (
-    <div className={cn(studioCardClass, "p-5", warning && "border-danger/40")}>
-      <div className="flex items-start justify-between gap-2">
-        <p className={cn("text-xs font-medium", warning ? "text-danger" : "text-neutral-500")}>
+    <article
+      className={cn(
+        "flex min-h-40 flex-col rounded-2xl border bg-white p-5 shadow-[0_6px_24px_-18px_rgba(19,56,38,0.35)]",
+        danger ? "border-danger/25 bg-danger/[0.03]" : "border-line-soft"
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 className={cn("text-xs font-medium", danger ? "text-danger" : "text-neutral-500")}>
           {label}
-        </p>
+        </h2>
         <span
           className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-lg",
-            warning ? "bg-danger/10 text-danger" : "bg-surface text-neutral-700"
+            "grid size-8 place-items-center rounded-lg",
+            danger ? "bg-danger/10 text-danger" : "text-neutral-400"
           )}
         >
-          <DashboardIcon name={icon} size={17} />
+          <DashboardIcon name={icon} size={16} />
         </span>
       </div>
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
-        <span
-          className={cn(
-            "text-[32px] leading-none font-bold",
-            warning ? "text-danger" : "text-neutral"
-          )}
-        >
-          {value}
-        </span>
-        <span className="text-[11px] text-neutral-500">{unit}</span>
-      </p>
-      <div className="mt-3 text-[11px]">{foot}</div>
-    </div>
+      <div className="mt-3 flex-1">{children}</div>
+      <div className="mt-4 border-t border-line-soft pt-3 text-[11px] text-neutral-500">
+        {footer}
+      </div>
+    </article>
   );
 }
 
-/** 총 활성 상품 / 품절 임박 경고 / 오늘 신규 주문 / 라이브 연동률 */
+/** 상품 및 가용 재고 관리 위 KPI 4개 */
 export function ProductKpiCards({ summary }: { summary: ProductSummary }) {
+  const number = (value: number) => value.toLocaleString("ko-KR");
   return (
-    <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 sm:gap-4">
-      <Kpi
-        label="총 활성 상품"
-        icon="bag"
-        value={summary.activeCount.toLocaleString("ko-KR")}
-        unit="개 상품 판매중"
-        foot={
-          <span className="inline-flex items-center gap-1 text-secondary">
-            <DashboardIcon name="trendUp" size={13} />
-            전월 대비 <b>{summary.activeDiff}개</b> 증가
-          </span>
+    <section
+      aria-label="상품·재고 요약"
+      className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4 sm:gap-4"
+    >
+      <KpiCard
+        label="전체 등록 상품"
+        icon="list"
+        footer={
+          <>
+            <span className="font-semibold text-secondary">
+              판매중 {number(summary.onSaleCount)}
+            </span>
+            <span className="mx-2 text-line">|</span>
+            일시품절 {number(summary.soldOutCount)}
+          </>
         }
-      />
-      <Kpi
-        label="품절 임박 경고"
-        icon="alert"
-        value={summary.lowStock.length}
-        unit="품목 발주 필요"
-        warning
-        foot={
-          <span className="inline-flex items-center gap-1.5 text-danger">
+      >
+        <p className="font-display text-[32px] leading-none font-bold text-neutral">
+          {number(summary.totalCount)}
+          <span className="ml-1.5 text-xs font-medium text-neutral-500">SKU 그룹</span>
+        </p>
+      </KpiCard>
+
+      <KpiCard
+        label="품절 주의 SKU"
+        icon="lock"
+        danger
+        footer={
+          <span className="flex items-center gap-1.5 font-medium text-danger">
             <span className="size-1.5 rounded-full bg-danger" aria-hidden="true" />
-            안전재고(5개 미만) 도달
+            안전 재고 임계치 미달
           </span>
         }
-      />
-      <Kpi
-        label="오늘 신규 주문"
-        icon="bag"
-        value={summary.todayNewOrders}
-        unit="건 접수 완료"
-        foot={
-          <span className="inline-flex items-center gap-1 text-neutral-500">
+      >
+        <p className="font-display text-[32px] leading-none font-bold text-danger">
+          {String(summary.lowStockSkuCount).padStart(2, "0")}
+          <span className="ml-1.5 text-xs font-semibold">품목 위험</span>
+        </p>
+      </KpiCard>
+
+      <KpiCard
+        label="총 보유 재고량"
+        icon="box"
+        footer={
+          <span className="flex items-center justify-between gap-2">
+            출고 확정 제외 가용 수량
+            <span className="rounded-md bg-tertiary px-2 py-1 font-semibold text-secondary">
+              {summary.availableRate}% 가용율
+            </span>
+          </span>
+        }
+      >
+        <p className="font-display text-[32px] leading-none font-bold text-neutral">
+          {number(summary.totalStock)}
+          <span className="ml-1.5 text-xs font-medium text-neutral-500">pcs</span>
+        </p>
+      </KpiCard>
+
+      <KpiCard
+        label="오늘의 입출고 변동"
+        icon="swap"
+        footer={
+          <span className="flex items-center gap-1.5">
             <DashboardIcon name="clock" size={13} />
-            최근 주문 {summary.latestOrderMinutesAgo}분 전
+            금일 물류 2차 마감: <strong className="text-neutral">{summary.cutoffTime}</strong>
           </span>
         }
-      />
-      <Kpi
-        label="라이브 연동률"
-        icon="sync"
-        value={`${summary.liveLinkRate}%`}
-        unit="숏폼 & 큐레이션"
-        foot={
-          <span className="inline-flex items-center gap-1.5 text-neutral-700">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-            스튜디오 실시간 송출 대응
-          </span>
-        }
-      />
-    </div>
+      >
+        <dl className="grid grid-cols-2 divide-x divide-line-soft">
+          <div className="pr-3">
+            <dt className="text-[10px] text-neutral-400">실시간 출고</dt>
+            <dd className="mt-1 text-xl font-bold text-neutral">
+              -{number(summary.todayOutbound)}
+              <span className="ml-1 text-[11px] font-medium text-neutral-500">pcs</span>
+            </dd>
+          </div>
+          <div className="pl-3 text-right">
+            <dt className="text-[10px] text-neutral-400">정기 입고</dt>
+            <dd className="mt-1 text-xl font-bold text-secondary">
+              +{number(summary.todayInbound)}
+              <span className="ml-1 text-[11px] font-medium text-neutral-500">pcs</span>
+            </dd>
+          </div>
+        </dl>
+      </KpiCard>
+    </section>
   );
 }
