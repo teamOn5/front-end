@@ -31,6 +31,7 @@ const SHOP_MEDIA_PURPOSES: ShopMediaPurpose[] = [
   "SHOP_BANNER",
   "BUSINESS_LICENSE",
   "ECOMMERCE_LICENSE",
+  "SHOP_NOTICE_BANNER",
 ];
 
 /** 로그인 토큰. 진짜 모드인데 로그인 안 했으면 null + 안내 */

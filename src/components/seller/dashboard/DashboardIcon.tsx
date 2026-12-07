@@ -51,7 +51,20 @@ export type DashboardIconName =
   | "bank"
   | "search"
   | "key"
-  | "eye";
+  | "eye"
+  | "plus"
+  | "x"
+  | "chevronDown"
+  | "chevronLeft"
+  | "chevronRight"
+  | "pin"
+  | "list"
+  | "listOrdered"
+  | "link"
+  | "smile"
+  | "externalLink"
+  | "calendar"
+  | "history";
 
 const paths: Record<DashboardIconName, React.ReactNode> = {
   cash: (
@@ -329,6 +342,54 @@ const paths: Record<DashboardIconName, React.ReactNode> = {
     <>
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
       <circle cx="12" cy="12" r="2.8" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  chevronLeft: <path d="m15 6-6 6 6 6" />,
+  chevronRight: <path d="m9 6 6 6-6 6" />,
+  pin: (
+    <>
+      <path d="M9 3.5h6l-1 5.5 3 3H7l3-3-1-5.5Z" />
+      <path d="M12 12v8.5" />
+    </>
+  ),
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  listOrdered: (
+    <>
+      <path d="M10 6h10M10 12h10M10 18h10" />
+      <path d="M4 5l1.5-1v4.5M3.8 14.2a1.4 1.4 0 0 1 2.4 1c0 1-2.4 2-2.4 2.8h2.6" />
+    </>
+  ),
+  link: (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </>
+  ),
+  smile: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 14a4.2 4.2 0 0 0 7 0M9 9.5h.01M15 9.5h.01" />
+    </>
+  ),
+  externalLink: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  history: (
+    <>
+      <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5" />
+      <path d="M4 4v4.5h4.5M12 8v4l3 2" />
     </>
   ),
 };

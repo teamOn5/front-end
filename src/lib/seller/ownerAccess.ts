@@ -19,3 +19,19 @@ export async function requireOwner(shopUuid: string): Promise<OwnerAccess> {
   }
   return { ok: true, shopUuid, accessToken: context.accessToken };
 }
+
+export type ShopMemberAccess =
+  | { ok: true; shopUuid: string; accessToken: string | null; role: "OWNER" | "STAFF" }
+  | { ok: false; message: string };
+
+/**
+ * 오너·직원 공통 서버 액션의 첫 줄에서 부른다 (상품, 쿠폰, 공지, 문의).
+ * 내 쇼핑몰이 아니면 getStudioContext 가 404 로 막는다. 진짜 모드에서는 로그인 토큰이 있어야 한다.
+ */
+export async function requireShopMember(shopUuid: string): Promise<ShopMemberAccess> {
+  const context = await getStudioContext(shopUuid);
+  if (apiMode() === "api" && !context.accessToken) {
+    return { ok: false, message: "로그인이 필요해요." };
+  }
+  return { ok: true, shopUuid, accessToken: context.accessToken, role: context.shop.role };
+}
