@@ -19,15 +19,15 @@ export type ShopApplyRequest = {
   customerServicePhone: string;
   customerServiceEmail: string;
   shopAddress: string;
-  logoMediaId: number | null;
-  bannerMediaId: number | null;
+  logoMediaId: string | null;
+  bannerMediaId: string | null;
   businessNumber: string;
   businessName: string;
   representativeName: string;
   businessAddress: string;
   ecommerceLicenseNumber: string;
-  businessLicenseMediaId: number;
-  ecommerceLicenseMediaId: number | null;
+  businessLicenseMediaId: string;
+  ecommerceLicenseMediaId: string | null;
 };
 
 export type ShopApplyResult = {

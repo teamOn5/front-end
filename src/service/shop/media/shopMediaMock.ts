@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { mockOk } from "@/service/mockOk";
 
 import type { ShopMediaPort } from "./shopMediaPort";
@@ -10,7 +12,7 @@ const pending = new Map<
 /** 가짜 모드: S3 로 보내지 않는다 (uploadUrl = null). 완료하면 가짜 mediaId 를 준다 */
 export const shopMediaMock: ShopMediaPort = {
   async requestUploadUrl(request) {
-    const uploadId = `mock-upload-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const uploadId = randomUUID();
     pending.set(uploadId, {
       fileName: request.originalFileName,
       contentType: request.contentType,
@@ -29,7 +31,7 @@ export const shopMediaMock: ShopMediaPort = {
     const file = pending.get(uploadId);
     pending.delete(uploadId);
     return mockOk({
-      mediaId: Math.floor(Date.now() % 1_000_000),
+      mediaId: randomUUID(),
       mediaKey: `shop/mock/${uploadId}`,
       fileUrl: null,
       originalFileName: file?.fileName ?? "file",

@@ -18,7 +18,7 @@ type MediaDropzoneProps = {
   purpose: ShopMediaPurpose;
   rule: MediaRule;
   /** 업로드가 끝나면 mediaId, 지우면 null */
-  onChange: (mediaId: number | null) => void;
+  onChange: (mediaId: string | null) => void;
 };
 
 /** 점선 상자 이미지 업로드 (로고·배너). 끌어다 놓기도 된다. 미리보기는 내 컴퓨터 파일로 보여 준다 */

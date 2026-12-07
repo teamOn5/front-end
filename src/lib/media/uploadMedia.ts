@@ -47,10 +47,14 @@ export async function uploadMedia(
     try {
       const response = await fetch(ticket.data.uploadUrl, {
         method: "PUT",
-        // 서명할 때 쓴 Content-Type 과 같아야 한다. 주소의 쿼리는 절대 건드리지 않는다.
-        headers: { ...ticket.data.requiredHeaders, "Content-Type": file.type },
+        // 서명할 때 쓴 Content-Type 과 같아야 한다 → 서버가 준 requiredHeaders 가 우선.
+        // 주소(uploadUrl)의 쿼리는 절대 고치거나 다시 만들지 않는다.
+        headers: { "Content-Type": file.type, ...ticket.data.requiredHeaders },
         body: file,
       });
+      // S3 403 = 주소 만료 또는 서명 불일치 → 새 주소로 처음부터
+      if (response.status === 403)
+        return { ok: false, message: "업로드 시간이 지났어요. 파일을 다시 올려 주세요." };
       if (!response.ok)
         return { ok: false, message: "파일 업로드에 실패했어요. 다시 시도해 주세요." };
     } catch {

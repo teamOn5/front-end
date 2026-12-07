@@ -1,6 +1,7 @@
 "use server";
 
 import { apiMode } from "@/lib/apiMode";
+import { mediaResult } from "@/lib/media/mediaErrors";
 import type {
   ActionResult,
   MediaUploadRequest,
@@ -82,7 +83,7 @@ export async function requestShopMediaUploadAction(
   const auth = await token();
   if (!auth.ok) return auth;
   const response = await shopMediaService().requestUploadUrl(request, auth.value);
-  return toResult(response, "업로드 주소를 받지 못했어요.");
+  return mediaResult(response, "업로드 주소를 받지 못했어요.");
 }
 
 /** SHOP-04 업로드 완료 알리기 → mediaId */
@@ -92,7 +93,7 @@ export async function completeShopMediaUploadAction(
   const auth = await token();
   if (!auth.ok) return auth;
   const response = await shopMediaService().completeUpload(uploadId, auth.value);
-  return toResult(response, "업로드를 마무리하지 못했어요.");
+  return mediaResult(response, "업로드를 마무리하지 못했어요.");
 }
 
 /** 서버에서 한 번 더 확인 (화면 검사를 건너뛴 요청 대비). 문제가 있으면 안내 문구 */

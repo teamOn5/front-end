@@ -1,4 +1,5 @@
 import { mockOk } from "@/service/mockOk";
+import { currentMockInvitationCode } from "@/service/shop/member/shopMemberMock";
 import { mockMyShops } from "@/service/shop/shopData";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -28,7 +29,9 @@ export const shopDashboardMock: ShopDashboardPort = {
       ...mockShopDashboardDetail,
     });
   },
-  async getStaffAccess() {
-    return mockOk(mockStaffAccess);
+  async getStaffAccess({ shopUuid }) {
+    // 직원 관리 화면에서 재설정한 코드가 대시보드에도 보이게 같은 가짜 저장소를 읽는다
+    const inviteCode = currentMockInvitationCode(shopUuid) ?? mockStaffAccess.inviteCode;
+    return mockOk({ ...mockStaffAccess, inviteCode });
   },
 };
