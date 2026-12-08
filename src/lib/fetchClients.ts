@@ -109,6 +109,8 @@ export function createFetchClient(baseUrl: string) {
     get: <T>(path: string, options?: ClientRequest) => request<T>("GET", path, undefined, options),
     post: <T>(path: string, body?: unknown, options?: ClientRequest) =>
       request<T>("POST", path, body, options),
+    put: <T>(path: string, body?: unknown, options?: ClientRequest) =>
+      request<T>("PUT", path, body, options),
     patch: <T>(path: string, body?: unknown, options?: ClientRequest) =>
       request<T>("PATCH", path, body, options),
     delete: <T>(path: string, options?: ClientRequest) =>
