@@ -1,4 +1,8 @@
-import { COUPON_LIMITS, type CouponCreateBody } from "@/service/coupon/manage/couponManagePort";
+import {
+  COUPON_LIMITS,
+  type CouponCreateBody,
+  type CouponType,
+} from "@/service/coupon/manage/couponManagePort";
 
 import { parseAmount } from "./productRules";
 
@@ -10,11 +14,20 @@ export type CouponDraft = {
   usableFrom: string;
   usableUntil: string;
   isActive: boolean;
+  /** 일반 쿠폰(기본) · 라이브 쿠폰 (라이브에 연결해 방송 중에만 받는다) */
+  couponType?: CouponType;
+  /** 라이브 쿠폰 공개 조건: 이 시청자 수를 넘으면 공개 (비우면 방송 시작부터 공개) */
+  unlockViewerCount?: string;
 };
 
 export type CouponDraftErrors = Partial<
   Record<
-    "couponName" | "discountAmount" | "minimumOrderAmount" | "usableFrom" | "usableUntil",
+    | "couponName"
+    | "discountAmount"
+    | "minimumOrderAmount"
+    | "usableFrom"
+    | "usableUntil"
+    | "unlockViewerCount",
     string
   >
 >;
@@ -61,6 +74,12 @@ export function validateCouponDraft(draft: CouponDraft, now: number): CouponDraf
   else if (!Number.isNaN(from) && until <= from)
     errors.usableUntil = "종료 일시는 시작 일시보다 뒤여야 해요.";
   else if (until <= now) errors.usableUntil = "종료 일시는 지금 이후여야 해요.";
+
+  if (draft.couponType === "LIVE" && draft.unlockViewerCount?.trim()) {
+    const viewers = parseAmount(draft.unlockViewerCount);
+    if (!Number.isInteger(viewers) || viewers < 1 || viewers > COUPON_LIMITS.unlockViewerMax)
+      errors.unlockViewerCount = `공개 시청자 수는 1 ~ ${COUPON_LIMITS.unlockViewerMax.toLocaleString("ko-KR")}명 사이로 입력해 주세요.`;
+  }
   return errors;
 }
 
@@ -70,7 +89,11 @@ export function toCouponCreateBody(draft: CouponDraft, shopUuid: string): Coupon
   const endAt = `${draft.usableUntil.slice(0, 16)}:59`;
   return {
     shopId: shopUuid,
-    couponType: "GENERAL",
+    couponType: draft.couponType ?? "GENERAL",
+    unlockViewerCount:
+      draft.couponType === "LIVE" && draft.unlockViewerCount?.trim()
+        ? parseAmount(draft.unlockViewerCount)
+        : null,
     couponName: draft.couponName.trim(),
     couponDescription: null,
     discountType: "FIXED",

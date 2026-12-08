@@ -19,13 +19,18 @@ export const liveChatMock: LiveChatPort = {
   async getMessages(_viewer, liveId) {
     return mockOk(room(liveId).slice(-100));
   },
-  async send(_viewer, liveId, { clientMessageId, content }) {
+  async send(_viewer, liveId, { clientMessageId, content }, sender) {
     const message: LiveChatMessage = {
       messageUuid: crypto.randomUUID(),
       clientMessageId,
       liveUuid: liveId,
       type: "TEXT",
-      sender: { userUuid: null, nickname: "나", profileImageUrl: null, role: "VIEWER" },
+      sender: {
+        userUuid: null,
+        nickname: sender?.nickname ?? "나",
+        profileImageUrl: null,
+        role: sender?.role ?? "VIEWER",
+      },
       content,
       createdAt: new Date().toISOString(),
     };

@@ -60,7 +60,9 @@ export const CouponForm = forwardRef<HTMLElement, CouponFormProps>(function Coup
     minimum: `${uid}-minimum`,
     from: `${uid}-from`,
     until: `${uid}-until`,
+    unlock: `${uid}-unlock`,
   };
+  const live = draft.couponType === "LIVE";
   const amount = parseAmount(draft.discountAmount);
 
   return (
@@ -101,6 +103,73 @@ export const CouponForm = forwardRef<HTMLElement, CouponFormProps>(function Coup
           onSubmit();
         }}
       >
+        <fieldset>
+          <legend className="mb-2 text-xs font-semibold text-neutral">
+            쿠폰 종류
+            <Required />
+          </legend>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="쿠폰 종류">
+            {(
+              [
+                { value: "GENERAL", title: "일반 쿠폰", text: "쇼핑몰 어디서나 받는 쿠폰" },
+                {
+                  value: "LIVE",
+                  title: "라이브 쿠폰",
+                  text: "라이브에 연결해 방송 중에만 받는 쿠폰",
+                },
+              ] as const
+            ).map((option) => {
+              const active = (draft.couponType ?? "GENERAL") === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onChange("couponType", option.value)}
+                  className={cn(
+                    "rounded-lg border px-3.5 py-2.5 text-left transition-colors",
+                    active
+                      ? "border-secondary bg-tertiary/40 ring-1 ring-secondary"
+                      : "border-line-soft bg-white hover:border-secondary"
+                  )}
+                >
+                  <span className="block text-xs font-semibold text-neutral">{option.title}</span>
+                  <span className="mt-0.5 block text-[11px] text-neutral-500">{option.text}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        {live ? (
+          <div>
+            <label htmlFor={ids.unlock} className="mb-2 block text-xs font-semibold text-neutral">
+              공개 조건 (시청자 수)
+            </label>
+            <div className="relative">
+              <input
+                id={ids.unlock}
+                inputMode="numeric"
+                value={draft.unlockViewerCount ?? ""}
+                onChange={(event) =>
+                  onChange("unlockViewerCount", formatAmount(event.target.value))
+                }
+                placeholder="비우면 방송 시작부터 공개"
+                aria-invalid={errors.unlockViewerCount ? true : undefined}
+                aria-describedby={`${ids.unlock}-hint`}
+                className={cn(studioInputClass, "pr-24")}
+              />
+              <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-xs text-neutral-400">
+                명 돌파 시 공개
+              </span>
+            </div>
+            <Hint id={`${ids.unlock}-hint`} error={errors.unlockViewerCount}>
+              라이브 등록 화면에서 이 쿠폰을 방송에 연결할 수 있어요.
+            </Hint>
+          </div>
+        ) : null}
+
         <div>
           <div className="mb-2 flex items-center justify-between">
             <label htmlFor={ids.name} className="text-xs font-semibold text-neutral">

@@ -5,16 +5,16 @@ import { mockOk } from "@/service/mockOk";
 import type { CouponManagePort, ShopCoupon, ShopCouponStatus } from "./couponManagePort";
 
 /**
- * 가짜 저장소 (쇼핑몰마다 쿠폰 3개). 개발 서버가 켜져 있는 동안 등록한 쿠폰이 남는다.
+ * 가짜 저장소 (쇼핑몰마다 일반 쿠폰 3개 + 라이브 쿠폰 3개). 개발 서버가 켜져 있는 동안 등록한 쿠폰이 남는다.
  * 화면(라우트)마다 모듈이 따로 올라올 수 있어서 globalThis 에 하나만 둔다.
  */
 type StoredCoupon = Omit<ShopCoupon, "status"> & { isActive: boolean };
 
 const shared = globalThis as typeof globalThis & {
-  __livepickShopCouponStoreV1?: Map<string, StoredCoupon[]>;
+  __livepickShopCouponStoreV2?: Map<string, StoredCoupon[]>;
 };
-shared.__livepickShopCouponStoreV1 ??= new Map();
-const store = shared.__livepickShopCouponStoreV1;
+shared.__livepickShopCouponStoreV2 ??= new Map();
+const store = shared.__livepickShopCouponStoreV2;
 
 const DAY = 86_400_000;
 
@@ -36,18 +36,19 @@ function seed(now: number): StoredCoupon[] {
     startDays: number,
     endDays: number,
     usableDays: number,
-    createdDays: number
+    createdDays: number,
+    live?: { unlockViewerCount: number | null }
   ): StoredCoupon => ({
     shopCouponId: randomUUID(),
     couponId: randomUUID(),
-    couponType: "GENERAL",
+    couponType: live ? "LIVE" : "GENERAL",
     couponName: name,
     discountType: "FIXED",
     discountAmount: amount,
     discountRate: null,
     maxDiscountAmount: null,
     minimumOrderAmount: minimumOrder,
-    unlockViewerCount: null,
+    unlockViewerCount: live?.unlockViewerCount ?? null,
     totalQuantity: null,
     issuedQuantity: Math.round(amount / 37),
     startAt: kstLocal(now + startDays * DAY, "00:00"),
@@ -60,6 +61,16 @@ function seed(now: number): StoredCoupon[] {
     coupon("연말 감사 5,000원 특별 할인 쿠폰", 5000, 30000, -7, 24, 39, -8),
     coupon("스토어 첫 방문 고객 3,000원 웰컴 쿠폰", 3000, 20000, -21, 10, 25, -22),
     coupon("가을 시즌 오프 10,000원 마감 할인", 10000, 60000, -60, -33, -33, -61),
+    // 라이브에 연결하는 라이브 쿠폰 (라이브 생성 화면에서 고른다)
+    coupon("라이브 시청 감사 3,000원 쿠폰", 3000, 30000, -3, 30, 45, -4, {
+      unlockViewerCount: null,
+    }),
+    coupon("시청자 500명 돌파 7,000원 쿠폰", 7000, 50000, -3, 30, 45, -4, {
+      unlockViewerCount: 500,
+    }),
+    coupon("라이브 단독 20,000원 할인 쿠폰", 20000, 150000, -2, 30, 45, -3, {
+      unlockViewerCount: 1000,
+    }),
   ];
 }
 
@@ -108,7 +119,7 @@ export const couponManageMock: CouponManagePort = {
       discountRate: null,
       maxDiscountAmount: null,
       minimumOrderAmount: body.minimumOrderAmount,
-      unlockViewerCount: null,
+      unlockViewerCount: body.couponType === "LIVE" ? body.unlockViewerCount : null,
       totalQuantity: body.totalQuantity,
       issuedQuantity: 0,
       startAt: body.startAt,

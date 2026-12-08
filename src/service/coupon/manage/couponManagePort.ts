@@ -12,7 +12,7 @@ import type { PageResult } from "@/types/response/pageResult";
  * 시각은 시간대 없는 LocalDateTime(한국 시각) 문자열로 주고받는다.
  *
  * (프론트 먼저) usableUntil: 사용 유효기간 끝. 백엔드에 없으면 endAt 으로 본다.
- * LIVE PICK 정책상 판매자 쿠폰은 정액(FIXED)·일반(GENERAL)·수량 무제한만 만든다.
+ * LIVE PICK 정책상 판매자 쿠폰은 정액(FIXED)·수량 무제한만 만든다. 종류는 일반(GENERAL)·라이브(LIVE).
  */
 
 export type CouponType = "GENERAL" | "LIVE";
@@ -32,6 +32,8 @@ export const COUPON_LIMITS = {
   amountMin: 100,
   amountMax: 1_000_000,
   minimumOrderMax: 100_000_000,
+  /** 라이브 쿠폰 공개 시청자 수 최대 */
+  unlockViewerMax: 1_000_000,
 } as const;
 
 /** 추천 정액 금액 (할인 금액 · 최소 주문 금액) */
@@ -68,7 +70,8 @@ export type ShopCoupon = {
 
 export type CouponCreateBody = {
   shopId: string;
-  couponType: "GENERAL";
+  /** 일반 쿠폰 · 라이브 쿠폰 (라이브 쿠폰은 라이브 등록 화면에서도 만들 수 있다) */
+  couponType: CouponType;
   couponName: string;
   couponDescription: string | null;
   discountType: "FIXED";
@@ -83,6 +86,8 @@ export type CouponCreateBody = {
   endAt: string;
   isActive: boolean;
   usableUntil: string;
+  /** (라이브 쿠폰) 이 시청자 수를 넘으면 공개. null 이면 방송 시작부터 공개 */
+  unlockViewerCount: number | null;
 };
 
 export type CouponRequest = {

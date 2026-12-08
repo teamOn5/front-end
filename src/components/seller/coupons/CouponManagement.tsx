@@ -42,6 +42,8 @@ function emptyDraft(now: number): CouponDraft {
     usableFrom: `${today}T00:00`,
     usableUntil: `${until}T23:59`,
     isActive: true,
+    couponType: "GENERAL",
+    unlockViewerCount: "",
   };
 }
 
