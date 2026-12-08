@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { Epilogue, JetBrains_Mono } from "next/font/google";
 
 import { AuthProvider } from "@/components/shared/auth/AuthProvider";
+import { LivePlayerProvider } from "@/components/user/live/player/LivePlayerProvider";
 
 import "./globals.css";
 
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko" className={`${epilogue.variable} ${jetbrainsMono.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-page text-neutral antialiased">
         <AuthProvider>
-          <Suspense>{children}</Suspense>
+          {/* 라이브 영상 하나를 앱 전체가 같이 쓴다 → 다른 화면으로 가도 오른쪽 아래(PIP)에서 이어진다 */}
+          <LivePlayerProvider>
+            <Suspense>{children}</Suspense>
+          </LivePlayerProvider>
         </AuthProvider>
       </body>
     </html>
