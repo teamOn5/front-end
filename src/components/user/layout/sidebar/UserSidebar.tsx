@@ -1,9 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 import { Badge } from "@/components/shared/ui/Badge";
 import { NavItem } from "@/components/shared/sidebar/NavItem";
 import { NavSection } from "@/components/shared/sidebar/NavSection";
 import { useSidebar } from "@/components/shared/sidebar/SidebarProvider";
+import { MypageSidebarNav } from "@/components/user/mypage/layout/MypageSidebarNav";
 import { categoryHref, userMenu } from "@/config/user/navigation";
 import type { Category } from "@/service/category/categoryPort";
 
@@ -18,8 +21,12 @@ type UserSidebarProps = {
  */
 export function UserSidebar({ categories }: UserSidebarProps) {
   const { desktopOpen, mobileOpen, closeMobile } = useSidebar();
+  // 마이페이지(/mypage/**)에서는 마이페이지 전용 메뉴로 바꾼다
+  const isMypage = usePathname().startsWith("/mypage");
 
-  const nav = (
+  const nav = isMypage ? (
+    <MypageSidebarNav onNavigate={closeMobile} />
+  ) : (
     <nav aria-label="유저 메뉴" className="flex flex-col gap-8">
       <NavSection title="MENU">
         {userMenu.map((item) => (
