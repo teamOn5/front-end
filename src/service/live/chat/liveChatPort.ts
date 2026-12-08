@@ -27,6 +27,12 @@ export type LiveChatMessage = {
 export type LiveChatSend = { clientMessageId: string; content: string };
 
 /**
+ * (목업 전용) 보내는 사람. 실제 API 는 토큰을 보고 서버가 역할(VIEWER·HOST·SELLER)을 정하므로 보내지 않는다.
+ * 판매자 대시보드는 쇼핑몰 이름 + SELLER 로 보낸다. 없으면 시청자 "나".
+ */
+export type LiveChatSender = Pick<LiveChatMessage["sender"], "nickname" | "role">;
+
+/**
  * 라이브 채팅 (livestream)
  * - LIVE-23 GET  /api/v1/lives/{live_id}/chat-messages (시작 전)
  * - LIVE-24 POST /api/v1/lives/{live_id}/chat-messages (시작 전)
@@ -37,6 +43,7 @@ export interface LiveChatPort {
   send(
     viewer: LiveViewer,
     liveId: string,
-    message: LiveChatSend
+    message: LiveChatSend,
+    sender?: LiveChatSender
   ): Promise<ApiResponse<LiveChatMessage>>;
 }

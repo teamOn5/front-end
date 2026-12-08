@@ -135,13 +135,24 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
                               ended ? "text-neutral-500" : "text-neutral"
                             )}
                           >
+                            {coupon.couponType === "LIVE" ? (
+                              <span className="mr-1.5 inline-flex rounded bg-primary px-1.5 py-0.5 align-middle font-mono text-[9px] font-bold text-accent">
+                                LIVE
+                              </span>
+                            ) : null}
                             {coupon.couponName}
                           </p>
                           <p className="mt-0.5 text-[10px] text-neutral-400">
                             {coupon.createdAt
                               ? `등록일: ${kstDateTime(coupon.createdAt).slice(0, 10)} · `
                               : ""}
-                            {ended ? "유효기간 경과 종료" : "적용대상: 전 상품"}
+                            {ended
+                              ? "유효기간 경과 종료"
+                              : coupon.couponType === "LIVE"
+                                ? coupon.unlockViewerCount
+                                  ? `라이브 전용 · 시청자 ${coupon.unlockViewerCount.toLocaleString("ko-KR")}명 돌파 시 공개`
+                                  : "라이브 전용 · 방송 시작부터 공개"
+                                : "적용대상: 전 상품"}
                           </p>
                         </div>
                       </div>

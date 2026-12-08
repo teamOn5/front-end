@@ -1,3 +1,4 @@
+import { findSellerMockLive } from "@/service/live/seller/sellerLiveMock";
 import { mockOk } from "@/service/mockOk";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -16,7 +17,8 @@ function notFound(): ApiResponse<LiveDetail> {
 
 export const liveDetailMock: LiveDetailPort = {
   async getDetail(_viewer, liveId) {
-    const detail = mockLiveDetail(liveId, Date.now());
+    // 판매자 화면(가짜)에서 만든 라이브도 열 수 있게
+    const detail = mockLiveDetail(liveId, Date.now()) ?? (await findSellerMockLive(liveId));
     return detail ? mockOk(detail) : notFound();
   },
   async getUpcoming(_viewer, size) {

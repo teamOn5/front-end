@@ -34,7 +34,7 @@ type SellerHeaderProps = {
 export function SellerHeader({ shopUuid, viewer }: SellerHeaderProps) {
   return (
     <header className="sticky top-0 z-40 h-(--header-h) shrink-0 border-b border-line-soft bg-page">
-      <div className="flex h-16 items-center gap-3 px-4 md:h-18 md:gap-6 lg:px-6">
+      <div className="flex h-16 items-center gap-3 px-3 sm:px-4 md:h-18 md:gap-6 lg:px-6">
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <SidebarToggleButton />
           <StudioLogo href={studioHref(shopUuid)} />

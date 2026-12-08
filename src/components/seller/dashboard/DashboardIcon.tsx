@@ -74,7 +74,13 @@ export type DashboardIconName =
   | "swap"
   | "quote"
   | "bookmark"
-  | "divider";
+  | "divider"
+  | "video"
+  | "signal"
+  | "play"
+  | "stop"
+  | "monitor"
+  | "power";
 
 const paths: Record<DashboardIconName, React.ReactNode> = {
   cash: (
@@ -417,6 +423,27 @@ const paths: Record<DashboardIconName, React.ReactNode> = {
   quote: <path d="M5 17h4v-4.5H5.5c0-2.2 1-3.5 3-4M14 17h4v-4.5h-3.5c0-2.2 1-3.5 3-4" />,
   bookmark: <path d="M6.5 3.5h11v17L12 16.5l-5.5 4v-17Z" />,
   divider: <path d="M4 12h16M8 6h8M8 18h8" />,
+  video: (
+    <>
+      <rect x="3" y="6" width="13" height="12" rx="2.5" />
+      <path d="m16 10.5 5-3v9l-5-3" />
+    </>
+  ),
+  signal: (
+    <>
+      <circle cx="12" cy="12" r="1.8" />
+      <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" />
+    </>
+  ),
+  play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="12.5" rx="2" />
+      <path d="M8.5 20.5h7M12 16.5v4" />
+    </>
+  ),
+  power: <path d="M12 3.5v8M7 6.3a7.5 7.5 0 1 0 10 0" />,
 };
 
 type DashboardIconProps = Omit<SVGProps<SVGSVGElement>, "name"> & {
