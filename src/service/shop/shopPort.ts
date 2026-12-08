@@ -40,6 +40,11 @@ export interface ShopPort {
   getMyShops(accountUuid: string): Promise<ApiResponse<MyShop[]>>;
 }
 
+/** 사용자 화면에 보이는 쇼핑몰인지 (shop-service ShopStatus.VISIBLE_TO_USER: 영업·휴업) */
+export function isVisibleToUser(shopStatus: ShopStatus) {
+  return shopStatus === "ACTIVE" || shopStatus === "INACTIVE";
+}
+
 /** 스튜디오(관리 화면)에 들어갈 수 있는 쇼핑몰인지. 운영 정지면 목록에만 보이고 이동은 막는다 */
 export function canEnterStudio(shop: Pick<MyShop, "shopStatus">) {
   return shop.shopStatus !== "SUSPENDED";

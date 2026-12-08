@@ -13,6 +13,19 @@
       "runtimeArgs": ["run", "dev"],
       "env": { "MOCK_LOGIN": "true" },
       "port": 3000
+    },
+    {
+      "name": "next-start",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "-p", "3002"],
+      "port": 3002
+    },
+    {
+      "name": "next-start-mock-login",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "-p", "3002"],
+      "env": { "MOCK_LOGIN": "true" },
+      "port": 3002
     }
   ]
 }
