@@ -14,6 +14,7 @@ export const mypageRoutes = {
   home: "/mypage",
   profile: "/mypage/profile",
   notifications: "/mypage/notifications",
+  notificationSettings: "/mypage/notifications/settings",
   coupons: "/mypage/coupons",
   addresses: "/mypage/addresses",
   orders: "/mypage/orders",

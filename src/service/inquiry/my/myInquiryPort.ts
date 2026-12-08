@@ -79,7 +79,7 @@ export type MyInquiry = {
   shopName: string | null;
   order: MyInquiryOrder | null;
   attachments: MyInquiryAttachment[];
-  /** 답변 알림 받는 곳 (SMS 문자메시지 …) */
+  /** 답변 알림 받는 곳 (앱 푸시 알림 …) */
   notifyChannelLabel: string | null;
   createdAt: string;
   answer: MyInquiryAnswer | null;
