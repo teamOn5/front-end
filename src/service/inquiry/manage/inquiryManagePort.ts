@@ -122,7 +122,7 @@ export type InquiryList = PageResult<SellerInquiry> & {
 export type InquiryReplyBody = {
   content: string;
   attachmentMediaIds: string[];
-  /** 답변 등록 시 카카오 알림톡/SMS 발송 */
+  /** 답변 등록 시 고객에게 푸시 알림 발송 */
   notifyCustomer: boolean;
 };
 

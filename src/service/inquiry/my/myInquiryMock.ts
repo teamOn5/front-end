@@ -89,7 +89,7 @@ export const myInquiryMock: MyInquiryPort = {
       attachments: request.attachmentMediaIds
         .map((mediaId) => uploads.get(mediaId))
         .filter((file): file is MyInquiryAttachment => Boolean(file)),
-      notifyChannelLabel: "SMS 문자메시지",
+      notifyChannelLabel: "앱 푸시 알림",
       createdAt: new Date(now).toISOString(),
       answer: null,
     };

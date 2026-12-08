@@ -55,7 +55,7 @@ const marketing: Policy = {
   sections: [
     {
       heading: "수신 내용",
-      body: "신규 라이브 방송 알림, 쿠폰·기획전 소식을 SMS/알림톡, 이메일, 앱 푸시로 보내 드립니다. 동의하지 않아도 가입할 수 있습니다.",
+      body: "신규 라이브 방송 알림, 쿠폰·기획전 소식을 앱 푸시와 이메일로 보내 드립니다. 동의하지 않아도 가입할 수 있습니다.",
     },
     {
       heading: "철회",
@@ -117,7 +117,6 @@ export function requiredTermsFor(role: SignUpRole): SignupTerm[] {
 }
 
 export const marketingChannels = [
-  { id: "sms", label: "SMS / 알림톡" },
   { id: "email", label: "이메일" },
   { id: "push", label: "앱 푸시 (야간 알림 포함)" },
 ] as const;

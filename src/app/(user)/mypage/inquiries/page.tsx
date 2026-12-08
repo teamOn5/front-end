@@ -350,8 +350,8 @@ async function InquiriesContent({
           {[
             {
               icon: "bellRing" as const,
-              title: "실시간 답변 알림톡 통보",
-              body: "전문 상담원이 답변을 등록하면 등록된 카카오 알림톡 또는 휴대폰 SMS로 안내 메시지가 즉시 자동 발송됩니다.",
+              title: "실시간 답변 알림 발송",
+              body: "전문 상담원이 답변을 등록하면 LIVE PICK 앱·브라우저 푸시 알림으로 즉시 안내해 드리며, 알림 내역에서도 확인하실 수 있습니다.",
             },
             {
               icon: "lock" as const,

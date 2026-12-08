@@ -19,7 +19,7 @@ export type TermsState = {
 };
 
 export function initialTerms(): TermsState {
-  return { agreed: {}, channels: { sms: true, email: true, push: true } };
+  return { agreed: {}, channels: { email: true, push: true } };
 }
 
 /** 04. 약관 동의 — 전체 동의 / 필수 / 선택(채널별) */
@@ -41,7 +41,7 @@ export function TermsAgreement({
   function setAll(checked: boolean) {
     onChange({
       agreed: Object.fromEntries(all.map((term) => [term.id, checked])),
-      channels: { sms: checked, email: checked, push: checked },
+      channels: { email: checked, push: checked },
     });
   }
 
@@ -49,7 +49,7 @@ export function TermsAgreement({
     const next = { ...value, agreed: { ...value.agreed, [id]: checked } };
     // 마케팅 동의를 켜면 채널이 하나도 없을 때 전부 켠다
     if (id === marketingTerm.id && checked && !Object.values(value.channels).some(Boolean)) {
-      next.channels = { sms: true, email: true, push: true };
+      next.channels = { email: true, push: true };
     }
     onChange(next);
   }

@@ -207,7 +207,7 @@ export function InquiryReplyComposer({
       onMessage(
         "success",
         notify
-          ? `${detail.customerName} 님께 답변을 등록하고 알림톡/SMS를 보냈어요.`
+          ? `${detail.customerName} 님께 답변을 등록하고 푸시 알림을 보냈어요.`
           : `${detail.customerName} 님 문의에 답변을 등록했어요.`
       );
     });
@@ -331,7 +331,7 @@ export function InquiryReplyComposer({
             onChange={(event) => setNotify(event.target.checked)}
             className="size-4 accent-primary"
           />
-          답변 등록 시 카카오 알림톡/SMS 즉시 발송
+          답변 등록 시 고객에게 푸시 알림 즉시 발송
         </label>
         <label
           htmlFor={ids.photo}

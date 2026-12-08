@@ -20,7 +20,7 @@ export function categoryHref(categoryId: number) {
 /** 헤더 오른쪽 이동 주소 */
 export const userHeaderLinks = {
   search: "/search",
-  notifications: "/notifications",
+  notifications: "/mypage/notifications",
   cart: "/cart",
   mypage: "/mypage",
 } as const;

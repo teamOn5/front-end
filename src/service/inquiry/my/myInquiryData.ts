@@ -120,7 +120,7 @@ export function mockMyInquiries(now: number): MyInquiry[] {
       shopName: "네오기어 테크몰",
       order: orders[1],
       attachments: [],
-      notifyChannelLabel: "SMS 문자메시지",
+      notifyChannelLabel: "앱 푸시 알림",
       createdAt: at(now, 1, 17, 10),
       answer: null,
     },

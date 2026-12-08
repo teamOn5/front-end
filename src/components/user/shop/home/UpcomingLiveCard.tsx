@@ -173,7 +173,7 @@ export function UpcomingLiveCard({ live, loggedIn, subscribed }: UpcomingLiveCar
           />
           {!subscribed && (
             <p className="mt-2 text-center text-[10px] text-neutral-400">
-              알림 신청 시 방송 10분 전 카카오 알림톡 및 앱 푸시로 안내됩니다.
+              알림 신청 시 방송 10분 전 앱 푸시 알림으로 안내됩니다.
             </p>
           )}
         </div>
