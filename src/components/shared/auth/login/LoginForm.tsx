@@ -1,0 +1,214 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getSession, signIn } from "next-auth/react";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { Logo } from "@/components/shared/logo/Logo";
+import { authLinks, homeForRole, safeCallbackUrl, signupHref } from "@/config/auth/links";
+import { loginErrorMessage, unpackAuthError } from "@/lib/auth/authErrors";
+import { cn } from "@/lib/cn";
+import type { SignUpRole } from "@/service/auth/authPort";
+
+import { AuthIcon } from "../AuthIcon";
+import {
+  CheckBox,
+  FormAlert,
+  inputClass,
+  PasswordInput,
+  primaryButtonClass,
+} from "../form/authFormUi";
+import { SocialLoginButtons } from "../form/SocialLoginButtons";
+
+const SAVED_ID_KEY = "livepick:savedLoginId";
+const KEEP_KEY = "livepick:keepLogin";
+
+const tabs: { role: SignUpRole; label: string; icon: "bag" | "video" }[] = [
+  { role: "MEMBER", label: "일반 구매회원", icon: "bag" },
+  { role: "SELLER", label: "판매자 회원", icon: "video" },
+];
+
+/**
+ * 로그인 카드. 구매회원·판매자 탭은 같은 로그인 API 를 쓰고,
+ * 탭은 회원가입 링크만 바꾼다. 로그인 뒤 이동은 서버가 준 role 로만 정한다.
+ */
+export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
+  const resetDone = searchParams.get("reset") === "done";
+
+  const [tab, setTab] = useState<SignUpRole>(
+    searchParams.get("type") === "seller" ? "SELLER" : "MEMBER"
+  );
+  const [loginId, setLoginId] = useState("");
+  const [password, setPassword] = useState("");
+  const [keepLogin, setKeepLogin] = useState(false);
+  const [saveId, setSaveId] = useState(false);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  // 저장한 아이디 · 로그인 유지 체크를 브라우저에서 꺼낸다 (서버 렌더에는 없음)
+  useEffect(() => {
+    const saved = window.localStorage.getItem(SAVED_ID_KEY);
+    const keep = window.localStorage.getItem(KEEP_KEY) === "true";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 마운트 뒤에만 읽을 수 있다
+    if (saved) setLoginId(saved);
+    setSaveId(Boolean(saved));
+    setKeepLogin(keep);
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    if (!loginId.trim() || !password) {
+      setError("아이디와 비밀번호를 입력해 주세요.");
+      return;
+    }
+
+    setPending(true);
+    setError("");
+    const result = await signIn("credentials", {
+      redirect: false,
+      loginId: loginId.trim(),
+      password,
+    });
+
+    if (!result || result.error) {
+      const { code, message } = unpackAuthError(result?.error);
+      setError(loginErrorMessage(code, message));
+      setPending(false);
+      return;
+    }
+
+    if (saveId) window.localStorage.setItem(SAVED_ID_KEY, loginId.trim());
+    else window.localStorage.removeItem(SAVED_ID_KEY);
+    window.localStorage.setItem(KEEP_KEY, String(keepLogin));
+
+    const session = await getSession();
+    const role = session?.role ?? "MEMBER";
+    router.replace(callbackUrl ?? homeForRole(role));
+    router.refresh();
+  }
+
+  return (
+    <div className="overflow-hidden rounded-[24px] border border-neutral-200 border-t-[6px] border-t-primary bg-white shadow-[0_1px_3px_rgba(27,36,32,0.06)] sm:rounded-[28px]">
+      <div className="px-5 pt-7 pb-8 sm:px-10 sm:pt-9 sm:pb-10">
+        <div className="flex flex-col items-center text-center">
+          <div className="[&_img]:!h-10">
+            <Logo />
+          </div>
+          <p className="mt-3 text-sm text-neutral-500">라이브와 숏폼으로 만나는 새로운 쇼핑 경험</p>
+        </div>
+
+        {/* 구매회원 / 판매자 탭 */}
+        <div
+          role="tablist"
+          aria-label="회원 종류"
+          className="mt-7 grid grid-cols-2 gap-1 rounded-xl border border-tertiary bg-[#f0faf2] p-1.5"
+        >
+          {tabs.map((item) => {
+            const active = tab === item.role;
+            return (
+              <button
+                key={item.role}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setTab(item.role)}
+                className={cn(
+                  "flex h-10 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition sm:text-sm",
+                  active ? "bg-primary text-white shadow-sm" : "text-neutral-700 hover:text-primary"
+                )}
+              >
+                <AuthIcon name={item.icon} size={16} />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
+          {resetDone && (
+            <p
+              role="status"
+              className="rounded-xl border border-tertiary bg-[#f0faf2] px-4 py-3 text-[13px] text-primary"
+            >
+              비밀번호가 변경됐어요. 새 비밀번호로 로그인해 주세요.
+            </p>
+          )}
+          <div>
+            <label htmlFor="login-id" className="mb-1.5 block text-xs font-medium text-neutral-700">
+              아이디
+            </label>
+            <input
+              id="login-id"
+              name="loginId"
+              autoComplete="username"
+              value={loginId}
+              onChange={(event) => setLoginId(event.target.value)}
+              placeholder="아이디 입력"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="login-password"
+              className="mb-1.5 block text-xs font-medium text-neutral-700"
+            >
+              비밀번호
+            </label>
+            <PasswordInput
+              id="login-password"
+              name="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="비밀번호 입력 (영문, 숫자, 특수문자 조합 10자 이상)"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-neutral-700">
+            <div className="flex items-center gap-4">
+              <CheckBox checked={keepLogin} onChange={setKeepLogin}>
+                로그인 상태 유지
+              </CheckBox>
+              <CheckBox checked={saveId} onChange={setSaveId}>
+                아이디 저장
+              </CheckBox>
+            </div>
+            <Link href={authLinks.findId} className="py-2 text-neutral-500 hover:text-primary">
+              아이디 / 비밀번호 찾기
+            </Link>
+          </div>
+
+          <FormAlert>{error}</FormAlert>
+
+          <button type="submit" disabled={pending} className={primaryButtonClass}>
+            {pending ? "로그인 중…" : "로그인 (Log In)"}
+            {!pending && <AuthIcon name="arrowRight" size={17} />}
+          </button>
+        </form>
+
+        <div className="my-6 flex items-center gap-3 text-xs text-neutral-400">
+          <span className="h-px flex-1 bg-neutral-200" />
+          또는 간편 로그인
+          <span className="h-px flex-1 bg-neutral-200" />
+        </div>
+        <SocialLoginButtons />
+
+        <div className="mt-7 border-t border-neutral-200 pt-6 text-center">
+          <p className="text-xs text-neutral-500">아직 LivePick 회원이 아니신가요?</p>
+          <Link
+            href={signupHref(tab)}
+            className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-neutral hover:text-primary"
+          >
+            {tab === "SELLER" ? "판매자 회원가입 하러가기" : "회원가입 하러가기"}
+            <AuthIcon name="externalLink" size={14} />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
