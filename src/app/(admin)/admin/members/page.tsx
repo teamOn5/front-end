@@ -1,0 +1,47 @@
+import { connection } from "next/server";
+import { Suspense } from "react";
+
+import {
+  AdminLoadError,
+  AdminPage,
+  AdminPageTitle,
+  AdminSkeleton,
+} from "@/components/admin/common/adminUi";
+import { MemberManagement } from "@/components/admin/members/MemberManagement";
+import { adminMemberService } from "@/service/admin/member";
+
+export const metadata = { title: "회원 및 권한 관리 | LIVE PICK ADMIN" };
+
+/** 회원 및 권한 관리 (디자인 없음: 팀 화면 톤). 헤더 통합 검색(?q=)도 여기로 온다. */
+export default function Page({ searchParams }: PageProps<"/admin/members">) {
+  return (
+    <AdminPage>
+      <div className="flex flex-col gap-6">
+        <AdminPageTitle
+          title="회원 및 권한 관리"
+          description="문제가 있는 구매자·판매자의 이용을 정지하거나 해제합니다."
+        />
+        <Suspense fallback={<AdminSkeleton />}>
+          <MembersContent searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </AdminPage>
+  );
+}
+
+async function MembersContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/members">["searchParams"];
+}) {
+  const { q } = await searchParams;
+  await connection();
+  const response = await adminMemberService().getMembers();
+
+  if (!response.data) {
+    return <AdminLoadError title="회원 목록을 불러오지 못했어요" message={response.message} />;
+  }
+  const keyword = typeof q === "string" ? q : "";
+  // 검색어가 바뀌면 목록 상태를 새로 시작한다
+  return <MemberManagement key={keyword} initial={response.data} initialKeyword={keyword} />;
+}

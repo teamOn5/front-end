@@ -14,6 +14,8 @@ export const authLinks = {
   sellerApply: "/seller/apply",
   /** 셀러 로그인 후: 내 쇼핑몰 관리 */
   studio: "/studio",
+  /** 관리자(MANAGER) 로그인 후: 관리자 콘솔 */
+  admin: "/admin",
 } as const;
 
 export function signupHref(role: SignUpRole) {
@@ -22,6 +24,7 @@ export function signupHref(role: SignUpRole) {
 
 /** 로그인 뒤 이동할 곳 — 서버가 준 role 로만 정한다 */
 export function homeForRole(role: AccountRole) {
+  if (role === "MANAGER") return authLinks.admin;
   return role === "SELLER" ? authLinks.studio : authLinks.home;
 }
 
