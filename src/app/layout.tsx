@@ -4,6 +4,7 @@ import { Epilogue, JetBrains_Mono } from "next/font/google";
 
 import { AuthProvider } from "@/components/shared/auth/AuthProvider";
 import { LivePlayerProvider } from "@/components/user/live/player/LivePlayerProvider";
+import { ShortformPipProvider } from "@/components/user/shortform/pip/ShortformPipProvider";
 
 import "./globals.css";
 
@@ -31,7 +32,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AuthProvider>
           {/* 라이브 영상 하나를 앱 전체가 같이 쓴다 → 다른 화면으로 가도 오른쪽 아래(PIP)에서 이어진다 */}
           <LivePlayerProvider>
-            <Suspense>{children}</Suspense>
+            {/* 숏폼도 상품 상세 등으로 가면 오른쪽 아래(PIP)에서 이어 본다 */}
+            <ShortformPipProvider>
+              <Suspense>{children}</Suspense>
+            </ShortformPipProvider>
           </LivePlayerProvider>
         </AuthProvider>
       </body>
