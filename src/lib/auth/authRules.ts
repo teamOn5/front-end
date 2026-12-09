@@ -79,10 +79,19 @@ export function phoneProblem(phone: string): string | null {
   return null;
 }
 
-/** 서버가 준 role 문자열 → 계정 종류. 비어 있거나 모르는 값은 가장 낮은 권한인 MEMBER */
+/**
+ * 서버가 준 role 문자열 → 계정 종류. 비어 있거나 모르는 값은 가장 낮은 권한인 MEMBER.
+ * auth-service 의 관리자 역할은 MANAGER 다. 혹시 ADMIN 으로 오면 같은 관리자로 본다.
+ */
 export function toAccountRole(value: string | null | undefined): AccountRole {
   const upper = value?.trim().toUpperCase();
+  if (upper === "ADMIN") return "MANAGER";
   return upper === "SELLER" || upper === "MANAGER" ? upper : "MEMBER";
+}
+
+/** 관리자(/admin) 화면에 들어갈 수 있는 계정인지 */
+export function isAdminRole(role: AccountRole | null | undefined) {
+  return role === "MANAGER";
 }
 
 export function isSignUpRole(value: unknown): value is SignUpRole {
