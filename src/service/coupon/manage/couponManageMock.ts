@@ -1,14 +1,24 @@
 import { randomUUID } from "node:crypto";
 
 import { mockOk } from "@/service/mockOk";
+import type { ApiResponse } from "@/types/response/apiResponse";
 
-import type { CouponManagePort, ShopCoupon, ShopCouponStatus } from "./couponManagePort";
+import type {
+  CouponManagePort,
+  ShopCoupon,
+  ShopCouponDetail,
+  ShopCouponStatus,
+} from "./couponManagePort";
 
 /**
  * 가짜 저장소 (쇼핑몰마다 일반 쿠폰 3개 + 라이브 쿠폰 3개). 개발 서버가 켜져 있는 동안 등록한 쿠폰이 남는다.
  * 화면(라우트)마다 모듈이 따로 올라올 수 있어서 globalThis 에 하나만 둔다.
  */
-type StoredCoupon = Omit<ShopCoupon, "status"> & { isActive: boolean };
+type StoredCoupon = Omit<ShopCoupon, "status"> & {
+  isActive: boolean;
+  couponDescription?: string | null;
+  perUserLimit?: number;
+};
 
 const shared = globalThis as typeof globalThis & {
   __livepickShopCouponStoreV2?: Map<string, StoredCoupon[]>;
@@ -92,6 +102,25 @@ function withStatus({ isActive, ...coupon }: StoredCoupon, now: number): ShopCou
   return { ...coupon, status };
 }
 
+function detailOf(coupon: StoredCoupon): ShopCouponDetail {
+  return {
+    ...withStatus(coupon, Date.now()),
+    couponDescription: coupon.couponDescription ?? null,
+    perUserLimit: coupon.perUserLimit ?? 1,
+    isActive: coupon.isActive,
+  };
+}
+
+function notFound<T>(): ApiResponse<T> {
+  return {
+    status: 404,
+    code: "COUPON4041",
+    message: "쿠폰을 찾을 수 없습니다.",
+    data: null,
+    errors: null,
+  };
+}
+
 export const couponManageMock: CouponManagePort = {
   async getCoupons({ shopUuid }, page, size) {
     const now = Date.now();
@@ -130,5 +159,27 @@ export const couponManageMock: CouponManagePort = {
     };
     couponsOf(shopUuid).unshift(stored);
     return { ...mockOk(withStatus(stored, now)), status: 201 };
+  },
+
+  async getCoupon({ shopUuid }, shopCouponId) {
+    const found = couponsOf(shopUuid).find((item) => item.shopCouponId === shopCouponId);
+    return found ? mockOk(detailOf(found)) : notFound();
+  },
+
+  async updateCoupon({ shopUuid }, shopCouponId, { active, ...body }) {
+    const found = couponsOf(shopUuid).find((item) => item.shopCouponId === shopCouponId);
+    if (!found) return notFound();
+    Object.assign(found, body);
+    if (active !== undefined) found.isActive = active;
+    if (body.endAt) found.usableUntil = body.endAt;
+    return mockOk(detailOf(found));
+  },
+
+  async deleteCoupon({ shopUuid }, shopCouponId) {
+    const list = couponsOf(shopUuid);
+    const index = list.findIndex((item) => item.shopCouponId === shopCouponId);
+    if (index < 0) return notFound();
+    list.splice(index, 1);
+    return mockOk(null);
   },
 };

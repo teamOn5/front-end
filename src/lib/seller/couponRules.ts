@@ -90,10 +90,9 @@ export function toCouponCreateBody(draft: CouponDraft, shopUuid: string): Coupon
   return {
     shopId: shopUuid,
     couponType: draft.couponType ?? "GENERAL",
+    // 백엔드는 라이브 쿠폰에 공개 조건을 꼭 요구한다 (0 = 방송 시작부터 공개). 일반 쿠폰은 null
     unlockViewerCount:
-      draft.couponType === "LIVE" && draft.unlockViewerCount?.trim()
-        ? parseAmount(draft.unlockViewerCount)
-        : null,
+      draft.couponType === "LIVE" ? parseAmount(draft.unlockViewerCount?.trim() || "0") : null,
     couponName: draft.couponName.trim(),
     couponDescription: null,
     discountType: "FIXED",

@@ -90,6 +90,7 @@ async function ShopHomeContent({ params }: Pick<PageProps<"/shops/[shopUuid]">, 
         key={String(state.subscribed)}
         shopUuid={shopUuid}
         coupons={coupons.data ?? []}
+        failed={!coupons.data}
         loggedIn={loggedIn}
         subscribed={state.subscribed}
       />

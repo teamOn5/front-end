@@ -30,7 +30,7 @@ export async function toggleShopSubscriptionAction(
 }
 
 /**
- * (임시) 스토어 쿠폰 받기 → 새로 받은 쿠폰 id 목록
+ * 스토어 쿠폰 받기 → 새로 받은 쿠폰 id 목록
  * - 비회원 불가
  * - 구독자 전용 쿠폰은 구독 중일 때만
  * - 품절·이미 받은 쿠폰은 건너뛴다
@@ -46,9 +46,10 @@ export async function claimShopCouponsAction(
     shopCouponService().getCoupons(viewer, shopUuid),
     shopSubscriptionService().getMySubscription(viewer, shopUuid),
   ]);
+  if (!coupons.data) return { ok: false, message: coupons.message || "쿠폰을 불러오지 못했어요." };
   const subscribed = subscription.data?.isActive === true;
   const wanted = new Set(shopCouponIds);
-  const targets = (coupons.data ?? []).filter((coupon) => wanted.has(coupon.shopCouponId));
+  const targets = coupons.data.filter((coupon) => wanted.has(coupon.shopCouponId));
   if (targets.some((coupon) => coupon.subscriberOnly) && !subscribed && targets.length === 1) {
     return { ok: false, message: "구독자 전용 쿠폰이에요. 스토어를 구독하면 받을 수 있어요." };
   }

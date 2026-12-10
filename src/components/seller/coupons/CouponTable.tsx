@@ -31,9 +31,17 @@ function won(value: number | null) {
   return `₩${(value ?? 0).toLocaleString("ko-KR")}`;
 }
 
+type CouponTableProps = {
+  coupons: ShopCoupon[];
+  onEdit: (coupon: ShopCoupon) => void;
+  /** 삭제는 쇼핑몰 오너만 */
+  onDelete: ((coupon: ShopCoupon) => void) | null;
+  pending: boolean;
+};
+
 /** 등록된 쿠폰 목록 (전체 / 진행 중 / 종료됨) */
-export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(function CouponTable(
-  { coupons },
+export const CouponTable = forwardRef<HTMLElement, CouponTableProps>(function CouponTable(
+  { coupons, onEdit, onDelete, pending },
   ref
 ) {
   const [tab, setTab] = useState<Tab>("ALL");
@@ -87,7 +95,7 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] text-left">
+        <table className="w-full min-w-[1040px] text-left">
           <caption className="sr-only">등록된 쿠폰 목록</caption>
           <thead className="border-y border-line-soft bg-page/60 text-[11px] text-neutral-500">
             <tr>
@@ -106,15 +114,21 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
               <th scope="col" className="w-40 py-3 font-medium">
                 사용 유효기간
               </th>
-              <th scope="col" className="w-28 py-3 pr-6 text-center font-medium">
+              <th scope="col" className="w-24 py-3 font-medium">
+                발급 현황
+              </th>
+              <th scope="col" className="w-28 py-3 text-center font-medium">
                 운영 상태
+              </th>
+              <th scope="col" className="w-28 py-3 pr-6 text-center font-medium">
+                관리
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-soft">
             {shown.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-sm text-neutral-500">
+                <td colSpan={8} className="px-6 py-12 text-center text-sm text-neutral-500">
                   해당하는 쿠폰이 없어요.
                 </td>
               </tr>
@@ -164,9 +178,13 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
                           ended ? "text-neutral-400" : "text-neutral"
                         )}
                       >
-                        {won(coupon.discountAmount)}
+                        {coupon.discountType === "PERCENT"
+                          ? `${coupon.discountRate ?? 0}%`
+                          : won(coupon.discountAmount)}
                       </p>
-                      <p className="text-[10px] text-neutral-400">정액 할인</p>
+                      <p className="text-[10px] text-neutral-400">
+                        {coupon.discountType === "PERCENT" ? "정률 할인" : "정액 할인"}
+                      </p>
                     </td>
                     <td className="py-4">
                       <p
@@ -201,7 +219,17 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
                         ~ {kstDateTime(coupon.usableUntil ?? coupon.endAt)}
                       </p>
                     </td>
-                    <td className="py-4 pr-6 text-center">
+                    <td className="py-4 text-[11px] text-neutral-700">
+                      <p className="font-semibold">
+                        {coupon.issuedQuantity.toLocaleString("ko-KR")}장
+                      </p>
+                      <p className="text-[10px] text-neutral-400">
+                        {coupon.totalQuantity === null
+                          ? "수량 무제한"
+                          : `총 ${coupon.totalQuantity.toLocaleString("ko-KR")}장`}
+                      </p>
+                    </td>
+                    <td className="py-4 text-center">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold",
@@ -211,6 +239,26 @@ export const CouponTable = forwardRef<HTMLElement, { coupons: ShopCoupon[] }>(fu
                         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                         {COUPON_STATUS_LABEL[coupon.status]}
                       </span>
+                    </td>
+                    <td className="py-4 pr-6 text-center whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(coupon)}
+                        disabled={pending}
+                        className="px-1.5 text-xs font-semibold text-secondary disabled:opacity-50"
+                      >
+                        수정
+                      </button>
+                      {onDelete ? (
+                        <button
+                          type="button"
+                          onClick={() => onDelete(coupon)}
+                          disabled={pending}
+                          className="px-1.5 text-xs font-semibold text-danger disabled:opacity-50"
+                        >
+                          삭제
+                        </button>
+                      ) : null}
                     </td>
                   </tr>
                 );

@@ -20,6 +20,8 @@ type ShopCouponSectionProps = {
   coupons: ShopCoupon[];
   loggedIn: boolean;
   subscribed: boolean;
+  /** 로그인했는데 목록을 못 불러왔을 때 */
+  failed?: boolean;
 };
 
 function amountLabel(coupon: ShopCoupon) {
@@ -42,6 +44,7 @@ export function ShopCouponSection({
   coupons,
   loggedIn,
   subscribed,
+  failed,
 }: ShopCouponSectionProps) {
   const pathname = usePathname();
   const [claimed, setClaimed] = useState(
@@ -90,7 +93,11 @@ export function ShopCouponSection({
       className={claimAllClass}
     >
       <Icon name="check" size={12} />
-      {claimableIds.length === 0 ? "모든 쿠폰을 받았어요" : "전체 쿠폰 한번에 받기"}
+      {coupons.length === 0
+        ? "받을 수 있는 쿠폰이 없어요"
+        : claimableIds.length === 0
+          ? "모든 쿠폰을 받았어요"
+          : "전체 쿠폰 한번에 받기"}
     </button>
   );
 
@@ -102,6 +109,16 @@ export function ShopCouponSection({
         titleId="shop-coupons-title"
         aside={claimAll}
       />
+
+      {coupons.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-line bg-white/60 px-4 py-10 text-center text-xs text-neutral-500">
+          {!loggedIn
+            ? "로그인하면 받을 수 있는 쿠폰을 볼 수 있어요."
+            : failed
+              ? "쿠폰을 불러오지 못했어요."
+              : "받을 수 있는 쿠폰이 없어요."}
+        </p>
+      ) : null}
 
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {coupons.map((coupon) => {
@@ -161,7 +178,7 @@ export function ShopCouponSection({
               >
                 {coupon.couponDescription}
                 {coupon.minimumOrderAmount
-                  ? `, ${formatCount(coupon.minimumOrderAmount)}원 이상 구매 시`
+                  ? `${coupon.couponDescription ? ", " : ""}${formatCount(coupon.minimumOrderAmount)}원 이상 구매 시`
                   : ""}
               </p>
 

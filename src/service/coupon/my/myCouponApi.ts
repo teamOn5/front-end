@@ -1,9 +1,10 @@
 import { toIso } from "@/lib/user/mypageFormat";
 import type { UserViewer } from "@/lib/user/userViewer";
 import { gatewayClient } from "@/service/gatewayClient";
+import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
-import type { MyCoupon, MyCouponPort, MyCouponSavings } from "./myCouponPort";
+import type { MyCoupon, MyCouponPort } from "./myCouponPort";
 
 /** coupon-service UserCouponController GET /api/v1/coupons/me */
 type UserCouponSummaryResponse = {
@@ -18,7 +19,8 @@ type UserCouponSummaryResponse = {
   status: MyCoupon["status"];
   issuedAt: string;
   expiresAt: string | null;
-  usable: boolean;
+  /** orderAmount 없이 부르면 null */
+  usable: boolean | null;
   expectedDiscountAmount: number | null;
 };
 
@@ -42,15 +44,16 @@ function toCoupon(coupon: UserCouponSummaryResponse): MyCoupon {
     status: coupon.status,
     issuedAt: toIso(coupon.issuedAt) ?? coupon.issuedAt,
     expiresAt: toIso(coupon.expiresAt),
-    usable: coupon.usable,
+    usable: coupon.usable ?? coupon.status === "ISSUED",
+    expectedDiscountAmount: coupon.expectedDiscountAmount,
   };
 }
 
 export const myCouponApi: MyCouponPort = {
-  async getMyCoupons(viewer, { status, page, size }) {
+  async getMyCoupons(viewer, query) {
     const response = await gatewayClient.get<PageResult<UserCouponSummaryResponse>>(
       "/api/v1/coupons/me",
-      { params: { status, page, size }, headers: auth(viewer) }
+      { params: query, headers: auth(viewer) }
     );
     if (!response.data) return { ...response, data: null };
     return {
@@ -58,10 +61,7 @@ export const myCouponApi: MyCouponPort = {
       data: { ...response.data, content: response.data.content.map(toCoupon) },
     };
   },
-  /** (임시 경로) */
-  getSavings(viewer) {
-    return gatewayClient.get<MyCouponSavings>("/api/v1/coupons/me/savings", {
-      headers: auth(viewer),
-    });
+  async getSavings() {
+    return unsupported("절약 금액 조회는 아직 서버에 준비되지 않았어요.");
   },
 };
