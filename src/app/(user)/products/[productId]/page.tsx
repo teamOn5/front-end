@@ -82,12 +82,20 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
                 LIVE PICK
               </Link>
             </li>
-            <li aria-hidden="true">/</li>
-            <li>{CATEGORY_EN[product.category]}</li>
-            <li aria-hidden="true">/</li>
-            <li aria-current="page" className="font-bold text-neutral">
-              {SUB_EN[product.subCategory] ?? product.subCategory}
-            </li>
+            {product.category ? (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>{CATEGORY_EN[product.category]}</li>
+              </>
+            ) : null}
+            {product.subCategory ? (
+              <>
+                <li aria-hidden="true">/</li>
+                <li aria-current="page" className="font-bold text-neutral">
+                  {SUB_EN[product.subCategory] ?? product.subCategory}
+                </li>
+              </>
+            ) : null}
           </ol>
         </nav>
         <p className="flex items-center gap-1.5 font-mono text-neutral-700">
@@ -99,7 +107,7 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
         <ProductGallery
           productName={product.productName}
-          images={product.images}
+          imageUrl={product.mainImageUrl}
           edition="EDITION 01"
         />
         <ProductPurchasePanel product={product} />

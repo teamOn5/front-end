@@ -23,14 +23,19 @@ function result<T>(response: ApiResponse<T>, fallback: string): ActionResult<T> 
   return { ok: false, message: response.message || fallback };
 }
 
+/** 로그인이 풀린 상태(비회원 · 토큰 만료). 알림 창은 에러 대신 "로그인이 필요합니다" 창을 띄운다 */
+type LoginRequiredResult = { ok: false; message: string; loginRequired: true };
+
 /** 헤더 🔔 알림 창: 최근 알림 (30일 보관, 최대 30건) */
-export async function getRecentNotificationsAction(): Promise<ActionResult<MyNotificationList>> {
+export async function getRecentNotificationsAction(): Promise<
+  ActionResult<MyNotificationList> | LoginRequiredResult
+> {
   const viewer = await readUserViewer();
-  if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
-  return result(
-    await myNotificationService().getNotifications(viewer, { size: 30 }),
-    "알림을 불러오지 못했어요."
-  );
+  if (!viewer) return { ok: false, message: LOGIN_REQUIRED, loginRequired: true };
+  const response = await myNotificationService().getNotifications(viewer, { size: 30 });
+  // 게이트웨이가 토큰을 거절하면(401) 로그인이 풀린 것으로 본다
+  if (response.status === 401) return { ok: false, message: LOGIN_REQUIRED, loginRequired: true };
+  return result(response, "알림을 불러오지 못했어요.");
 }
 
 export async function markNotificationReadAction(

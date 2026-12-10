@@ -1,8 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
+import { addToCartAction } from "@/actions/user/cartActions";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
+import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
+import { orderRoutes } from "@/config/user/orderNavigation";
+import { userHeaderLinks } from "@/config/user/navigation";
 import { cn } from "@/lib/cn";
 import type { StoreProductDetail } from "@/service/product/detail/productDetailPort";
 
@@ -34,6 +40,12 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [quantity, setQuantity] = useState(1);
   const [couponTaken, setCouponTaken] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState(false);
+  const [cartLinkShown, setCartLinkShown] = useState(false);
+  const [loginRequired, setLoginRequired] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const find = (c: string, s: string) =>
     options.find((option) => option.color === c && option.size === s);
@@ -73,11 +85,47 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
     setQuantity(1);
   };
 
+  /** 장바구니 담기 · 바로 구매하기 (바로 구매는 담은 줄 하나로 주문서를 연다) */
+  const addToCart = (next: "cart" | "buy") => {
+    if (!selected) return;
+    startTransition(async () => {
+      const done = await addToCartAction({
+        productId: product.productId,
+        optionId: selected.optionId,
+        quantity,
+        buyNow: next === "buy",
+      });
+      if (!done.ok) {
+        if (done.loginRequired) {
+          setLoginRequired(true);
+          return;
+        }
+        setStatusError(true);
+        setCartLinkShown(false);
+        setStatus(done.message);
+        return;
+      }
+      if (next === "buy") {
+        router.push(`${orderRoutes.checkout}?items=${encodeURIComponent(done.data.cartItemId)}`);
+        return;
+      }
+      setStatusError(false);
+      setCartLinkShown(true);
+      setStatus(`장바구니에 ${product.productName} ${quantity}개를 담았어요.`);
+    });
+  };
+
   return (
     <div className="flex flex-col">
       <p className="text-[11px] font-bold tracking-[0.14em] text-secondary">
-        {product.shopName.toUpperCase()} <span className="mx-1 text-neutral-300">·</span>
-        <span className="font-mono font-medium text-neutral-500">{product.seasonLabel}</span>
+        {product.shopName.toUpperCase()}
+        {product.seasonLabel ? (
+          <>
+            {" "}
+            <span className="mx-1 text-neutral-300">·</span>
+            <span className="font-mono font-medium text-neutral-500">{product.seasonLabel}</span>
+          </>
+        ) : null}
       </p>
       <h1 className="mt-2 text-[28px] leading-tight font-bold text-neutral sm:text-4xl">
         {product.productName}
@@ -272,8 +320,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <button
           type="button"
-          disabled={!canBuy}
-          onClick={() => setStatus(`장바구니에 ${product.productName} ${quantity}개를 담았어요.`)}
+          disabled={!canBuy || pending}
+          onClick={() => addToCart("cart")}
           className="inline-flex h-13 items-center justify-center gap-2 rounded-xl border border-line bg-white text-sm font-medium text-neutral transition-colors hover:border-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <DashboardIcon name="bag" size={16} />
@@ -281,23 +329,46 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         </button>
         <button
           type="button"
-          disabled={!canBuy}
-          onClick={() => setStatus("주문서 화면은 주문 서비스가 연결되면 열려요.")}
+          disabled={!canBuy || pending}
+          onClick={() => addToCart("buy")}
           className="inline-flex h-13 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(19,56,38,0.7)] transition-colors hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {canBuy ? "바로 구매하기" : "일시 품절"}
           <DashboardIcon name="arrowRight" size={16} />
         </button>
       </div>
-      <p role="status" className="mt-2 min-h-4 text-center text-xs text-secondary">
+      <p
+        role="status"
+        className={cn(
+          "mt-2 min-h-4 text-center text-xs",
+          statusError ? "text-danger" : "text-secondary"
+        )}
+      >
         {status}
+        {cartLinkShown ? (
+          <Link
+            href={userHeaderLinks.cart}
+            className="ml-2 font-semibold underline underline-offset-2"
+          >
+            장바구니 보기
+          </Link>
+        ) : null}
       </p>
 
+      <LoginRequiredDialog
+        open={loginRequired}
+        onClose={() => setLoginRequired(false)}
+        feature="장바구니"
+        callbackPath={pathname}
+      />
+
       <ul className="mt-2 flex flex-col gap-1.5 text-[11px]">
-        <li className="flex items-center justify-center gap-1.5 text-secondary">
-          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-          {product.shippingNote}
-        </li>
+        {product.shippingNote ? (
+          <li className="flex items-center justify-center gap-1.5 text-secondary">
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            {product.shippingNote}
+          </li>
+        ) : null}
         {soldOutNotice ? (
           <li className="flex items-center justify-center gap-1.5 text-neutral-500">
             <DashboardIcon name="info" size={12} />

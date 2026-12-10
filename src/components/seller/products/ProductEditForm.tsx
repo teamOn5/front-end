@@ -484,9 +484,10 @@ export function ProductEditForm({
             aside="사용자 상품 상세 PRODUCT DETAIL 영역"
           >
             <p id="edit-html-help" className="mb-3 text-[11px] leading-relaxed text-neutral-500">
-              버튼으로 제목·목록·인용·링크·이미지를 넣으면 HTML 로 저장돼요. 본문 이미지는 상품
-              미디어로 업로드되고, 저장 시 위험한 코드(스크립트·스타일·이벤트 속성)는 자동으로
-              걸러져요.
+              비워 두면 사용자 상세 화면에 오른쪽의 상세 이미지(최대 10장)가 문구 없이 순서대로
+              보여요. 여기에 HTML 을 쓰면 상세 이미지 대신 이 HTML 이 보여요. &quot;HTML 코드&quot;
+              탭에서 &lt;img src=&quot;https://…&quot;&gt; 로 상세 이미지를 직접 넣을 수 있고, 저장
+              시 위험한 코드(스크립트·스타일·이벤트 속성)는 자동으로 걸러져요.
             </p>
             <ProductHtmlEditor
               key={editorKey}

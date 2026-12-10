@@ -218,7 +218,8 @@ function blazer(): ProductDetail {
         caption: "LOOK 02",
       },
     ],
-    detailHtml: `<figure><img src="${productPhoto(BLAZER_PHOTOS.detail, 1600)}" alt="블레이저 라펠과 단추 디테일"><figcaption><strong>CRAFT &amp; SILHOUETTE</strong><br>어깨선에서부터 군더더기 없이 떨어지는 직선적인 테일러링 라인과 은은한 결이 살아있는 버진 울 소재감</figcaption></figure><h3>건축적인 실루엣</h3><p>어깨 패드를 최소화하고 앞판 심지를 손으로 고정해 입었을 때 몸을 따라 자연스럽게 감기도록 만들었습니다.</p><ul><li>수제 혼 버튼</li><li>안감 큐프라 100%</li><li>내부 포켓 2개</li></ul>`,
+    // 상세는 상세 이미지만 보여 준다 (문구 없음). 판매자가 HTML 로 꾸미면 그 HTML 이 대신 보인다
+    detailHtml: "",
     price: 390000,
     salePrice: 348000,
     maxPerOrder: 5,

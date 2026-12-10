@@ -6,6 +6,7 @@ import { DashboardIcon, type DashboardIconName } from "@/components/seller/dashb
 import { cn } from "@/lib/cn";
 import { uploadMedia } from "@/lib/media/uploadMedia";
 import type { MediaUploadOptions } from "@/lib/media/useMediaUpload";
+import { cleanProductHtmlInBrowser } from "@/lib/product/productHtmlClient";
 import { productHtmlClass } from "@/lib/product/productHtmlClass";
 
 type ProductHtmlEditorProps = {
@@ -62,6 +63,18 @@ const TOOLS: Tool[][] = [
   ],
 ];
 
+type EditorMode = "edit" | "code" | "preview";
+
+const MODES: { value: EditorMode; label: string }[] = [
+  { value: "edit", label: "편집" },
+  { value: "code", label: "HTML 코드" },
+  { value: "preview", label: "미리보기" },
+];
+
+const CODE_PLACEHOLDER = `<!-- 상세 이미지를 HTML 로 넣을 수 있어요 (https 이미지 주소) -->
+<p><img src="https://..." alt="상세 이미지 1"></p>
+<p><img src="https://..." alt="상세 이미지 2"></p>`;
+
 const toolButtonClass =
   "grid h-8 min-w-8 place-items-center rounded-md px-1.5 text-xs text-neutral-700 transition-colors hover:bg-white hover:text-neutral disabled:opacity-40";
 
@@ -84,7 +97,7 @@ export function ProductHtmlEditor({
   const rangeRef = useRef<Range | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const blobUrls = useRef<string[]>([]);
-  const [mode, setMode] = useState<"edit" | "preview">("edit");
+  const [mode, setMode] = useState<EditorMode>("edit");
   const [html, setHtml] = useState(initialHtml);
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("https://");
@@ -106,6 +119,27 @@ export function ProductHtmlEditor({
 
   const emit = () => {
     const next = editorRef.current?.innerHTML ?? "";
+    setHtml(next);
+    onChange(next);
+  };
+
+  /**
+   * 보기 바꾸기.
+   * HTML 코드 칸에서 고친 내용은 편집 · 미리보기로 넘어갈 때 브라우저에서 한 번 걸러 편집기에 다시 넣는다.
+   */
+  const switchMode = (next: EditorMode) => {
+    if (next === mode) return;
+    if (mode === "code" && editorRef.current) {
+      const cleaned = cleanProductHtmlInBrowser(html);
+      editorRef.current.innerHTML = cleaned;
+      setHtml(cleaned);
+      onChange(cleaned);
+      rangeRef.current = null;
+    }
+    setMode(next);
+  };
+
+  const editCode = (next: string) => {
     setHtml(next);
     onChange(next);
   };
@@ -209,7 +243,7 @@ export function ProductHtmlEditor({
                   type="button"
                   title={tool.label}
                   aria-label={tool.label}
-                  disabled={mode === "preview"}
+                  disabled={mode !== "edit"}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => applyTool(tool)}
                   className={cn(toolButtonClass, tool.kind === "command" && tool.className)}
@@ -224,7 +258,7 @@ export function ProductHtmlEditor({
             title="링크"
             aria-label="링크 넣기"
             aria-expanded={linkOpen}
-            disabled={mode === "preview"}
+            disabled={mode !== "edit"}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               remember();
@@ -238,7 +272,7 @@ export function ProductHtmlEditor({
             type="button"
             title="이미지"
             aria-label="본문 이미지 넣기"
-            disabled={mode === "preview" || uploading}
+            disabled={mode !== "edit" || uploading}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               remember();
@@ -252,7 +286,7 @@ export function ProductHtmlEditor({
             type="button"
             title="서식 지우기"
             aria-label="서식 지우기"
-            disabled={mode === "preview"}
+            disabled={mode !== "edit"}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => run("removeFormat")}
             className={toolButtonClass}
@@ -274,19 +308,19 @@ export function ProductHtmlEditor({
           aria-label="편집 보기"
           className="flex rounded-md bg-surface p-0.5 text-[11px]"
         >
-          {(["edit", "preview"] as const).map((item) => (
+          {MODES.map((item) => (
             <button
-              key={item}
+              key={item.value}
               type="button"
               role="tab"
-              aria-selected={mode === item}
-              onClick={() => setMode(item)}
+              aria-selected={mode === item.value}
+              onClick={() => switchMode(item.value)}
               className={cn(
-                "rounded px-2.5 py-1 font-medium",
-                mode === item ? "bg-white text-neutral shadow-sm" : "text-neutral-500"
+                "rounded px-2.5 py-1 font-medium whitespace-nowrap",
+                mode === item.value ? "bg-white text-neutral shadow-sm" : "text-neutral-500"
               )}
             >
-              {item === "edit" ? "편집" : "미리보기"}
+              {item.label}
             </button>
           ))}
         </div>
@@ -328,7 +362,7 @@ export function ProductHtmlEditor({
         aria-describedby={describedBy}
         contentEditable
         suppressContentEditableWarning
-        hidden={mode === "preview"}
+        hidden={mode !== "edit"}
         onInput={emit}
         onKeyUp={remember}
         onMouseUp={remember}
@@ -345,11 +379,24 @@ export function ProductHtmlEditor({
           "[&_img:not([src])]:min-h-24 [&_img:not([src])]:border [&_img:not([src])]:border-dashed [&_img:not([src])]:border-line [&_img:not([src])]:bg-surface"
         )}
       />
+      {mode === "code" ? (
+        <textarea
+          id={`${id}-code`}
+          aria-label="상세 설명 HTML 코드"
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          value={html}
+          onChange={(event) => editCode(event.target.value)}
+          spellCheck={false}
+          placeholder={CODE_PLACEHOLDER}
+          className="block min-h-72 w-full resize-y bg-neutral px-4 py-3 font-mono text-xs leading-relaxed text-white outline-none placeholder:text-white/40"
+        />
+      ) : null}
       {mode === "preview" ? (
         <div
           className={cn(productHtmlClass, "min-h-72 bg-surface/40 px-5 py-4")}
-          // 편집기 안 HTML 미리보기 (붙여넣기는 글자만 받으므로 내가 만든 내용뿐이다. 저장·공개는 서버에서 다시 걸러낸다)
-          dangerouslySetInnerHTML={{ __html: html }}
+          // HTML 코드 칸은 판매자가 직접 치므로 브라우저에서 먼저 걸러서 보여 준다. 저장·공개는 서버에서 다시 걸러낸다
+          dangerouslySetInnerHTML={{ __html: cleanProductHtmlInBrowser(html) }}
         />
       ) : null}
 
