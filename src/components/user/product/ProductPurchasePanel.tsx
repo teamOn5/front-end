@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -120,8 +121,18 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 
   return (
     <div className="flex flex-col">
-      <p className="text-[11px] font-bold tracking-[0.14em] text-secondary">
-        {product.shopName.toUpperCase()}
+      <p className="text-sm font-bold tracking-[0.12em] text-secondary sm:text-base">
+        {product.shopUuid ? (
+          <Link
+            href={`/shops/${encodeURIComponent(product.shopUuid)}`}
+            className="inline-flex items-center gap-1 hover:underline"
+          >
+            {product.shopName.toUpperCase()}
+            <span aria-hidden="true">›</span>
+          </Link>
+        ) : (
+          product.shopName.toUpperCase()
+        )}
         {product.seasonLabel ? (
           <>
             {" "}

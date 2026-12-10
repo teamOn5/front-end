@@ -318,7 +318,18 @@ export function AddressFormModal({
               onChange={(event) => set("isDefault", event.target.checked)}
               className="size-5 accent-primary"
             />
-            기본(대표) 배송지로 설정
+            <span className="flex flex-col gap-0.5">
+              기본(대표) 배송지로 설정
+              {forceDefault ? (
+                <span className="text-xs text-neutral-500">
+                  첫 배송지는 자동으로 기본 배송지로 등록돼요.
+                </span>
+              ) : address?.isDefault ? (
+                <span className="text-xs text-neutral-500">
+                  기본 배송지를 바꾸려면 다른 배송지를 기본으로 설정해 주세요.
+                </span>
+              ) : null}
+            </span>
           </label>
 
           {error && (

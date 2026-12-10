@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import { cn } from "@/lib/cn";
 import { isProductHtmlEmpty, renderProductHtml } from "@/lib/product/productHtml";
@@ -63,22 +62,6 @@ export function ProductDetailContent({ product }: { product: StoreProductDetail 
           </p>
         )}
       </div>
-
-      {product.liveHighlight ? (
-        <p className="mx-auto mt-6 flex max-w-5xl flex-col gap-3 rounded-2xl border border-line-soft bg-white px-4 py-3 text-xs text-neutral-700 sm:flex-row sm:items-center">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] font-bold tracking-wide text-white">
-            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-            LIVE HIGHLIGHT
-          </span>
-          <span className="min-w-0 flex-1">{product.liveHighlight.text}</span>
-          <Link
-            href={product.liveHighlight.href}
-            className="shrink-0 font-semibold text-secondary hover:underline"
-          >
-            라이브 보러가기 ›
-          </Link>
-        </p>
-      ) : null}
     </section>
   );
 }
