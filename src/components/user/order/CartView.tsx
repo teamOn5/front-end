@@ -407,10 +407,12 @@ function CartItemRow({
         <ProductThumb src={item.imageUrl} alt={item.productName} size={112} />
       </span>
       <div className="min-w-0 flex-1">
+        {/* 내부 코드(장바구니 항목·상품·옵션 ID)는 사용자에게 보여 주지 않는다 */}
         <div className="flex items-start justify-between gap-2">
-          <p className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-neutral-700">
-            <span className="rounded bg-surface px-1.5 py-0.5 font-semibold">{item.itemCode}</span>
-            PID: {item.productCode} OPT: {item.optionCode}
+          <p className="min-w-0 text-base font-semibold break-keep text-neutral sm:text-lg">
+            {item.exclusive && "[단독] "}
+            {item.productName}
+            {item.soldOut && <span className="ml-2 text-xs text-danger">품절</span>}
           </p>
           <button
             type="button"
@@ -422,11 +424,6 @@ function CartItemRow({
             <DashboardIcon name="x" size={16} />
           </button>
         </div>
-        <p className="mt-2 text-lg font-semibold break-keep text-neutral">
-          {item.exclusive && "[단독] "}
-          {item.productName}
-          {item.soldOut && <span className="ml-2 text-xs text-danger">품절</span>}
-        </p>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-700">
           옵션: {item.optionName} / 수량: {item.quantity}개
           <Link

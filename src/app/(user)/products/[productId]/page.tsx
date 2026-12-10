@@ -98,10 +98,12 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
             ) : null}
           </ol>
         </nav>
-        <p className="flex items-center gap-1.5 font-mono text-neutral-700">
-          <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
-          ART. #{product.productCode}
-        </p>
+        {product.productCode ? (
+          <p className="flex items-center gap-1.5 font-mono text-neutral-700">
+            <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            ART. #{product.productCode}
+          </p>
+        ) : null}
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">

@@ -110,3 +110,28 @@ body {
     height: 60px;
   }
 }
+
+/*
+ * 누를 수 있는 것은 손가락 커서 (Tailwind 4 는 button 기본 커서를 화살표로 둔다).
+ * 못 누르는(disabled) 버튼은 금지 커서. 개별 class(cursor-*)가 있으면 그쪽이 이긴다 (@layer base).
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  select:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

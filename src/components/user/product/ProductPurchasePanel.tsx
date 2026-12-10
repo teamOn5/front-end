@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { addToCartAction } from "@/actions/user/cartActions";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
 import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
+import { NoticeDialog } from "@/components/shared/feedback/NoticeDialog";
 import { orderRoutes } from "@/config/user/orderNavigation";
 import { userHeaderLinks } from "@/config/user/navigation";
 import { cn } from "@/lib/cn";
@@ -41,7 +41,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [couponTaken, setCouponTaken] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [statusError, setStatusError] = useState(false);
-  const [cartLinkShown, setCartLinkShown] = useState(false);
+  /** 담기 완료 창에 보여 줄 내용 (null 이면 닫힘) */
+  const [added, setAdded] = useState<string | null>(null);
   const [loginRequired, setLoginRequired] = useState(false);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -101,7 +102,6 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           return;
         }
         setStatusError(true);
-        setCartLinkShown(false);
         setStatus(done.message);
         return;
       }
@@ -110,8 +110,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         return;
       }
       setStatusError(false);
-      setCartLinkShown(true);
-      setStatus(`장바구니에 ${product.productName} ${quantity}개를 담았어요.`);
+      setStatus(null);
+      const optionName = [selected.color, selected.size].filter(Boolean).join(" / ");
+      setAdded(
+        `${product.productName}${optionName ? `\n${optionName}` : ""} · ${quantity}개를 장바구니에 담았어요.`
+      );
     });
   };
 
@@ -345,15 +348,24 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
         )}
       >
         {status}
-        {cartLinkShown ? (
-          <Link
-            href={userHeaderLinks.cart}
-            className="ml-2 font-semibold underline underline-offset-2"
-          >
-            장바구니 보기
-          </Link>
-        ) : null}
       </p>
+
+      <NoticeDialog
+        open={added !== null}
+        onClose={() => setAdded(null)}
+        tone="success"
+        title="장바구니에 상품이 담겼습니다"
+        message={added ?? ""}
+        secondary={{ label: "계속 쇼핑하기", onClick: () => setAdded(null) }}
+        primary={{
+          label: "장바구니 보기",
+          // 창 상태도 지운다 (뒤로 와도 창이 다시 뜨지 않게)
+          onClick: () => {
+            setAdded(null);
+            router.push(userHeaderLinks.cart);
+          },
+        }}
+      />
 
       <LoginRequiredDialog
         open={loginRequired}
