@@ -28,9 +28,9 @@ export function ShortformCard({ short, href }: { short: ShortformSummary; href: 
           {formatDuration(short.durationSeconds)}
         </span>
       </div>
-      <p className="mt-2.5 truncate text-sm font-medium text-neutral group-hover:text-secondary">
+      <h3 className="mt-2.5 truncate text-sm font-bold text-neutral group-hover:text-secondary sm:text-[15px]">
         {short.title}
-      </p>
+      </h3>
       <p className="mt-0.5 truncate text-xs text-neutral-500">{short.shopName}</p>
       <p className="mt-0.5 text-[11px] text-neutral-400">
         조회수 {formatManCount(short.viewCount)} 회
