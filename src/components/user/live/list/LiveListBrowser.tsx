@@ -24,14 +24,12 @@ const SCOPES = [
 
 const SORTS = [
   { value: "LATEST", label: "최신순" },
-  { value: "POPULAR", label: "인기순" },
+  { value: "SCHEDULED", label: "방송 예정순" },
 ] as const;
 
 /**
  * 라이브 목록 공통 본문: 필터(범위·상태·카테고리·검색·정렬·보기) + 카드 + 페이지
  * 필터는 모두 링크(주소)라서 새로고침·뒤로가기에도 그대로다.
- * - browse(/lives): 범위(예약 중 · 최근 시청) 칩과 라이브명 검색은 빼고 상태 · 카테고리 · 정렬만 (검색은 통합 검색에서)
- * - manage(마이페이지): 범위 칩 · 검색까지 모두
  */
 export function LiveListBrowser({
   basePath,
@@ -41,11 +39,8 @@ export function LiveListBrowser({
   now,
   variant,
   framed,
-  loggedIn,
 }: {
   basePath: string;
-  /** 로그인한 회원인지. 비회원이면 카드에서 "로그인이 필요합니다" 창을 띄운다 */
-  loggedIn: boolean;
   state: LiveListState;
   result: LiveListResult | null;
   errorMessage: string | null;
@@ -55,7 +50,6 @@ export function LiveListBrowser({
   framed: boolean;
 }) {
   const href = (patch: Partial<LiveListState>) => liveListHref(basePath, state, patch);
-  const browse = variant === "browse";
   const counts = result?.statusCounts ?? { all: 0, live: 0, waiting: 0, ended: 0 };
   const page = result?.page;
   const label = (category: LiveCategoryCode) =>
@@ -70,20 +64,18 @@ export function LiveListBrowser({
 
   const filters = (
     <div className="flex flex-col gap-3">
-      {!browse && (
-        <div className="flex flex-wrap gap-2">
-          {SCOPES.map((scope) => (
-            <Link
-              key={scope.value}
-              href={href({ scope: scope.value, status: null })}
-              className={chipClass(state.scope === scope.value)}
-            >
-              {scope.label}
-              {state.scope === scope.value && scope.value === "ALL" && ` (${counts.all})`}
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {SCOPES.map((scope) => (
+          <Link
+            key={scope.value}
+            href={href({ scope: scope.value, status: null })}
+            className={chipClass(state.scope === scope.value)}
+          >
+            {scope.label}
+            {state.scope === scope.value && scope.value === "ALL" && ` (${counts.all})`}
+          </Link>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-2">
         {statusChips.map((chip) => (
           <Link
@@ -113,34 +105,28 @@ export function LiveListBrowser({
         ))}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        {browse ? (
-          <p className="text-sm text-neutral-700">
-            총 <b className="font-semibold text-primary">{page?.totalElements ?? 0}</b>개의 라이브
-          </p>
-        ) : (
-          <form action={basePath} className="relative min-w-0 flex-1 sm:max-w-xl">
-            {state.scope !== "ALL" && <input type="hidden" name="scope" value={state.scope} />}
-            {state.status && <input type="hidden" name="status" value={state.status} />}
-            {state.category && <input type="hidden" name="category" value={state.category} />}
-            {state.sort !== "LATEST" && <input type="hidden" name="sort" value={state.sort} />}
-            {state.view !== "grid" && <input type="hidden" name="view" value={state.view} />}
-            <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-700">
-              <MypageIcon name="search" size={18} />
-            </span>
-            <input
-              type="search"
-              name="q"
-              defaultValue={state.keyword}
-              maxLength={20}
-              placeholder="라이브명 입력"
-              aria-label="라이브명 검색"
-              className={cn(
-                "h-11 w-full rounded-xl pr-4 pl-11 text-sm text-neutral outline-none placeholder:text-neutral-500 focus:ring-2 focus:ring-secondary-300",
-                framed ? "bg-surface" : "bg-white"
-              )}
-            />
-          </form>
-        )}
+        <form action={basePath} className="relative min-w-0 flex-1 sm:max-w-xl">
+          {state.scope !== "ALL" && <input type="hidden" name="scope" value={state.scope} />}
+          {state.status && <input type="hidden" name="status" value={state.status} />}
+          {state.category && <input type="hidden" name="category" value={state.category} />}
+          {state.sort !== "LATEST" && <input type="hidden" name="sort" value={state.sort} />}
+          {state.view !== "grid" && <input type="hidden" name="view" value={state.view} />}
+          <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-neutral-700">
+            <MypageIcon name="search" size={18} />
+          </span>
+          <input
+            type="search"
+            name="q"
+            defaultValue={state.keyword}
+            maxLength={20}
+            placeholder="라이브명 입력"
+            aria-label="라이브명 검색"
+            className={cn(
+              "h-11 w-full rounded-xl pr-4 pl-11 text-sm text-neutral outline-none placeholder:text-neutral-500 focus:ring-2 focus:ring-secondary-300",
+              framed ? "bg-surface" : "bg-white"
+            )}
+          />
+        </form>
         <div className="flex items-center gap-2">
           <MypageSortSelect
             label="정렬"
@@ -186,19 +172,13 @@ export function LiveListBrowser({
       {page && page.content.length > 0 ? (
         <ul
           className={cn(
-            "grid gap-4 sm:gap-5",
-            state.view === "grid" ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1"
+            "grid gap-4",
+            state.view === "grid" ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-1"
           )}
         >
           {page.content.map((live) => (
-            <li key={live.liveId} className="flex min-w-0">
-              <LiveListCard
-                live={live}
-                now={now}
-                variant={variant}
-                view={state.view}
-                loggedIn={loggedIn}
-              />
+            <li key={live.liveId}>
+              <LiveListCard live={live} now={now} variant={variant} view={state.view} />
             </li>
           ))}
         </ul>

@@ -71,7 +71,6 @@ async function ReservationsContent({
         now={currentTime()}
         variant="manage"
         framed
-        loggedIn
       />
     </MypageMain>
   );
