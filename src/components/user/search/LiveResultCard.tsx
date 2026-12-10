@@ -23,7 +23,7 @@ function dDayLabel(iso: string | null) {
 /**
  * 라이브 검색 결과 카드
  * ┌ [● LIVE]            [👁 2,410명] ┐   방송 예정이면 [D-3] … [🔔 라이브 예약하기]
- * │ ● 연결 상품 6개                   │   끝난 방송이면 [방송 종료]
+ * │ ● 연관 상품 6개                   │   끝난 방송이면 [방송 종료]
  * └──────────────────────────────────┘
  * [🎟 라이브 전용 최대 10,000원 할인 쿠폰]   ← 쿠폰이 있을 때만
  * 쇼핑몰 이름 / 제목 (두 줄) / #해시태그 · #해시태그
@@ -81,7 +81,7 @@ export function LiveResultCard({ live }: { live: LiveSearchItem }) {
 
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
           <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-          연결 상품 {live.productCount}개
+          연관 상품 {live.productCount}개
         </span>
       </div>
 
@@ -95,7 +95,8 @@ export function LiveResultCard({ live }: { live: LiveSearchItem }) {
           </p>
         ) : null}
         <p className="truncate text-[11px] text-neutral-500">{live.shopName}</p>
-        <h3 className="mt-1 line-clamp-2 text-[15px] leading-snug font-bold text-neutral">
+        {/* 제목이 한 줄이어도 두 줄 높이 → 같은 줄 카드끼리 높이가 같다 */}
+        <h3 className="mt-1 line-clamp-2 min-h-[2lh] text-[15px] leading-snug font-bold text-neutral">
           <Link
             href={`/lives/${live.liveId}`}
             className="before:absolute before:inset-0 before:rounded-2xl before:content-[''] hover:text-primary"
@@ -104,7 +105,7 @@ export function LiveResultCard({ live }: { live: LiveSearchItem }) {
           </Link>
         </h3>
         {live.hashtags.length > 0 ? (
-          <p className="mt-auto flex flex-wrap items-center gap-x-1.5 pt-3 text-[11px]">
+          <p className="mt-auto flex max-h-[calc(1lh+0.75rem)] flex-wrap items-center gap-x-1.5 overflow-hidden pt-3 text-[11px]">
             {live.hashtags.map((tag, index) => (
               <span
                 key={tag}

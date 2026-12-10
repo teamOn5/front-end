@@ -1,3 +1,4 @@
+import { loginRequiredHref } from "@/config/auth/loginRequired";
 import type { ShortformPreview } from "@/lib/shortform/shortformViewer";
 import type {
   ShortformCategory,
@@ -72,6 +73,7 @@ export function timeAgo(iso: string, now: number) {
   return `${Math.floor(hours / 24)}일 전`;
 }
 
+/** 비회원 → 로그인 ("로그인이 필요합니다" 창이 뜨고, 로그인하면 돌아온다) */
 export function loginHref(callbackUrl: string) {
-  return `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+  return loginRequiredHref(callbackUrl);
 }

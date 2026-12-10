@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type MouseEvent } from "react";
 
 import { toggleLiveReservationAction } from "@/actions/user/mypageActions";
+import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
+import { NoticeDialog } from "@/components/shared/feedback/NoticeDialog";
 import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
 import { MypageImage } from "@/components/user/mypage/common/MypageImage";
+import { LOGIN_REQUIRED_MESSAGE } from "@/lib/api/apiErrors";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/count";
 import { daysUntil, formatMonthDay, formatMonthDayWeekTime } from "@/lib/user/mypageFormat";
@@ -24,31 +27,64 @@ function dayOfWeek(iso: string | null) {
   return formatMonthDayWeekTime(iso).replace(/\s(오전|오후).*$/, "");
 }
 
-/** 라이브 카드 한 장 (그리드 / 목록 보기) */
+/** 로그인 안내 창을 띄운 이유 → 안내 문구 · 로그인 뒤 돌아올 곳 */
+type LoginPrompt = { feature: string; callbackPath: string } | null;
+
+/**
+ * 라이브 카드 한 장 (그리드 / 목록 보기)
+ * - 비회원: 카드 · 예약하기를 누르면 "로그인이 필요합니다" 창 (로그인하기 / 취소)
+ * - 회원: 예약하기를 누르면 바로 예약되고 "예약이 완료되었습니다" 창
+ */
 export function LiveListCard({
   live,
   now,
   variant,
   view,
+  loggedIn,
 }: {
   live: LiveListItem;
   now: number;
   variant: LiveCardVariant;
   view: LiveListView;
+  /** 로그인한 회원인지 (라이브 시청 · 예약은 회원만) */
+  loggedIn: boolean;
 }) {
   const [reserved, setReserved] = useState(live.reserved);
   const [error, setError] = useState<string | null>(null);
+  const [loginPrompt, setLoginPrompt] = useState<LoginPrompt>(null);
+  const [reservedNotice, setReservedNotice] = useState(false);
   const [pending, startTransition] = useTransition();
   const days = daysUntil(live.scheduledStartAt, now);
   const href = `/lives/${encodeURIComponent(live.liveId)}`;
   const ended = live.status === "ENDED";
 
+  /** 비회원이 카드를 누르면 상세로 가지 않고 안내 창을 띄운다 */
+  const guardWatch = (event: MouseEvent) => {
+    if (loggedIn) return;
+    event.preventDefault();
+    setLoginPrompt({ feature: "라이브 시청", callbackPath: href });
+  };
+
   const toggle = () => {
     setError(null);
+    if (!loggedIn) {
+      setLoginPrompt({ feature: "라이브 예약", callbackPath: "/lives" });
+      return;
+    }
+    const reserve = !reserved;
     startTransition(async () => {
-      const done = await toggleLiveReservationAction(live.liveId, !reserved);
-      if (!done.ok) setError(done.message);
-      else setReserved(done.data);
+      const done = await toggleLiveReservationAction(live.liveId, reserve);
+      if (!done.ok) {
+        // 세션이 끝났으면 로그인 안내, 그 밖의 실패는 오류 창
+        if (done.message === LOGIN_REQUIRED_MESSAGE || done.message.includes("로그인")) {
+          setLoginPrompt({ feature: "라이브 예약", callbackPath: "/lives" });
+        } else {
+          setError(done.message);
+        }
+        return;
+      }
+      setReserved(done.data);
+      if (reserve && done.data) setReservedNotice(true);
     });
   };
 
@@ -98,7 +134,7 @@ export function LiveListCard({
           className={cn("object-cover", ended && "brightness-90")}
         />
       )}
-      <Link href={href} aria-label={live.title} className="absolute inset-0" />
+      <Link href={href} onClick={guardWatch} aria-label={live.title} className="absolute inset-0" />
 
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
         {live.status === "LIVE" && (
@@ -155,7 +191,7 @@ export function LiveListCard({
               />
             )}
           </span>
-          연결 상품{" "}
+          연관 상품{" "}
           <b className={variant === "manage" ? "text-white" : "text-secondary"}>
             {formatCount(live.productCount)}개
           </b>
@@ -174,12 +210,18 @@ export function LiveListCard({
       <MypageIcon name="gift" size={15} />
       라이브 전용 최대 <b>{formatCount(live.maxCouponDiscount)}원</b> 할인 쿠폰
     </p>
+  ) : view === "grid" ? (
+    // 혜택이 없어도 같은 높이의 빈 줄을 둬서 옆 카드와 제목 줄을 맞춘다
+    <p aria-hidden="true" className="invisible flex items-center gap-2 px-4 py-3 text-xs">
+      <MypageIcon name="gift" size={15} />-
+    </p>
   ) : null;
 
   return (
     <article
       className={cn(
-        "flex overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_-20px_rgba(19,56,38,0.45)]",
+        // 그리드에서 같은 줄 카드끼리 높이를 맞춘다 (li 가 flex 라 h-full 로 늘어난다)
+        "flex h-full w-full overflow-hidden rounded-2xl bg-white shadow-[0_6px_24px_-20px_rgba(19,56,38,0.45)]",
         view === "grid" ? "flex-col" : "flex-col sm:flex-row"
       )}
     >
@@ -187,26 +229,47 @@ export function LiveListCard({
       <div className="flex min-w-0 flex-1 flex-col">
         {benefit}
         <div className="flex flex-1 flex-col px-4 pt-4 pb-5">
-          <p className="text-xs text-neutral-500">{live.shopName}</p>
-          <h3 className="mt-1.5 line-clamp-2 text-lg leading-snug font-semibold text-neutral">
-            <Link href={href} className="hover:text-primary">
+          <p className="truncate text-xs text-neutral-500">{live.shopName}</p>
+          {/* 제목은 한 줄이어도 두 줄 높이를 차지한다 → 카드 높이가 글자 수에 따라 달라지지 않는다 */}
+          <h3 className="mt-1.5 line-clamp-2 min-h-[2lh] text-lg leading-snug font-semibold break-keep text-neutral">
+            <Link href={href} onClick={guardWatch} className="hover:text-primary">
               {live.title}
             </Link>
           </h3>
-          {live.hashtags.length > 0 && (
-            <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-secondary">
+          {(live.hashtags.length > 0 || view === "grid") && (
+            <p className="mt-2 flex h-[1lh] flex-wrap gap-x-3 overflow-hidden text-xs text-secondary">
               {live.hashtags.map((tag) => (
-                <span key={tag}>#{tag}</span>
+                <span key={tag} className="max-w-full truncate">
+                  #{tag}
+                </span>
               ))}
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="mt-2 text-xs text-danger">
-              {error}
             </p>
           )}
         </div>
       </div>
+
+      {loginPrompt && (
+        <LoginRequiredDialog
+          open
+          onClose={() => setLoginPrompt(null)}
+          feature={loginPrompt.feature}
+          callbackPath={loginPrompt.callbackPath}
+        />
+      )}
+      <NoticeDialog
+        open={reservedNotice}
+        onClose={() => setReservedNotice(false)}
+        tone="success"
+        title="예약이 완료되었습니다"
+        message={`'${live.title}'\n방송이 시작되면 알림으로 알려 드릴게요.`}
+      />
+      <NoticeDialog
+        open={Boolean(error)}
+        onClose={() => setError(null)}
+        tone="error"
+        title="예약하지 못했어요"
+        message={error ?? ""}
+      />
     </article>
   );
 }

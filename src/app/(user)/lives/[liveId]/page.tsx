@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { LiveDetailView } from "@/components/user/live/detail/LiveDetailView";
-import { userAuthLinks } from "@/config/user/navigation";
+import { LiveLoginGate } from "@/components/user/live/detail/LiveLoginGate";
 import { readLiveViewer } from "@/lib/live/liveViewer";
 import { liveDetailService } from "@/service/live/detail";
 import { isCanceled } from "@/service/live/detail/liveDetailPort";
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "라이브 | LIVE PICK" };
 
 /**
  * 라이브 상세 (/lives/{liveId}) — live-service LIVE-19 GET /api/v1/lives/{liveId}
- * 로그인한 사람만 들어온다. 로그인 전이면 로그인 화면으로 보낸다.
+ * 로그인한 사람만 본다. 로그인 전이면 "로그인이 필요합니다" 창(로그인하기 / 취소)을 띄운다.
  * 상태·시청자 수가 계속 바뀌어 요청마다 불러온다 (<Suspense> 안에서).
  */
 export default function LivePage({ params }: PageProps<"/lives/[liveId]">) {
@@ -26,12 +26,18 @@ export default function LivePage({ params }: PageProps<"/lives/[liveId]">) {
 async function LiveContent({ params }: Pick<PageProps<"/lives/[liveId]">, "params">) {
   const { liveId } = await params;
   const viewer = await readLiveViewer();
-  const loginHref = `${userAuthLinks[0].href}?callbackUrl=${encodeURIComponent(`/lives/${liveId}`)}`;
-  if (!viewer) redirect(loginHref);
+  const gate = (
+    <>
+      <LiveSkeleton />
+      <LiveLoginGate liveId={liveId} />
+    </>
+  );
+  if (!viewer) return gate;
 
   const service = liveDetailService();
   const response = await service.getDetail(viewer, liveId);
-  if (response.status === 401) redirect(loginHref);
+  // 토큰 만료 등으로 다시 로그인해야 할 때도 같은 창
+  if (response.status === 401) return gate;
   if (response.status === 404 || response.status === 400) notFound();
   const detail = response.data;
   if (!detail) {

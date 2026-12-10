@@ -58,17 +58,23 @@ export const liveListApi: LiveListPort = {
         status,
         category,
         keyword: keyword.slice(0, 20),
-        sort,
+        // (임시) live-service LiveSort 는 LATEST · SCHEDULED 뿐이라 인기순은 최신순으로 받아
+        // 그 페이지 안에서만 시청자 수 순으로 다시 줄 세운다. 백엔드에 POPULAR 가 생기면 sort 를 그대로 보낸다.
+        sort: "LATEST",
         page,
         size: Math.min(size, 50),
       },
       headers: viewer?.accessToken ? { Authorization: `Bearer ${viewer.accessToken}` } : undefined,
     });
     if (!response.data) return { ...response, data: null };
+    const content = response.data.page.content.map(toItem);
+    if (sort === "POPULAR") {
+      content.sort((a, b) => (b.viewerCount ?? 0) - (a.viewerCount ?? 0));
+    }
     return {
       ...response,
       data: {
-        page: { ...response.data.page, content: response.data.page.content.map(toItem) },
+        page: { ...response.data.page, content },
         statusCounts: response.data.statusCounts,
       },
     };
