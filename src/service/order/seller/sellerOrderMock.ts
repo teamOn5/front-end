@@ -104,8 +104,8 @@ export const sellerOrderMock: SellerOrderPort = {
     const row = rows(shopUuid).find((entry) => entry.orderShopId === orderShopId);
     if (!row) return notFound();
     row.deliveryStatus = body.deliveryStatus;
-    row.courierCompany = body.courierCompany;
-    row.trackingNumber = body.trackingNumber;
+    row.courierCompany = body.courierCompany ?? row.courierCompany;
+    row.trackingNumber = body.trackingNumber ?? row.trackingNumber;
     row.confirmed = true;
     return mockOk(null);
   },

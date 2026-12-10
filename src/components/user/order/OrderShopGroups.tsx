@@ -175,7 +175,7 @@ export function OrderShopGroups({ order }: { order: MyOrderDetail }) {
                             {shop.shopName}
                           </span>
                           <span className="rounded bg-white px-1.5 py-0.5 text-neutral-700">
-                            {coupon.issuerType === "SHOP" ? "스토어 쿠폰" : "플랫폼 쿠폰"}
+                            {coupon.issuerType === "SELLER" ? "스토어 쿠폰" : "플랫폼 쿠폰"}
                           </span>
                         </p>
                         <p className="mt-2 text-lg text-neutral">{coupon.couponName}</p>
@@ -198,7 +198,7 @@ export function OrderShopGroups({ order }: { order: MyOrderDetail }) {
                           {formatWon(coupon.discountAmount)}
                         </p>
                         <p className="mt-1 text-[11px] text-neutral-500">
-                          {coupon.discountType === "RATE"
+                          {coupon.discountType === "PERCENT"
                             ? `${coupon.discountRate ?? 0}% 할인 적용`
                             : "정액 할인"}
                         </p>

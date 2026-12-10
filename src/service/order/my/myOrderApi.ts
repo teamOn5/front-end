@@ -1,18 +1,17 @@
 import type { UserViewer } from "@/lib/user/userViewer";
 import { gatewayClient } from "@/service/gatewayClient";
 import { paymentApi } from "@/service/payment/paymentApi";
+import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type {
   CreatedOrder,
-  MyDeliveryTracking,
   MyOrderDetail,
   MyOrderListItem,
   MyOrderPort,
-  MyReturnClaim,
   OrderCancelResult,
 } from "./myOrderPort";
-import { toOrderList } from "./myOrderRules";
+import { deliveryOf, toOrderList } from "./myOrderRules";
 
 const PATH = "/api/v1/orders";
 /** 한 번에 받을 주문 수 (탭 나누기·검색은 받은 목록으로 한다) */
@@ -113,34 +112,28 @@ export const myOrderApi: MyOrderPort = {
     );
   },
 
-  /** (임시 경로) */
-  async confirmPurchase(viewer, orderId) {
-    const response = await gatewayClient.post(
-      `${PATH}/${id(orderId)}/confirm`,
-      {},
+  async confirmPurchase() {
+    return unsupported("구매 확정은 아직 지원하지 않아요.");
+  },
+
+  async getDelivery(viewer, orderId, orderShopId) {
+    const response = await gatewayClient.get<Omit<MyOrderDetail, "payment">>(
+      `${PATH}/${id(orderId)}`,
       { headers: auth(viewer) }
     );
-    return { ...response, data: null };
+    if (!response.data) return { ...response, data: null };
+    const order = response.data;
+    return {
+      ...response,
+      data: deliveryOf({ ...order, paidAt: iso(order.paidAt) }, orderShopId),
+    };
   },
 
-  /** (임시 경로) */
-  getDelivery(viewer, orderId) {
-    return gatewayClient.get<MyDeliveryTracking>(`${PATH}/${id(orderId)}/delivery`, {
-      headers: auth(viewer),
-    });
+  async requestReturn() {
+    return unsupported("반품 신청은 아직 지원하지 않아요.");
   },
 
-  /** (임시 경로) */
-  requestReturn(viewer, orderId, request) {
-    return gatewayClient.post<MyReturnClaim>(`${PATH}/${id(orderId)}/returns`, request, {
-      headers: auth(viewer),
-    });
-  },
-
-  /** (임시 경로) */
-  getReturn(viewer, orderId, claimId) {
-    return gatewayClient.get<MyReturnClaim>(`${PATH}/${id(orderId)}/returns/${id(claimId)}`, {
-      headers: auth(viewer),
-    });
+  async getReturn() {
+    return unsupported("반품 접수 내역은 아직 지원하지 않아요.");
   },
 };

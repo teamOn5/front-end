@@ -5,6 +5,8 @@ import { Fragment, useState, useTransition } from "react";
 
 import {
   cancelSellerOrdersAction,
+  completeDeliveryAction,
+  loadSellerOrderAction,
   loadSellerOrdersAction,
   type SellerOrderBoardData,
 } from "@/app/(seller)/studio/[shopUuid]/orders/actions";
@@ -21,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/money";
 import type {
   SellerOrderCounts,
+  SellerOrderDetail,
   SellerOrderQuery,
   SellerOrderRow,
   SellerOrderStage,
@@ -56,6 +59,7 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
   const [keyword, setKeyword] = useState(initialQuery.keyword);
   const [selected, setSelected] = useState<string[]>([]);
   const [opened, setOpened] = useState<string | null>(null);
+  const [detail, setDetail] = useState<SellerOrderDetail | null>(null);
   const [modalRows, setModalRows] = useState<SellerOrderRow[] | null>(null);
   const [canceling, setCanceling] = useState(false);
   const [reason, setReason] = useState("");
@@ -78,6 +82,27 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
       setSelected([]);
       setOpened(null);
       setNotice(done ? { tone: "success", text: done } : null);
+    });
+  };
+
+  const toggleDetail = (orderShopId: string) => {
+    const next = opened === orderShopId ? null : orderShopId;
+    setOpened(next);
+    setDetail(null);
+    if (!next) return;
+    startTransition(async () => {
+      const result = await loadSellerOrderAction(shopUuid, next);
+      if (result.ok) setDetail(result.data);
+      else setNotice({ tone: "error", text: result.message });
+    });
+  };
+
+  const complete = (row: SellerOrderRow) => {
+    if (!window.confirm(`${row.orderNumber} 주문을 배송 완료로 처리할까요?`)) return;
+    startTransition(async () => {
+      const result = await completeDeliveryAction(shopUuid, row.orderShopId);
+      if (!result.ok) setNotice({ tone: "error", text: result.message });
+      else load(query, "배송 완료로 처리했어요.");
     });
   };
 
@@ -218,6 +243,8 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                   const checked = selected.includes(row.orderShopId);
                   const stage = sellerStageOf(row);
                   const open = opened === row.orderShopId;
+                  const delivery =
+                    open && detail?.orderShopId === row.orderShopId ? detail.delivery : null;
                   return (
                     <Fragment key={row.orderShopId}>
                       <tr
@@ -273,10 +300,30 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                                 송장입력
                               </button>
                             ) : null}
+                            {stage === "IN_DELIVERY" ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={pending}
+                                  onClick={() => setModalRows([row])}
+                                  className="inline-flex h-8 items-center rounded-lg border border-line bg-white px-2.5 text-[11px] font-semibold whitespace-nowrap text-neutral-700 hover:border-secondary hover:text-secondary"
+                                >
+                                  송장수정
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={pending}
+                                  onClick={() => complete(row)}
+                                  className="inline-flex h-8 items-center rounded-lg bg-primary px-2.5 text-[11px] font-semibold whitespace-nowrap text-white hover:bg-primary-800 disabled:opacity-60"
+                                >
+                                  배송완료
+                                </button>
+                              </>
+                            ) : null}
                             <button
                               type="button"
                               aria-expanded={open}
-                              onClick={() => setOpened(open ? null : row.orderShopId)}
+                              onClick={() => toggleDetail(row.orderShopId)}
                               className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-white px-2.5 text-[11px] font-semibold text-neutral-700 hover:border-secondary hover:text-secondary"
                             >
                               상세보기
@@ -299,20 +346,31 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                                 <dd className="mt-1 text-neutral">
                                   {maskName(row.receiverName)} ·{" "}
                                   <span className="font-mono">
-                                    {maskSellerPhone(row.receiverPhone)}
+                                    {maskSellerPhone(delivery?.receiverPhone ?? row.receiverPhone)}
                                   </span>
                                 </dd>
                               </div>
                               <div className="sm:col-span-2">
                                 <dt className="text-neutral-500">배송지</dt>
-                                <dd className="mt-1 text-neutral">{row.receiverAddress ?? "-"}</dd>
+                                <dd className="mt-1 text-neutral">
+                                  {delivery
+                                    ? `[${delivery.zipCode}] ${delivery.address} ${delivery.addressDetail ?? ""}`
+                                    : (row.receiverAddress ?? "-")}
+                                  {delivery?.deliveryRequest ? (
+                                    <span className="mt-0.5 block text-neutral-500">
+                                      요청: {delivery.deliveryRequest}
+                                    </span>
+                                  ) : null}
+                                </dd>
                               </div>
                               <div>
                                 <dt className="text-neutral-500">택배사 / 송장</dt>
                                 <dd className="mt-1 font-mono text-neutral">
                                   {row.trackingNumber
                                     ? `${row.courierCompany} ${row.trackingNumber}`
-                                    : "미등록"}
+                                    : stage === "IN_DELIVERY" || stage === "DELIVERED"
+                                      ? "조회 미지원"
+                                      : "미등록"}
                                 </dd>
                               </div>
                               <div className="sm:col-span-4">

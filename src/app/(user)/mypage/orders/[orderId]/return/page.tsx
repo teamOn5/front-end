@@ -9,6 +9,7 @@ import { ReturnOrderForm } from "@/components/user/order/ReturnOrderForm";
 import { canCancel } from "@/components/user/order/orderStatus";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { orderRoutes } from "@/config/user/orderNavigation";
+import { apiMode } from "@/lib/apiMode";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
 
@@ -56,6 +57,11 @@ async function ReturnContent({
             <OrderHeaderCard order={order} />
           </div>
           {canCancel(order) && <CancelOrderForm order={order} cancelable />}
+          {apiMode() === "api" && (
+            <p role="status" className="mt-6 rounded-xl bg-surface px-5 py-4 text-sm text-danger">
+              반품 신청은 아직 서비스 준비 중이라 접수되지 않아요.
+            </p>
+          )}
           <ReturnOrderForm order={order} />
         </>
       )}

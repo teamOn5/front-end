@@ -5,6 +5,7 @@ import { requireShopMember } from "@/lib/seller/ownerAccess";
 import { sellerOrderService } from "@/service/order/seller";
 import type {
   SellerOrderCounts,
+  SellerOrderDetail,
   SellerOrderQuery,
   SellerOrderRow,
 } from "@/service/order/seller/sellerOrderPort";
@@ -40,7 +41,40 @@ export async function loadSellerOrdersAction(
   return { ok: true, data: { page: page.data, counts: counts.data } };
 }
 
-/** 발주 확인 (임시 경로) */
+/** 주문 상세 (받는 분 연락처·배송지) */
+export async function loadSellerOrderAction(
+  shopUuid: string,
+  orderShopId: string
+): Promise<ActionResult<SellerOrderDetail>> {
+  const member = await requireShopMember(shopUuid);
+  if (!member.ok) return member;
+  const response = await sellerOrderService().getOrder(
+    { shopUuid, accessToken: member.accessToken },
+    orderShopId
+  );
+  if (!response.data)
+    return { ok: false, message: response.message || "주문 상세를 불러오지 못했어요." };
+  return { ok: true, data: response.data };
+}
+
+/** 배송 완료 처리 (PATCH …/delivery) */
+export async function completeDeliveryAction(
+  shopUuid: string,
+  orderShopId: string
+): Promise<ActionResult<null>> {
+  const member = await requireShopMember(shopUuid);
+  if (!member.ok) return member;
+  const response = await sellerOrderService().updateDelivery(
+    { shopUuid, accessToken: member.accessToken },
+    orderShopId,
+    { deliveryStatus: "DELIVERED", courierCompany: null, trackingNumber: null }
+  );
+  if (response.status >= 400)
+    return { ok: false, message: response.message || "배송 완료 처리에 실패했어요." };
+  return { ok: true, data: null };
+}
+
+/** 발주 확인 (백엔드 없음: api 모드는 미지원) */
 export async function confirmSellerOrdersAction(
   shopUuid: string,
   orderShopIds: string[]
@@ -69,14 +103,20 @@ export async function registerTrackingAction(
   if (!member.ok) return member;
   const request = { shopUuid, accessToken: member.accessToken };
   const failed: string[] = [];
+  let reason = "";
   for (const entry of entries) {
     const response = await sellerOrderService().updateDelivery(request, entry.orderShopId, {
       deliveryStatus: "IN_DELIVERY",
       courierCompany: entry.courierCompany,
       trackingNumber: entry.trackingNumber.replace(/-/g, ""),
     });
-    if (response.status >= 400) failed.push(entry.orderShopId);
+    if (response.status >= 400) {
+      failed.push(entry.orderShopId);
+      reason ||= response.message;
+    }
   }
+  if (failed.length === entries.length)
+    return { ok: false, message: reason || "송장을 등록하지 못했어요." };
   return { ok: true, data: { done: entries.length - failed.length, failed } };
 }
 
@@ -91,6 +131,7 @@ export async function shipSellerOrdersAction(
   if (!member.ok) return member;
   const request = { shopUuid, accessToken: member.accessToken };
   let done = 0;
+  let reason = "";
   for (const row of ready) {
     const response = await sellerOrderService().updateDelivery(request, row.orderShopId, {
       deliveryStatus: "IN_DELIVERY",
@@ -98,7 +139,9 @@ export async function shipSellerOrdersAction(
       trackingNumber: row.trackingNumber,
     });
     if (response.status < 400) done += 1;
+    else reason ||= response.message;
   }
+  if (done === 0) return { ok: false, message: reason || "배송 출고에 실패했어요." };
   return { ok: true, data: { done } };
 }
 
@@ -115,9 +158,12 @@ export async function cancelSellerOrdersAction(
   if (!member.ok) return member;
   const request = { shopUuid, accessToken: member.accessToken };
   let done = 0;
+  let failure = "";
   for (const id of orderShopIds) {
     const response = await sellerOrderService().cancel(request, id, reason.slice(0, 500));
     if (response.status < 400) done += 1;
+    else failure ||= response.message;
   }
+  if (done === 0) return { ok: false, message: failure || "취소 접수에 실패했어요." };
   return { ok: true, data: { done } };
 }

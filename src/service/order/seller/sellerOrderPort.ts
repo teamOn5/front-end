@@ -100,7 +100,7 @@ export type SellerDeliveryUpdate = {
 /**
  * order-service 판매자 주문 (/api/v1/seller/shops/{shopId}/orders)
  * - 완료: 목록·상세·판매자 취소·배송 상태/송장 변경
- * - (임시 경로) 발주 확인
+ * - 백엔드 없음: 발주 확인, 등록한 택배사·송장 조회 (목록·상세 응답에 없다)
  */
 export interface SellerOrderPort {
   getOrders(
