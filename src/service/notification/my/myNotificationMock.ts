@@ -91,6 +91,13 @@ export const myNotificationMock: MyNotificationPort = {
     found.notifications = found.notifications.filter((item) => !item.isRead);
     return mockOk(null);
   },
+  async deleteNotification(viewer, notificationId) {
+    const found = account(viewer.accountUuid);
+    found.notifications = found.notifications.filter(
+      (item) => item.notificationId !== notificationId
+    );
+    return mockOk(null);
+  },
   async getSetting(viewer) {
     return mockOk({ ...account(viewer.accountUuid).setting });
   },

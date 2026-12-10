@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
+  deleteNotificationAction,
   getRecentNotificationsAction,
   markAllNotificationsReadAction,
   markNotificationReadAction,
@@ -17,6 +18,7 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { userHeaderLinks } from "@/config/user/navigation";
 import { cn } from "@/lib/cn";
 import {
+  internalLink,
   inTab,
   NOTIFICATION_PANEL_TABS,
   NOTIFICATION_TONE,
@@ -39,6 +41,7 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
   const [error, setError] = useState<string | null>(null);
   const [loginRequired, setLoginRequired] = useState(false);
   const [pending, startTransition] = useTransition();
+  const busy = useRef(false);
 
   const load = () => {
     setError(null);
@@ -60,6 +63,8 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
         unreadCount: done.data.unreadCount,
         now: Date.now(),
       });
+      // 새 알림이 왔으면 헤더·화면도 같이 갱신한다
+      if (done.data.unreadCount !== unreadCount) router.refresh();
     });
   };
 
@@ -104,16 +109,41 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
   };
 
   const openItem = (item: MyNotification) => {
+    if (busy.current) return;
+    busy.current = true;
+    setError(null);
     startTransition(async () => {
-      if (!item.isRead) await markNotificationReadAction(item.notificationId);
+      const done = item.isRead ? null : await markNotificationReadAction(item.notificationId);
+      busy.current = false;
+      if (done && !done.ok) {
+        setError(done.message);
+        return;
+      }
       setOpen(false);
-      if (item.targetLink) router.push(item.targetLink);
-      router.refresh();
+      const link = internalLink(item);
+      if (link) router.push(link);
+    });
+  };
+
+  const removeItem = (item: MyNotification) => {
+    if (busy.current) return;
+    busy.current = true;
+    setError(null);
+    startTransition(async () => {
+      const done = await deleteNotificationAction(item.notificationId);
+      busy.current = false;
+      if (!done.ok) {
+        setError(done.message);
+        return;
+      }
+      // 목록과 안 읽은 수는 서버 값을 다시 받는다
+      load();
     });
   };
 
   const items = loaded?.items ?? [];
-  const unread = loaded?.unreadCount ?? unreadCount;
+  // 닫혀 있을 때는 화면과 함께 새로 받은 값을 쓴다
+  const unread = open && loaded ? loaded.unreadCount : unreadCount;
   const tab =
     NOTIFICATION_PANEL_TABS.find((item) => item.key === tabKey) ?? NOTIFICATION_PANEL_TABS[0];
   const visible = items.filter((item) => inTab(tab, item));
@@ -215,6 +245,7 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
                   item={item}
                   now={loaded.now}
                   onOpen={openItem}
+                  onRemove={removeItem}
                 />
               ))}
           </ul>
@@ -249,22 +280,24 @@ function PanelItem({
   item,
   now,
   onOpen,
+  onRemove,
 }: {
   item: MyNotification;
   now: number;
   onOpen: (item: MyNotification) => void;
+  onRemove: (item: MyNotification) => void;
 }) {
   const look = notificationLook(item);
   const tone = NOTIFICATION_TONE[look.tone];
   const highlight = payloadText(item, "highlight");
 
   return (
-    <li className="border-b border-line-soft last:border-b-0">
+    <li className="relative border-b border-line-soft last:border-b-0">
       <button
         type="button"
         onClick={() => onOpen(item)}
         className={cn(
-          "flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface/60",
+          "flex w-full items-start gap-3 px-5 pt-4 pb-7 text-left transition-colors hover:bg-surface/60",
           !item.isRead && "bg-accent-soft/30"
         )}
       >
@@ -310,6 +343,14 @@ function PanelItem({
         {!item.isRead && (
           <span className="mt-1 size-2 shrink-0 rounded-full bg-secondary" aria-hidden="true" />
         )}
+      </button>
+      <button
+        type="button"
+        onClick={() => onRemove(item)}
+        aria-label={`${item.title} 삭제`}
+        className="absolute right-5 bottom-1.5 text-[11px] text-neutral-500 hover:text-danger"
+      >
+        삭제
       </button>
     </li>
   );

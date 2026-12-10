@@ -1,12 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
-import { markNotificationReadAction } from "@/actions/user/notificationActions";
+import {
+  deleteNotificationAction,
+  markNotificationReadAction,
+} from "@/actions/user/notificationActions";
 import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
 import { cn } from "@/lib/cn";
-import { NOTIFICATION_TONE, notificationLook, payloadText } from "@/lib/user/notificationDisplay";
+import {
+  internalLink,
+  NOTIFICATION_TONE,
+  notificationLook,
+  payloadText,
+} from "@/lib/user/notificationDisplay";
 import type { MyNotification } from "@/service/notification/my/myNotificationPort";
 
 /** 알림 관리 화면의 알림 한 장. 누르면 읽음 처리 후 연결된 화면으로 간다 */
@@ -18,23 +26,42 @@ export function NotificationCard({
   timeLabel: string;
 }) {
   const router = useRouter();
-  const [read, setRead] = useState(notification.isRead);
+  const [readHere, setRead] = useState(false);
+  // "모두 읽음" 뒤 새로 받은 값도 바로 반영한다
+  const read = notification.isRead || readHere;
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const busy = useRef(false);
   const look = notificationLook(notification);
   const tone = NOTIFICATION_TONE[look.tone];
   const quote = payloadText(notification, "quote");
-  const link = notification.targetLink;
+  const link = internalLink(notification);
 
-  const open = () => {
+  const run = (task: () => Promise<void>) => {
+    if (busy.current) return;
+    busy.current = true;
+    setError(null);
     startTransition(async () => {
+      await task();
+      busy.current = false;
+    });
+  };
+
+  const open = () =>
+    run(async () => {
       if (!read) {
         const done = await markNotificationReadAction(notification.notificationId);
         if (done.ok) setRead(true);
+        else setError(done.message);
       }
       if (link) router.push(link);
-      else router.refresh();
     });
-  };
+
+  const remove = () =>
+    run(async () => {
+      const done = await deleteNotificationAction(notification.notificationId);
+      if (!done.ok) setError(done.message);
+    });
 
   return (
     <article
@@ -49,7 +76,7 @@ export function NotificationCard({
         onClick={open}
         disabled={pending}
         aria-label={`${read ? "" : "안 읽음, "}${notification.title}`}
-        className="flex w-full items-start gap-4 px-5 py-5 text-left sm:px-6"
+        className="flex w-full items-start gap-4 px-5 pt-5 pb-9 text-left sm:px-6"
       >
         <span className="flex w-2 shrink-0 justify-center pt-4">
           {!read && <span className="size-2 rounded-full bg-secondary" aria-hidden="true" />}
@@ -92,6 +119,22 @@ export function NotificationCard({
           )}
         </span>
       </button>
+      <div className="absolute right-5 bottom-3 flex items-center gap-3 sm:right-6">
+        {error && (
+          <span role="alert" className="text-xs text-danger">
+            {error}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={remove}
+          disabled={pending}
+          aria-label={`${notification.title} 삭제`}
+          className="text-xs text-neutral-500 hover:text-danger disabled:opacity-50"
+        >
+          삭제
+        </button>
+      </div>
     </article>
   );
 }

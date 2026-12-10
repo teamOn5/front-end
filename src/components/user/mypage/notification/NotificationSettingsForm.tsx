@@ -307,7 +307,12 @@ function ChannelSection({ channels }: { channels: NotificationChannels | null })
             </ChannelBadge>
           </div>
           <ul className="mt-4 flex flex-col gap-2">
-            {devices.length === 0 && (
+            {!channels && (
+              <li className="rounded-lg bg-white px-4 py-5 text-center text-xs text-danger">
+                기기 목록을 불러오지 못했어요.
+              </li>
+            )}
+            {channels && devices.length === 0 && (
               <li className="rounded-lg bg-white px-4 py-5 text-center text-xs text-neutral-500">
                 알림을 받는 기기가 없어요. LIVE PICK 앱이나 브라우저에서 알림을 허용해 주세요.
               </li>
@@ -372,7 +377,9 @@ function ChannelSection({ channels }: { channels: NotificationChannels | null })
           <ul className="mt-4 flex flex-col gap-2">
             {!email && (
               <li className="rounded-lg bg-white px-4 py-5 text-center text-xs text-neutral-500">
-                등록된 이메일이 없어요.
+                {channels?.emailSupported === false
+                  ? "이메일 수신 설정은 아직 지원하지 않아요."
+                  : "등록된 이메일이 없어요."}
               </li>
             )}
             {email && (
