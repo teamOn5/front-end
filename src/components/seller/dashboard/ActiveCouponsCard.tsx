@@ -36,10 +36,8 @@ export function ActiveCouponsCard({
         coupons.length > 0 ? (
           <ul className="space-y-2.5">
             {coupons.map((coupon) => {
-              const usage =
-                coupon.totalCount > 0
-                  ? Math.round((coupon.issuedCount / coupon.totalCount) * 100)
-                  : 0;
+              const total = coupon.totalCount;
+              const usage = total ? Math.round((coupon.issuedCount / total) * 100) : 0;
               const deadline = couponDeadline(coupon.endsAt, now);
               return (
                 <li key={coupon.couponId} className="rounded-xl border border-line-soft p-3">
@@ -51,7 +49,7 @@ export function ActiveCouponsCard({
                         usage >= 80 ? "bg-primary-deep text-white" : "bg-tertiary text-primary"
                       )}
                     >
-                      소진율 {usage}%
+                      {total === null ? "무제한" : `소진율 ${usage}%`}
                     </span>
                   </div>
                   <div
@@ -68,13 +66,22 @@ export function ActiveCouponsCard({
                     />
                   </div>
                   <p className="mt-2 flex items-center justify-between gap-2 text-[11px] text-neutral-500">
-                    <span>
-                      남은 수량:{" "}
-                      <strong className="font-mono text-neutral-700">
-                        {coupon.totalCount - coupon.issuedCount}장
-                      </strong>{" "}
-                      / 총 {coupon.totalCount}장
-                    </span>
+                    {total === null ? (
+                      <span>
+                        발급:{" "}
+                        <strong className="font-mono text-neutral-700">
+                          {coupon.issuedCount}장
+                        </strong>
+                      </span>
+                    ) : (
+                      <span>
+                        남은 수량:{" "}
+                        <strong className="font-mono text-neutral-700">
+                          {total - coupon.issuedCount}장
+                        </strong>{" "}
+                        / 총 {total}장
+                      </span>
+                    )}
                     <span className={deadline.urgent ? "font-semibold text-danger" : undefined}>
                       {deadline.label}
                     </span>

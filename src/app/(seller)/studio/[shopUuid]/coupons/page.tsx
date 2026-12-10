@@ -48,6 +48,7 @@ async function CouponsContent({
       shopUuid={shopUuid}
       initialCoupons={coupons.data.content}
       now={currentTime()}
+      canDelete={context.shop.role === "OWNER"}
     />
   );
 }

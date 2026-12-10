@@ -2,7 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 
-import { createCouponAction } from "@/app/(seller)/studio/[shopUuid]/coupons/actions";
+import {
+  createCouponAction,
+  deleteCouponAction,
+} from "@/app/(seller)/studio/[shopUuid]/coupons/actions";
 import {
   StudioNoticeBar,
   studioOutlineButtonClass,
@@ -19,6 +22,7 @@ import {
 } from "@/lib/seller/couponRules";
 import type { ShopCoupon } from "@/service/coupon/manage/couponManagePort";
 
+import { CouponEditDialog } from "./CouponEditDialog";
 import { CouponForm } from "./CouponForm";
 import { CouponPolicyCard, CouponPreviewCard } from "./CouponPreviewCard";
 import { CouponTable } from "./CouponTable";
@@ -27,6 +31,8 @@ type CouponManagementProps = {
   shopUuid: string;
   initialCoupons: ShopCoupon[];
   now: number;
+  /** 삭제는 쇼핑몰 오너만 */
+  canDelete: boolean;
 };
 
 const DAY = 86_400_000;
@@ -48,8 +54,14 @@ function emptyDraft(now: number): CouponDraft {
 }
 
 /** 쿠폰 등록 및 관리 (오너·직원 공통) */
-export function CouponManagement({ shopUuid, initialCoupons, now }: CouponManagementProps) {
+export function CouponManagement({
+  shopUuid,
+  initialCoupons,
+  now,
+  canDelete,
+}: CouponManagementProps) {
   const [coupons, setCoupons] = useState(initialCoupons);
+  const [editing, setEditing] = useState<ShopCoupon | null>(null);
   const [draft, setDraft] = useState<CouponDraft>(() => emptyDraft(now));
   const [errors, setErrors] = useState<CouponDraftErrors>({});
   const [notice, setNotice] = useState<StudioNotice>(null);
@@ -83,12 +95,33 @@ export function CouponManagement({ shopUuid, initialCoupons, now }: CouponManage
       setCoupons(result.data.coupons);
       setDraft(emptyDraft(Date.now()));
       setErrors({});
+      const { couponName, status } = result.data.created;
+      if (!draft.isActive && status !== "INACTIVE") {
+        setNotice({
+          tone: "error",
+          text: `'${couponName}' 쿠폰은 등록됐지만 비활성으로 바꾸지 못했어요. 목록에서 수정해 주세요.`,
+        });
+        return;
+      }
       setNotice({
         tone: "success",
         text: draft.isActive
-          ? `'${result.data.created.couponName}' 쿠폰을 등록했어요. 쇼핑몰에 바로 노출돼요.`
-          : `'${result.data.created.couponName}' 쿠폰을 비활성 상태로 저장했어요.`,
+          ? `'${couponName}' 쿠폰을 등록했어요.`
+          : `'${couponName}' 쿠폰을 비활성 상태로 저장했어요.`,
       });
+    });
+  };
+
+  const remove = (coupon: ShopCoupon) => {
+    if (!window.confirm(`'${coupon.couponName}' 쿠폰을 삭제할까요? 되돌릴 수 없어요.`)) return;
+    startTransition(async () => {
+      const result = await deleteCouponAction(shopUuid, coupon.shopCouponId);
+      if (!result.ok) {
+        setNotice({ tone: "error", text: result.message });
+        return;
+      }
+      setCoupons((prev) => prev.filter((item) => item.shopCouponId !== coupon.shopCouponId));
+      setNotice({ tone: "success", text: `'${coupon.couponName}' 쿠폰을 삭제했어요.` });
     });
   };
 
@@ -156,7 +189,27 @@ export function CouponManagement({ shopUuid, initialCoupons, now }: CouponManage
         </div>
       </div>
 
-      <CouponTable ref={listRef} coupons={coupons} />
+      <CouponTable
+        ref={listRef}
+        coupons={coupons}
+        onEdit={setEditing}
+        onDelete={canDelete ? remove : null}
+        pending={pending}
+      />
+
+      {editing ? (
+        <CouponEditDialog
+          key={editing.shopCouponId}
+          shopUuid={shopUuid}
+          coupon={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(next) => {
+            setCoupons(next);
+            setEditing(null);
+            setNotice({ tone: "success", text: "쿠폰을 수정했어요." });
+          }}
+        />
+      ) : null}
     </div>
   );
 }

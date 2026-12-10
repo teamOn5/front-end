@@ -27,6 +27,8 @@ export type MyCoupon = {
   /** ISO (+09:00 로 맞춘 값) */
   expiresAt: string | null;
   usable: boolean;
+  /** orderAmount 를 보냈을 때만 오는 예상 할인액 */
+  expectedDiscountAmount?: number | null;
 };
 
 /** (임시) 쿠폰으로 아낀 금액. 백엔드 API 가 없다 */
@@ -37,7 +39,15 @@ export type MyCouponSavings = {
   trend: number[];
 };
 
-export type MyCouponQuery = { status: MyCouponStatus; page: number; size: number };
+export type MyCouponQuery = {
+  status: MyCouponStatus;
+  page: number;
+  size: number;
+  /** 이 쇼핑몰 쿠폰만 */
+  shopId?: string;
+  /** 보내면 usable(사용 가능 여부)·예상 할인액이 함께 온다 */
+  orderAmount?: number;
+};
 
 export interface MyCouponPort {
   /** GET /api/v1/coupons/me?status=&page=&size= (완료) */
@@ -45,6 +55,6 @@ export interface MyCouponPort {
     viewer: UserViewer,
     query: MyCouponQuery
   ): Promise<ApiResponse<PageResult<MyCoupon>>>;
-  /** (임시) GET /api/v1/coupons/me/savings */
+  /** 절약 금액. 백엔드 API 가 없어 진짜 모드에서는 실패를 돌려준다 */
   getSavings(viewer: UserViewer): Promise<ApiResponse<MyCouponSavings>>;
 }

@@ -34,6 +34,10 @@ export type CartCoupon = {
   userCouponId: string;
   name: string;
   discountAmount: number;
+  /** 아래 세 값은 진짜 쿠폰에만 있다. 고른 상품 금액에 맞춰 할인액을 다시 계산한다 */
+  minimumOrderAmount?: number | null;
+  discountRate?: number | null;
+  maxDiscountAmount?: number | null;
 };
 
 export type CartShop = {

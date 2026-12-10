@@ -2,7 +2,7 @@ import { gatewayClient } from "@/service/gatewayClient";
 import type { ApiResponse } from "@/types/response/apiResponse";
 import type { PageResult } from "@/types/response/pageResult";
 
-import type { CouponManagePort, ShopCoupon } from "./couponManagePort";
+import type { CouponManagePort, ShopCoupon, ShopCouponDetail } from "./couponManagePort";
 
 function auth(accessToken: string | null) {
   return { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined };
@@ -23,6 +23,27 @@ function toCoupon(coupon: CouponResponse): ShopCoupon {
   };
 }
 
+const shopCoupon = (shopUuid: string, shopCouponId: string) =>
+  `${shopCoupons(shopUuid)}/${encodeURIComponent(shopCouponId)}`;
+
+type CouponDetailResponse = CouponResponse &
+  Pick<ShopCouponDetail, "couponDescription" | "perUserLimit" | "isActive">;
+
+function toDetail(response: ApiResponse<CouponDetailResponse>): ApiResponse<ShopCouponDetail> {
+  const coupon = response.data;
+  return {
+    ...response,
+    data: coupon
+      ? {
+          ...toCoupon(coupon),
+          couponDescription: coupon.couponDescription,
+          perUserLimit: coupon.perUserLimit,
+          isActive: coupon.isActive,
+        }
+      : null,
+  };
+}
+
 /** 진짜 coupon-service (SellerShopCouponController) */
 export const couponManageApi: CouponManagePort = {
   async getCoupons({ shopUuid, accessToken }, page, size) {
@@ -37,7 +58,7 @@ export const couponManageApi: CouponManagePort = {
   },
 
   async createCoupon({ accessToken }, body) {
-    // 쇼핑몰 ID 는 경로로 보낸다. isActive · usableUntil 은 백엔드 요청에 없다
+    // 쇼핑몰 ID 는 경로로 보낸다. isActive · usableUntil 은 백엔드 생성 요청에 없다
     const response = await gatewayClient.post<CouponResponse>(
       shopCoupons(body.shopId),
       {
@@ -55,6 +76,40 @@ export const couponManageApi: CouponManagePort = {
       },
       auth(accessToken)
     );
-    return { ...response, data: response.data ? toCoupon(response.data) : null };
+    const created = response.data;
+    if (!created) return { ...response, data: null };
+    if (!body.isActive) {
+      // 생성하면 늘 활성이라 바로 끈다. 실패하면 생성된 상태를 그대로 돌려줘 화면이 알려 준다
+      const patched = await gatewayClient.patch<CouponResponse>(
+        shopCoupon(body.shopId, created.shopCouponId),
+        { active: false },
+        auth(accessToken)
+      );
+      if (patched.data) return { ...response, data: toCoupon(patched.data) };
+    }
+    return { ...response, data: toCoupon(created) };
+  },
+
+  async getCoupon({ shopUuid, accessToken }, shopCouponId) {
+    return toDetail(
+      await gatewayClient.get<CouponDetailResponse>(
+        shopCoupon(shopUuid, shopCouponId),
+        auth(accessToken)
+      )
+    );
+  },
+
+  async updateCoupon({ shopUuid, accessToken }, shopCouponId, body) {
+    return toDetail(
+      await gatewayClient.patch<CouponDetailResponse>(
+        shopCoupon(shopUuid, shopCouponId),
+        body,
+        auth(accessToken)
+      )
+    );
+  },
+
+  deleteCoupon({ shopUuid, accessToken }, shopCouponId) {
+    return gatewayClient.delete<null>(shopCoupon(shopUuid, shopCouponId), auth(accessToken));
   },
 };

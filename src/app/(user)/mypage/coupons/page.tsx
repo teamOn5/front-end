@@ -64,9 +64,9 @@ function couponValue(coupon: MyCoupon) {
 
 /**
  * 쿠폰함 및 혜택 관리 (/mypage/coupons?tab=past&type=live&sort=latest)
- * - 쿠폰 목록: coupon-service GET /api/v1/coupons/me (진짜 API 준비됨)
+ * - 쿠폰 목록: coupon-service GET /api/v1/coupons/me
  *   백엔드 응답에 쇼핑몰 이름·쿠폰 종류(라이브 전용/일반)가 없어서, 진짜 API 면 그 부분은 빈 값이다
- * - 이번 달 절약 금액: 백엔드 API 가 없어 가짜
+ * - 이번 달 절약 금액: 백엔드 API 가 없어 진짜 모드에서는 "-"
  */
 export default function MypageCouponsPage({ searchParams }: PageProps<"/mypage/coupons">) {
   return (
@@ -218,12 +218,17 @@ async function CouponsContent({
             <Link href={hrefOf(tab, "all", sort)} className={chipClass(type === "all")}>
               전체 ({counts.all})
             </Link>
-            <Link href={hrefOf(tab, "live", sort)} className={chipClass(type === "live")}>
-              라이브 전용 ({counts.live})
-            </Link>
-            <Link href={hrefOf(tab, "general", sort)} className={chipClass(type === "general")}>
-              일반 쇼핑몰 ({counts.general})
-            </Link>
+            {/* 백엔드 응답에 쿠폰 종류가 없으면 종류 필터를 숨긴다 */}
+            {base.some((coupon) => coupon.couponType) && (
+              <>
+                <Link href={hrefOf(tab, "live", sort)} className={chipClass(type === "live")}>
+                  라이브 전용 ({counts.live})
+                </Link>
+                <Link href={hrefOf(tab, "general", sort)} className={chipClass(type === "general")}>
+                  일반 쇼핑몰 ({counts.general})
+                </Link>
+              </>
+            )}
           </div>
           <label className="flex items-center gap-2 text-xs text-neutral-700">
             정렬:

@@ -5,7 +5,10 @@ import type { PageResult } from "@/types/response/pageResult";
  * 쿠폰 등록 및 관리 (오너·직원 공통). coupon-service shopcoupon
  * - POST /api/v1/seller/coupons/shops/{shopId}                          쿠폰 등록
  * - GET  /api/v1/seller/coupons/shops/{shopId}?status=&page=&size=      목록
- * (상세·수정·삭제 API 도 백엔드에 있지만 화면에서 아직 쓰지 않는다)
+ * - GET    /api/v1/seller/coupons/shops/{shopId}/{shopCouponId}          상세
+ * - PATCH  /api/v1/seller/coupons/shops/{shopId}/{shopCouponId}          수정 (할인 조건·유형은 못 바꾼다)
+ * - DELETE /api/v1/seller/coupons/shops/{shopId}/{shopCouponId}          삭제 (쇼핑몰 오너만)
+ * 생성 요청에 활성 여부가 없어서, 비활성 저장은 생성 뒤 수정(active=false)으로 한다.
  * shopId 는 쇼핑몰 UUID 다. 응답은 공통 ApiResponse (SellerResponse 로 감싸지 않음).
  * 시각은 시간대 없는 LocalDateTime(한국 시각) 문자열로 주고받는다.
  *
@@ -88,6 +91,24 @@ export type CouponCreateBody = {
   unlockViewerCount: number | null;
 };
 
+/** 상세 (ShopCouponDetailResponse). 목록에 없는 값이 더 있다 */
+export type ShopCouponDetail = ShopCoupon & {
+  couponDescription: string | null;
+  perUserLimit: number;
+  isActive: boolean;
+};
+
+/** 수정 요청 (ShopCouponUpdateRequest). 보내지 않은 값은 그대로 둔다 */
+export type CouponUpdateBody = {
+  couponName?: string;
+  couponDescription?: string;
+  totalQuantity?: number;
+  perUserLimit?: number;
+  startAt?: string;
+  endAt?: string;
+  active?: boolean;
+};
+
 export type CouponRequest = {
   shopUuid: string;
   accessToken: string | null;
@@ -100,4 +121,12 @@ export interface CouponManagePort {
     size: number
   ): Promise<ApiResponse<PageResult<ShopCoupon>>>;
   createCoupon(request: CouponRequest, body: CouponCreateBody): Promise<ApiResponse<ShopCoupon>>;
+  getCoupon(request: CouponRequest, shopCouponId: string): Promise<ApiResponse<ShopCouponDetail>>;
+  updateCoupon(
+    request: CouponRequest,
+    shopCouponId: string,
+    body: CouponUpdateBody
+  ): Promise<ApiResponse<ShopCouponDetail>>;
+  /** 성공해도 data 는 없다. status 로 확인한다 */
+  deleteCoupon(request: CouponRequest, shopCouponId: string): Promise<ApiResponse<null>>;
 }
