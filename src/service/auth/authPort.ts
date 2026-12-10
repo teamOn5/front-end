@@ -49,13 +49,32 @@ export type EmailCodeVerified = {
   expiresInSeconds: number;
 };
 
+/** OTP 메일 문구 구분 (auth-service OtpPurpose) */
+export type OtpPurpose = "SIGN_UP" | "LOGIN" | "FIND_ID" | "RESET_PASSWORD";
+
+/** POST /api/v1/auth/otp · /otp/verify 요청 */
+export type OtpRequest = {
+  accountUuid: string;
+  email: string;
+  purpose: OtpPurpose;
+};
+
+/** POST /api/v1/auth/otp/verify 응답 */
+export type OtpVerified = {
+  accountUuid: string;
+  purpose: OtpPurpose;
+};
+
+/** 소셜 로그인 제공자 (POST /api/v1/auth/oauth/{provider}) */
+export type OAuthProvider = "kakao" | "google";
+
 /** (임시) 아이디 중복 확인. auth-service 에 API 가 없어 api 모드에서는 available=null */
 export type LoginIdAvailability = {
   loginId: string;
   available: boolean | null;
 };
 
-/** auth-service: 가입 · 로그인 · 토큰 갱신 · 로그아웃 · 가입 이메일 인증 */
+/** auth-service: 가입 · 로그인 · 토큰 갱신 · 로그아웃 · 가입 이메일 인증 · 일반 OTP · 소셜 로그인 */
 export interface AuthPort {
   login(loginId: string, password: string): Promise<ApiResponse<TokenData>>;
   signUp(request: SignUpRequest): Promise<ApiResponse<SignUpData>>;
@@ -64,4 +83,10 @@ export interface AuthPort {
   requestSignUpEmailCode(email: string): Promise<ApiResponse<EmailCodeIssued>>;
   verifySignUpEmailCode(email: string, code: string): Promise<ApiResponse<EmailCodeVerified>>;
   checkLoginId(loginId: string): Promise<ApiResponse<LoginIdAvailability>>;
+  /** 일반 OTP 발급: 계정 이메일로 6자리 코드를 보낸다 (응답 data 없음) */
+  issueOtp(request: OtpRequest): Promise<ApiResponse<null>>;
+  /** 일반 OTP 검증 */
+  verifyOtp(request: OtpRequest & { code: string }): Promise<ApiResponse<OtpVerified>>;
+  /** 소셜 로그인 · 연동. (임시) auth-service 에 아직 API 가 없다 → 준비 중 실패 */
+  oauthLogin(provider: OAuthProvider, authorizationCode: string): Promise<ApiResponse<TokenData>>;
 }

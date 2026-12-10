@@ -2,6 +2,7 @@ import type { NextAuthOptions, User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import CredentialsProvider from "next-auth/providers/credentials";
 
+import { firstFieldError } from "@/lib/api/apiErrors";
 import { packAuthError } from "@/lib/auth/authErrors";
 import { isSignUpRole, toAccountRole } from "@/lib/auth/authRules";
 import { readAccessTokenClaims } from "@/lib/auth/jwtPayload";
@@ -111,7 +112,11 @@ export const authOptions: NextAuthOptions = {
         const response = await authService().signUp(request);
         const data = response.data;
         if (!data?.accessToken) {
-          throw new Error(packAuthError(response.code, response.message));
+          // 입력값 오류(COMMON4000)면 백엔드가 준 첫 번째 필드 안내를 보낸다
+          const fieldError = firstFieldError(response);
+          throw new Error(
+            packAuthError(response.code, fieldError?.message || response.message, fieldError?.field)
+          );
         }
 
         // 가입 응답에는 accountUuid 가 없다 → access JWT 의 sub

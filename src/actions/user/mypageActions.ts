@@ -9,6 +9,8 @@ import type {
   MediaUploadTicket,
   UploadedMedia,
 } from "@/lib/media/mediaTypes";
+import { responseErrorMessage } from "@/lib/api/apiErrors";
+import { nicknameProblem, passwordProblem } from "@/lib/auth/authRules";
 import { readUserViewer } from "@/lib/user/userViewer";
 import { myInquiryService } from "@/service/inquiry/my";
 import {
@@ -32,16 +34,27 @@ import type { ApiResponse } from "@/types/response/apiResponse";
 /** 마이페이지 서버 액션. 모든 액션은 첫 줄에서 로그인을 다시 확인한다 */
 const LOGIN_REQUIRED = "로그인한 회원만 이용할 수 있어요.";
 
-const NICKNAME_RULE = /^[가-힣a-zA-Z0-9_]{2,10}$/;
+// 닉네임 · 비밀번호 규칙은 백엔드(user-service · auth-service)와 같은 lib/auth/authRules 를 쓴다
+const NICKNAME_MESSAGE = "닉네임은 2~20자의 한글, 영문, 숫자, _ 만 사용할 수 있습니다.";
 const PHONE_RULE = /^01[016789]-?\d{3,4}-?\d{4}$/;
 const EMAIL_RULE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,20}$/;
+
+/** 서비스 오류 코드 중 화면 문구를 다듬을 것 */
+const CODE_MESSAGES: Record<string, string> = {
+  AUTH4004: "현재 비밀번호가 일치하지 않아요.",
+  AUTH4005: "새 비밀번호가 현재 비밀번호와 같아요. 다른 비밀번호를 입력해 주세요.",
+  PROFILE4090: "이미 사용 중인 닉네임이에요.",
+  PROFILE4040: "프로필 정보를 찾을 수 없어요. 잠시 후 다시 시도해 주세요.",
+};
 
 function result<T>(response: ApiResponse<T>, fallback: string): ActionResult<T> {
   if (response.status >= 200 && response.status < 300) {
     return { ok: true, data: response.data as T };
   }
-  return { ok: false, message: response.message || fallback };
+  return {
+    ok: false,
+    message: CODE_MESSAGES[response.code] ?? responseErrorMessage(response, fallback),
+  };
 }
 
 // ───────── 개인정보 수정 ─────────
@@ -52,9 +65,7 @@ export async function checkNicknameAction(
   const viewer = await readUserViewer();
   if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
   const value = nickname.trim();
-  if (!NICKNAME_RULE.test(value)) {
-    return { ok: false, message: "한글/영문/숫자 2~10자 이내로 입력해 주세요. (특수문자 불가)" };
-  }
+  if (nicknameProblem(value)) return { ok: false, message: NICKNAME_MESSAGE };
   return result(await meProfileService().checkNickname(viewer, value), "중복 확인에 실패했어요.");
 }
 
@@ -64,9 +75,7 @@ export async function updateNicknameAction(
   const viewer = await readUserViewer();
   if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
   const value = nickname.trim();
-  if (!NICKNAME_RULE.test(value)) {
-    return { ok: false, message: "한글/영문/숫자 2~10자 이내로 입력해 주세요. (특수문자 불가)" };
-  }
+  if (nicknameProblem(value)) return { ok: false, message: NICKNAME_MESSAGE };
   const saved = result(
     await meProfileService().updateMe(viewer, { nickname: value }),
     "저장하지 못했어요."
@@ -150,9 +159,8 @@ export async function changePasswordAction(
   const viewer = await readUserViewer();
   if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
   if (!currentPassword) return { ok: false, message: "현재 비밀번호를 입력해 주세요." };
-  if (!PASSWORD_RULE.test(newPassword)) {
-    return { ok: false, message: "보안 조합 기준에 맞는 새 비밀번호를 입력해 주세요." };
-  }
+  const passwordIssue = passwordProblem(newPassword);
+  if (passwordIssue) return { ok: false, message: passwordIssue };
   if (newPassword !== confirmPassword)
     return { ok: false, message: "새 비밀번호가 일치하지 않아요." };
   return result(

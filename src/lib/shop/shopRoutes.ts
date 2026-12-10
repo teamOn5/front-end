@@ -1,3 +1,5 @@
+import { loginRequiredHref } from "@/config/auth/loginRequired";
+
 /**
  * 사용자 스토어(쇼핑몰) 화면 주소. 검색 결과의 쇼핑몰 카드가 /shops/{shopUuid} 로 온다.
  * 브라우저·서버 어디서나 쓴다 (서버 전용 코드를 넣지 않는다).
@@ -22,5 +24,5 @@ export const SHOP_TABS: { key: ShopTabKey; label: string; path: string }[] = [
 
 /** 비회원이 구독·쿠폰을 누르면 보내는 로그인 주소 (로그인 후 이 화면으로 돌아온다) */
 export function shopLoginHref(returnPath: string) {
-  return `/login?callbackUrl=${encodeURIComponent(returnPath)}`;
+  return loginRequiredHref(returnPath);
 }

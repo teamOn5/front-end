@@ -36,16 +36,18 @@ const accountLabel = {
 } as const;
 
 const notices = [
-  "이전에 사용하셨던 최근 3개의 비밀번호는 보안상 다시 재사용하실 수 없습니다.",
+  // 백엔드 정책 기준 문구 (auth-service SignUpPolicy · AccountRecoveryService)
+  "비밀번호는 8자 이상, 공백 없이 영문 대문자·소문자·숫자·특수문자 중 3종류 이상을 조합해 주세요.",
   "생년월일, 전화번호 뒷자리 등 타인이 유추하기 쉬운 개인정보는 비밀번호에 포함하지 마세요.",
-  "비밀번호 재설정 관련 안내 메일이 등록된 계정으로 즉시 발송됩니다.",
+  "비밀번호를 재설정하면 로그인된 모든 기기에서 자동으로 로그아웃됩니다.",
 ];
 
 type Message = { tone: "error" | "hint" | "success"; text: string } | null;
 
 /**
  * 비밀번호 재설정: 계정 확인 → 이메일 보안코드 → 새 비밀번호.
- * (임시) 백엔드 API 가 없어 가짜 모드에서만 끝까지 진행된다.
+ * auth-service: /password-reset/email-code → /password-reset/email-code/verify → /password-reset
+ * 재설정하면 백엔드가 모든 기기를 로그아웃시킨다 (선택 불가 → 체크박스는 항상 켜짐).
  */
 export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) {
   const router = useRouter();
@@ -59,7 +61,6 @@ export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) 
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [logoutOthers, setLogoutOthers] = useState(true);
   const [formError, setFormError] = useState("");
   const [pending, startTransition] = useTransition();
   const resend = useCountdown();
@@ -121,7 +122,7 @@ export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) 
     if (password !== confirm) return setFormError("새 비밀번호가 일치하지 않아요.");
 
     startTransition(async () => {
-      const result = await resetPasswordAction(resetToken, password, logoutOthers);
+      const result = await resetPasswordAction(email, resetToken, password);
       if (!result.ok) {
         setFormError(result.message);
         return;
@@ -171,7 +172,9 @@ export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) 
       </div>
 
       {/* 본문 카드 */}
+      {/* method="post": 화면 스크립트가 아직 안 붙었을 때(느린 연결 · 개발 서버 차단) 브라우저가 폼을 그냥 보내도 아이디·비밀번호가 주소창(?password=…)에 남지 않게 */}
       <form
+        method="post"
         onSubmit={handleSubmit}
         noValidate
         className="rounded-[22px] border border-neutral-200 bg-white px-5 py-7 sm:px-8 sm:py-9"
@@ -216,11 +219,15 @@ export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) 
           {account && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-tertiary bg-[#f0faf2] px-4 py-3 text-[12.5px] sm:px-5">
               <p className="break-keep text-neutral">
-                계정 정보가 확인되었습니다: {accountLabel[account.role]}
+                {account.role
+                  ? `계정 정보가 확인되었습니다: ${accountLabel[account.role]}`
+                  : "이메일이 확인되었습니다. 보안코드를 받아 본인인증을 진행해 주세요."}
               </p>
-              <span className="text-xs text-neutral-500">
-                가입일 {account.joinedAt.replaceAll("-", ".")}
-              </span>
+              {account.joinedAt && (
+                <span className="text-xs text-neutral-500">
+                  가입일 {account.joinedAt.slice(0, 10).replaceAll("-", ".")}
+                </span>
+              )}
             </div>
           )}
           {accountMessage && (
@@ -360,8 +367,9 @@ export function PasswordResetView({ initialRole }: { initialRole: SignUpRole }) 
         </div>
 
         <CheckBox
-          checked={logoutOthers}
-          onChange={setLogoutOthers}
+          checked
+          disabled
+          onChange={() => undefined}
           className="mt-6 text-[12.5px] leading-5 text-neutral-700"
         >
           비밀번호 변경 후 현재 기기를 제외한 다른 모든 기기(앱/웹 브라우저)에서 자동 로그아웃

@@ -35,7 +35,7 @@ export const recoveryMock: RecoveryPort = {
       {
         maskedLoginId: maskLoginId(account.loginId),
         role: account.role,
-        joinedAt: "2024-03-15",
+        joinedAt: "2024-03-15T03:00:00Z",
         linkedProvider: account.role === "MEMBER" ? "KAKAO" : null,
       },
     ]);
@@ -44,7 +44,7 @@ export const recoveryMock: RecoveryPort = {
   async checkAccount(email) {
     const account = accountByEmail(email);
     if (!account) return mockFail(404, "AUTH4041", NOT_FOUND);
-    return mockOk({ role: account.role, joinedAt: "2023-11-20" });
+    return mockOk({ role: account.role, joinedAt: "2023-11-20T03:00:00Z" });
   },
 
   async requestResetCode(email) {
@@ -55,11 +55,14 @@ export const recoveryMock: RecoveryPort = {
   async verifyResetCode(email, code) {
     if (!accountByEmail(email)) return mockFail(404, "AUTH4041", NOT_FOUND);
     if (code !== MOCK_EMAIL_CODE) return mockFail(400, "AUTH4001", WRONG_CODE);
-    return mockOk({ resetToken: `mock-reset:${email.trim().toLowerCase()}` });
+    return mockOk({
+      resetToken: `mock-reset:${email.trim().toLowerCase()}`,
+      expiresInSeconds: 900,
+    });
   },
 
-  async resetPassword(resetToken) {
-    if (!resetToken.startsWith("mock-reset:")) {
+  async resetPassword(email, resetToken) {
+    if (resetToken !== `mock-reset:${email.trim().toLowerCase()}`) {
       return mockFail(400, "AUTH4000", "인증을 다시 진행해 주세요.");
     }
     return mockOk(null);

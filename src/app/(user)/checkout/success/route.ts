@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { loginRequiredHref } from "@/config/auth/loginRequired";
 import { readUserViewer } from "@/lib/user/userViewer";
 import { paymentService } from "@/service/payment";
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   const to = (path: string) => NextResponse.redirect(new URL(path, url.origin));
 
   const viewer = await readUserViewer();
-  if (!viewer) return to(`/login?callbackUrl=${encodeURIComponent("/mypage/orders")}`);
+  if (!viewer) return to(loginRequiredHref("/mypage/orders"));
   if (!paymentKey || !paymentId || !Number.isFinite(amount)) {
     return to(`/checkout/fail?paymentId=${encodeURIComponent(paymentId)}`);
   }

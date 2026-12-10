@@ -20,6 +20,14 @@ type ProfileResponse = {
   contact: string | null;
 };
 
+/** PATCH /api/v1/profiles/me 요청 (UpdateProfileRequest). 보낸 값으로 통째로 바꾼다 */
+type UpdateProfileBody = {
+  nickname: string;
+  displayName: string;
+  imageRef: string | null;
+  contact: string | null;
+};
+
 /** 응답에 없는 값은 null 로 채운다 (백엔드가 필드를 추가하면 여기만 고친다) */
 function toProfile(response: ApiResponse<ProfileResponse>): ApiResponse<MyAccountProfile> {
   const data = response.data;
@@ -45,17 +53,29 @@ function toProfile(response: ApiResponse<ProfileResponse>): ApiResponse<MyAccoun
 
 /**
  * 진짜 user-service
- * - 완료: GET/PATCH /api/v1/profiles/me
+ * - 완료: GET/PATCH /api/v1/profiles/me, PATCH /api/v1/auth/password(비밀번호 변경)
  * - (임시 경로) 닉네임 확인·휴대폰/이메일 인증·비밀번호·탈퇴·최근 본 콘텐츠는 백엔드 API 가 아직 없다
  */
 export const meProfileApi: MeProfilePort = {
   async getMe(viewer) {
     return toProfile(await gatewayClient.get<ProfileResponse>(PROFILE_PATH, auth(viewer)));
   },
+  /**
+   * user-service PATCH 는 "전체 교체"다: nickname · displayName 필수, imageRef · contact 를 빼면 지워진다.
+   * 화면은 바꿀 값만 보내므로 지금 프로필을 먼저 읽어 합친 뒤 보낸다 (빈 문자열 = 지우기).
+   */
   async updateMe(viewer, request) {
-    return toProfile(
-      await gatewayClient.patch<ProfileResponse>(PROFILE_PATH, request, auth(viewer))
-    );
+    const current = await gatewayClient.get<ProfileResponse>(PROFILE_PATH, auth(viewer));
+    if (!current.data) return toProfile(current);
+    const pick = (next: string | undefined, before: string | null) =>
+      next === undefined ? before : next.trim() || null;
+    const body: UpdateProfileBody = {
+      nickname: request.nickname?.trim() || current.data.nickname,
+      displayName: request.displayName?.trim() || current.data.displayName,
+      imageRef: pick(request.imageRef, current.data.imageRef),
+      contact: pick(request.contact, current.data.contact),
+    };
+    return toProfile(await gatewayClient.patch<ProfileResponse>(PROFILE_PATH, body, auth(viewer)));
   },
   checkNickname(viewer, nickname) {
     return gatewayClient.get(`${PROFILE_PATH}/nickname-availability`, {
@@ -90,8 +110,9 @@ export const meProfileApi: MeProfilePort = {
       auth(viewer)
     );
   },
+  // (임시) 목록의 회원 탈퇴 경로. auth-service develop 에 아직 없어 READY.withdraw=false 다
   withdraw(viewer) {
-    return gatewayClient.post("/api/v1/auth/withdrawals", {}, auth(viewer));
+    return gatewayClient.post("/api/v1/auth/withdraw", {}, auth(viewer));
   },
   getRecentViews(viewer) {
     return gatewayClient.get<RecentView[]>(`${PROFILE_PATH}/recent-views`, auth(viewer));

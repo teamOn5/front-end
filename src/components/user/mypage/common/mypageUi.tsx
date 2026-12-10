@@ -53,9 +53,12 @@ export function MypagePageHeader({
   titleBadge,
   description,
   actions,
+  titleClassName,
 }: {
   crumbs?: Crumb[];
   title: string;
+  /** 제목 글꼴을 이 화면만 바꿀 때. 주면 기본(얇은 마이페이지 제목) 대신 이것만 쓴다 */
+  titleClassName?: string;
   titleBadge?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
@@ -65,7 +68,12 @@ export function MypagePageHeader({
       <div className="min-w-0">
         {crumbs && <Breadcrumbs items={crumbs} />}
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h1 className="text-[32px] leading-tight font-light tracking-tight text-neutral sm:text-[40px]">
+          <h1
+            className={cn(
+              "leading-tight",
+              titleClassName ?? "text-[32px] font-light tracking-tight text-neutral sm:text-[40px]"
+            )}
+          >
             {title}
           </h1>
           {titleBadge}
