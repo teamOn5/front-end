@@ -49,8 +49,8 @@ export type EmailCodeVerified = {
   expiresInSeconds: number;
 };
 
-/** OTP 메일 문구 구분 (auth-service OtpPurpose) */
-export type OtpPurpose = "SIGN_UP" | "LOGIN" | "FIND_ID" | "RESET_PASSWORD";
+/** OTP 용도 (배포된 auth-service IssueOtpRequest.purpose 는 SIGN_UP · LOGIN 두 가지뿐) */
+export type OtpPurpose = "SIGN_UP" | "LOGIN";
 
 /** POST /api/v1/auth/otp · /otp/verify 요청 */
 export type OtpRequest = {

@@ -163,10 +163,16 @@ export async function changePasswordAction(
   if (passwordIssue) return { ok: false, message: passwordIssue };
   if (newPassword !== confirmPassword)
     return { ok: false, message: "새 비밀번호가 일치하지 않아요." };
-  return result(
-    await meProfileService().changePassword(viewer, currentPassword, newPassword),
-    "비밀번호를 바꾸지 못했어요."
-  );
+  const response = await meProfileService().changePassword(viewer, currentPassword, newPassword);
+  // (임시) PATCH /api/v1/auth/password 는 auth-service develop 에만 있고 배포 서버에는 아직 없다.
+  // 없는 경로는 auth-service 가 AUTH4011(토큰 오류)로 답해서, "로그인 만료" 대신 준비 중 안내를 띄운다.
+  if (response.code === "AUTH4011" || response.status === 404 || response.status === 405) {
+    return {
+      ok: false,
+      message: "비밀번호 변경은 아직 서버에 준비되지 않았어요. 잠시 후 다시 시도해 주세요.",
+    };
+  }
+  return result(response, "비밀번호를 바꾸지 못했어요.");
 }
 
 export async function withdrawAction(): Promise<ActionResult<null>> {
