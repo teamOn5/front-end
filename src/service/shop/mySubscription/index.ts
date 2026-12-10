@@ -1,14 +1,14 @@
-import { apiMode } from "@/lib/apiMode";
+import { shopApiMode } from "@/lib/apiMode";
 
 import { mySubscriptionApi } from "./mySubscriptionApi";
 import { mySubscriptionMock, removeMockSubscription } from "./mySubscriptionMock";
 import type { MySubscriptionPort } from "./mySubscriptionPort";
 
-/** 목록 API 가 아직 없다. 구독 취소는 진짜 API 가 있다 */
-const READY = { list: false, categories: false, unsubscribe: true };
+/** 목록 · 구독 취소는 shop-service 에 있다. 카테고리 필터는 category-service 연동 전이라 가짜 */
+const READY = { list: true, categories: false, unsubscribe: true };
 
 export function mySubscriptionService(): MySubscriptionPort {
-  const api = apiMode() === "api";
+  const api = shopApiMode() === "api";
   const pick = <K extends keyof MySubscriptionPort>(
     key: K,
     ready: boolean

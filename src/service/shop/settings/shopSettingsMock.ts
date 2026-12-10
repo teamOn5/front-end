@@ -118,6 +118,36 @@ export const shopSettingsMock: ShopSettingsPort = {
     return mockOk({ ...settings.businessInfo });
   },
 
+  async updateBusinessInfo({ shopUuid }, body) {
+    const settings = find(shopUuid);
+    if (!settings) return notFound();
+    const now = new Date().toISOString();
+    settings.businessInfo = {
+      shopUuid,
+      businessNumber: body.businessNumber,
+      businessName: body.businessName,
+      representativeName: body.representativeName,
+      businessAddress: body.businessAddress,
+      ecommerceLicenseNumber: body.ecommerceLicenseNumber,
+      // 내용이 바뀌면 다시 심사 받는다 (백엔드 정책은 백엔드 응답을 따른다)
+      verificationStatus: "PENDING",
+      verifiedAt: null,
+      rejectedAt: null,
+      rejectionReason: null,
+      updatedAt: now,
+    };
+    return mockOk({ ...settings.businessInfo });
+  },
+
+  async getCustomerService({ shopUuid }) {
+    const settings = find(shopUuid);
+    if (!settings) return notFound();
+    return mockOk({
+      customerServicePhone: settings.profile.customerServicePhone,
+      customerServiceEmail: settings.profile.customerServiceEmail,
+    });
+  },
+
   async saveExtras({ shopUuid }, extras) {
     const settings = find(shopUuid);
     if (!settings) return notFound();

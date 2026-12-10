@@ -5,6 +5,7 @@ import type { ApiResponse } from "@/types/response/apiResponse";
 import { readMockExtras, writeMockExtras } from "./shopSettingsMock";
 import type {
   ShopBusinessInfo,
+  ShopCustomerService,
   ShopProfile,
   ShopSettingsPort,
   ShopSettingsRequest,
@@ -109,6 +110,25 @@ export const shopSettingsApi: ShopSettingsPort = {
       await gatewayClient.post<SellerResponse<ShopBusinessInfo>>(
         `${base(shopUuid)}/business-info/verification-requests`,
         undefined,
+        auth(accessToken)
+      )
+    );
+  },
+
+  async updateBusinessInfo({ shopUuid, accessToken }, body) {
+    return unwrap(
+      await gatewayClient.patch<SellerResponse<ShopBusinessInfo>>(
+        `${base(shopUuid)}/business-info`,
+        body,
+        auth(accessToken)
+      )
+    );
+  },
+
+  async getCustomerService({ shopUuid, accessToken }) {
+    return unwrap(
+      await gatewayClient.get<SellerResponse<ShopCustomerService>>(
+        `${base(shopUuid)}/customer-service`,
         auth(accessToken)
       )
     );

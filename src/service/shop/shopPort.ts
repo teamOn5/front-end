@@ -37,7 +37,8 @@ export type MyShop = {
 
 /** shop-service. 판매자가 속한 쇼핑몰 목록 (오너 최대 3 + 직원 최대 3) */
 export interface ShopPort {
-  getMyShops(accountUuid: string): Promise<ApiResponse<MyShop[]>>;
+  /** accessToken: 진짜 API 는 로그인 토큰으로 "나"를 안다 (가짜는 accountUuid) */
+  getMyShops(accountUuid: string, accessToken?: string | null): Promise<ApiResponse<MyShop[]>>;
 }
 
 /** 사용자 화면에 보이는 쇼핑몰인지 (shop-service ShopStatus.VISIBLE_TO_USER: 영업·휴업) */

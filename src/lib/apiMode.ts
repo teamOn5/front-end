@@ -15,3 +15,12 @@ export function apiMode(): ApiMode {
 export function authApiMode(): ApiMode {
   return process.env.AUTH_API_MODE === "api" ? "api" : apiMode();
 }
+
+/**
+ * 쇼핑몰(shop-service) 쪽만 따로 고르는 값.
+ * SHOP_API_MODE=api 면 다른 화면이 가짜 데이터여도 쇼핑몰 조회 · 구독 · 스튜디오 쇼핑몰 관리는
+ * 진짜 백엔드(게이트웨이)로 보낸다.
+ */
+export function shopApiMode(): ApiMode {
+  return process.env.SHOP_API_MODE === "api" ? "api" : apiMode();
+}

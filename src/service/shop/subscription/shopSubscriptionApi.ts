@@ -8,13 +8,13 @@ function path(shopUuid: string) {
 }
 
 /**
- * 토큰 + X-User-UUID 를 같이 보낸다.
- * (게이트웨이는 지금 X-Account-Id 로 바꿔 넘기고, shop-service 는 X-User-UUID 를 읽는다. 이름이 맞춰지면 헤더만 정리)
+ * 토큰만 보낸다. 게이트웨이가 토큰을 X-Account-Id 로 바꿔 shop-service 에 넘긴다
+ * (사용자가 보낸 계정 헤더는 게이트웨이가 지운다).
  */
 function headers(viewer: ShopViewer) {
-  const result: Record<string, string> = { "X-User-UUID": viewer.accountUuid };
-  if (viewer.accessToken) result.Authorization = `Bearer ${viewer.accessToken}`;
-  return { headers: result };
+  return {
+    headers: viewer.accessToken ? { Authorization: `Bearer ${viewer.accessToken}` } : undefined,
+  };
 }
 
 /** 진짜 shop-service 구독 API (USER-SHOP-01~03) */

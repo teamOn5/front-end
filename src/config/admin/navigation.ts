@@ -15,6 +15,7 @@ export const adminMenu: AdminMenuItem[] = [
   { label: "회원 및 권한 관리", href: "/admin/members", icon: "user" },
   { label: "라이브 방송 모니터링", href: "/admin/lives", icon: "broadcast" },
   { label: "주문 및 정산 감사", href: "/admin/settlements", icon: "wallet" },
+  { label: "카테고리 관리", href: "/admin/categories", icon: "archive" },
 ];
 
 export const adminLinks = {

@@ -87,4 +87,5 @@ export interface ShopNoticePort {
     body: ShopNoticeBody
   ): Promise<ApiResponse<ShopNotice>>;
   deleteNotice(request: ShopNoticeRequest, noticeUuid: string): Promise<ApiResponse<null>>;
+  getNotice(request: ShopNoticeRequest, noticeUuid: string): Promise<ApiResponse<ShopNotice>>;
 }

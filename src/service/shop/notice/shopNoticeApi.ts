@@ -103,4 +103,13 @@ export const shopNoticeApi: ShopNoticePort = {
     // 삭제는 data 가 null 이다 → 상태 코드로 판단한다
     return { ...response, data: null };
   },
+
+  async getNotice({ shopUuid, accessToken }, noticeUuid) {
+    return unwrapOne(
+      await gatewayClient.get<SellerResponse<NoticeResponse>>(
+        `${base(shopUuid)}/${encodeURIComponent(noticeUuid)}`,
+        auth(accessToken)
+      )
+    );
+  },
 };

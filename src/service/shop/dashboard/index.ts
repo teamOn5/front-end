@@ -1,4 +1,4 @@
-import { apiMode } from "@/lib/apiMode";
+import { shopApiMode } from "@/lib/apiMode";
 
 import { shopDashboardApi } from "./shopDashboardApi";
 import { shopDashboardMock } from "./shopDashboardMock";
@@ -9,5 +9,5 @@ import type { ShopDashboardPort } from "./shopDashboardPort";
  * 판매자 데이터는 사람·쇼핑몰마다 달라서 캐시하지 않는다.
  */
 export function shopDashboardService(): ShopDashboardPort {
-  return apiMode() === "api" ? shopDashboardApi : shopDashboardMock;
+  return shopApiMode() === "api" ? shopDashboardApi : shopDashboardMock;
 }
