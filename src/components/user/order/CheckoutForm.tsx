@@ -112,7 +112,7 @@ export function CheckoutForm({
       }
       // 토스 결제위젯은 SDK·클라이언트 키 설정 후 이 자리에서 연다 (successUrl=/checkout/success, failUrl=/checkout/payment-fail)
       setError(
-        "주문이 접수되었어요. 결제창을 열 수 없어 결제를 마치지 못했어요. 주문 내역에서 다시 결제해 주세요."
+        "주문이 접수되었어요. 결제창이 아직 연결되지 않아 결제는 완료되지 않았어요. 주문 내역에서 확인해 주세요."
       );
     });
   };

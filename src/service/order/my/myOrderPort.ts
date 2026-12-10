@@ -200,7 +200,7 @@ export type OrderCancelResult = {
   refundAmount: number;
 };
 
-// ───────── 배송 조회 (백엔드 없음: 임시 경로) ─────────
+// ───────── 배송 조회 (배송 이력 API 없음: api 모드는 주문 상세로 만든다) ─────────
 
 export type DeliveryStepState = "DONE" | "CURRENT" | "TODO";
 
@@ -230,6 +230,10 @@ export type MyDeliveryTracking = {
   receiver: OrderReceiver | null;
   deliveryRequest: string | null;
   isDefaultAddress: boolean;
+  /** 주문 상세의 배송 상태만 있는 경우 (택배사·운송장·이동 이력 없음) */
+  fromOrderOnly?: boolean;
+  /** 쇼핑몰이 여러 곳인 주문에서 골라 볼 목록 */
+  shops?: { orderShopId: string; shopName: string }[];
 };
 
 // ───────── 반품 (백엔드 없음: 임시 경로) ─────────
@@ -341,17 +345,21 @@ export interface MyOrderPort {
     orderId: string,
     reasonDetail: string
   ): Promise<ApiResponse<OrderCancelResult>>;
-  /** (임시 경로) 구매 확정 */
+  /** 구매 확정 (백엔드 없음) */
   confirmPurchase(viewer: UserViewer, orderId: string): Promise<ApiResponse<null>>;
-  /** (임시 경로) 배송 조회 */
-  getDelivery(viewer: UserViewer, orderId: string): Promise<ApiResponse<MyDeliveryTracking>>;
-  /** (임시 경로) 반품 신청 */
+  /** 배송 조회. api 모드는 GET /api/v1/orders/{orderId} 의 배송 상태 */
+  getDelivery(
+    viewer: UserViewer,
+    orderId: string,
+    orderShopId?: string
+  ): Promise<ApiResponse<MyDeliveryTracking>>;
+  /** 반품 신청 (백엔드 없음) */
   requestReturn(
     viewer: UserViewer,
     orderId: string,
     request: CreateReturnRequest
   ): Promise<ApiResponse<MyReturnClaim>>;
-  /** (임시 경로) 반품 접수 내역 */
+  /** 반품 접수 내역 (백엔드 없음) */
   getReturn(
     viewer: UserViewer,
     orderId: string,

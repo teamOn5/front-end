@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -61,6 +62,11 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
   const paymentId = typeof params.paymentId === "string" ? params.paymentId : "";
   const viewer = await requireUserViewer(orderRoutes.cart);
   const payment = paymentId ? await paymentService().getPayment(viewer, paymentId) : null;
+  // 승인됐거나 확인 중인 결제를 실패로 보여 주지 않는다
+  if (payment?.data?.status === "APPROVED") {
+    redirect(`/checkout/complete?orderId=${encodeURIComponent(payment.data.orderId)}`);
+  }
+  if (payment?.data?.status === "PROCESSING") redirect(orderRoutes.detail(payment.data.orderId));
   const order = payment?.data
     ? await myOrderService().getOrder(viewer, payment.data.orderId)
     : null;

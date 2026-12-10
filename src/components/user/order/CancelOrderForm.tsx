@@ -26,12 +26,16 @@ export function CancelOrderForm({
   const [detail, setDetail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const refund = order.finalPaymentAmount - order.totalRefundedAmount;
+  const unpaid = order.status === "CREATED";
+  const refund = unpaid ? 0 : order.finalPaymentAmount - order.totalRefundedAmount;
   const card = order.payment?.cardLabel ?? order.payment?.method ?? "원 결제수단";
 
   const submit = () => {
     if (!cancelable) return;
-    if (!window.confirm(`${formatWon(refund)} 결제를 취소하고 환불을 접수할까요?`)) return;
+    const question = unpaid
+      ? "결제 전 주문을 취소할까요?"
+      : `${formatWon(refund)} 결제를 취소하고 환불을 접수할까요?`;
+    if (!window.confirm(question)) return;
     setError(null);
     startTransition(async () => {
       const done = await cancelOrderAction(order.orderId, reason, detail);

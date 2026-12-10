@@ -127,8 +127,8 @@ function order(
       .map((entry) => ({
         orderShopId: entry.orderShopId,
         couponName: "라이브 방송 기념 15% 깜짝할인 쿠폰",
-        issuerType: "SHOP",
-        discountType: "RATE",
+        issuerType: "SELLER",
+        discountType: "PERCENT",
         fixedDiscountAmount: null,
         discountRate: 15,
         maxDiscountAmount: 25_000,

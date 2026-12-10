@@ -25,5 +25,8 @@ export async function GET(request: NextRequest) {
   if (confirmed.data?.status === "APPROVED") {
     return to(`/checkout/complete?orderId=${encodeURIComponent(confirmed.data.orderId)}`);
   }
+  if (confirmed.data?.status === "PROCESSING") {
+    return to(`/mypage/orders/${encodeURIComponent(confirmed.data.orderId)}`);
+  }
   return to(`/checkout/fail?paymentId=${encodeURIComponent(paymentId)}`);
 }

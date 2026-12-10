@@ -263,7 +263,7 @@ function OrderListCard({ card }: { card: MyOrderCard }) {
         </div>
         <div className="px-6 py-6">
           <p className="flex items-center gap-2 font-mono text-xs text-neutral-700">
-            <Pill tone={badge.tone}>{badge.label}</Pill>
+            <Pill tone={badge.tone}>{order.status === "CREATED" ? "결제 대기" : badge.label}</Pill>
             SKU: {shop.items[0]?.sku ?? shop.items[0]?.productId.slice(0, 12).toUpperCase()}
           </p>
           {shop.items.map((item, index) => {
@@ -308,7 +308,7 @@ function OrderListCard({ card }: { card: MyOrderCard }) {
                     {tab === "IN_DELIVERY" && (
                       <>
                         <Link
-                          href={orderRoutes.delivery(order.orderId)}
+                          href={`${orderRoutes.delivery(order.orderId)}?shop=${encodeURIComponent(shop.orderShopId)}`}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-800"
                         >
                           <DashboardIcon name="truck" size={15} />

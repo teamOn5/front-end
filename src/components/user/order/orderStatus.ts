@@ -12,12 +12,11 @@ export const ORDER_TAB_BADGE: Record<
   COMPLETED: { label: "주문 확정", tone: "muted" },
 };
 
-/** 발송 전이고 결제 완료면 바로 취소할 수 있다 */
+/** 결제 전(CREATED)이거나, 결제 완료 후 발송 전이면 취소할 수 있다 */
 export function canCancel(order: MyOrderDetail) {
-  return (
-    order.status === "PAID" &&
-    order.shops.every((shop) => shop.deliveryStatus === "READY_FOR_SHIPPING")
-  );
+  if (order.status !== "CREATED" && order.status !== "PAID") return false;
+  const waiting = order.status === "CREATED" ? "BEFORE_PAYMENT" : "READY_FOR_SHIPPING";
+  return order.shops.every((shop) => shop.deliveryStatus === waiting);
 }
 
 /** 배송이 시작된 주문은 반품으로 */

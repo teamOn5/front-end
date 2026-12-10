@@ -143,7 +143,11 @@ export async function placeOrderAction(input: PlaceOrderInput): Promise<ActionRe
   const orderId = created.data.orderId;
 
   const payment = paymentService();
-  const prepared = await payment.prepare(viewer, orderId);
+  let prepared = await payment.prepare(viewer, orderId);
+  for (let retry = 0; retry < 5 && prepared.code === "PAYMENT4090"; retry += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    prepared = await payment.prepare(viewer, orderId);
+  }
   if (!prepared.data) {
     return {
       ok: false,

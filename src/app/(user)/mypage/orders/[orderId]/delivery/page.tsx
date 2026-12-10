@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -29,6 +30,9 @@ const STATUS_LABEL: Partial<Record<DeliveryStatus, string>> = {
   IN_DELIVERY: "배송중 (IN TRANSIT)",
   DELIVERED: "배송 완료 (DELIVERED)",
   RETURN_REQUESTED: "반품 회수중 (RETURNING)",
+  BEFORE_PAYMENT: "결제 대기",
+  RETURNED: "반품 완료",
+  CANCELED: "취소",
 };
 
 /** 02.24 14:32 */
@@ -37,23 +41,30 @@ function shortStamp(iso: string | null) {
   return formatDotTime(iso).slice(5).replace(".", ".");
 }
 
-/** 배송 상세 (/mypage/orders/{orderId}/delivery). 배송 이력 API 가 백엔드에 없어 임시 경로 */
+/** 배송 상세 (/mypage/orders/{orderId}/delivery?shop=). 배송 이력 API 는 백엔드에 없다 */
 export default function OrderDeliveryPage({
   params,
+  searchParams,
 }: PageProps<"/mypage/orders/[orderId]/delivery">) {
   return (
     <Suspense fallback={<MypageSkeleton />}>
-      <DeliveryContent params={params} />
+      <DeliveryContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function DeliveryContent({
   params,
-}: Pick<PageProps<"/mypage/orders/[orderId]/delivery">, "params">) {
+  searchParams,
+}: Pick<PageProps<"/mypage/orders/[orderId]/delivery">, "params" | "searchParams">) {
   const { orderId } = await params;
+  const { shop } = await searchParams;
   const viewer = await requireUserViewer(orderRoutes.delivery(orderId));
-  const response = await myOrderService().getDelivery(viewer, orderId);
+  const response = await myOrderService().getDelivery(
+    viewer,
+    orderId,
+    typeof shop === "string" ? shop : undefined
+  );
   if (response.status === 404) notFound();
   await connection();
   const now = currentTime();
@@ -73,12 +84,34 @@ async function DeliveryContent({
         title="주문 내역 배송 관리"
         description="해당 주문의 배송 내역을 관리합니다."
         actions={
-          <Pill tone="muted" className="py-1.5 font-semibold tracking-wide text-secondary">
-            <span className="size-1.5 rounded-full bg-secondary" />
-            LIVE TELEMETRY ACTIVE
-          </Pill>
+          tracking?.fromOrderOnly ? undefined : (
+            <Pill tone="muted" className="py-1.5 font-semibold tracking-wide text-secondary">
+              <span className="size-1.5 rounded-full bg-secondary" />
+              LIVE TELEMETRY ACTIVE
+            </Pill>
+          )
         }
       />
+
+      {tracking?.shops && tracking.shops.length > 1 && (
+        <nav aria-label="쇼핑몰별 배송" className="mb-4 flex flex-wrap gap-2">
+          {tracking.shops.map((entry) => (
+            <Link
+              key={entry.orderShopId}
+              href={`${orderRoutes.delivery(orderId)}?shop=${encodeURIComponent(entry.orderShopId)}`}
+              aria-current={entry.orderShopId === tracking.orderShopId ? "page" : undefined}
+              className={cn(
+                "rounded-full px-3.5 py-1.5 text-xs",
+                entry.orderShopId === tracking.orderShopId
+                  ? "bg-primary text-white"
+                  : "bg-surface text-neutral-700"
+              )}
+            >
+              {entry.shopName}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {!tracking ? (
         <p className="text-sm text-danger">
@@ -102,7 +135,9 @@ async function DeliveryContent({
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] text-white/60">택배사 및 운송장 번호</p>
                   <p className="mt-1 font-mono text-sm">
-                    {tracking.courierCompany ?? "택배사 배정 전"} {tracking.trackingNumber ?? ""}
+                    {tracking.fromOrderOnly
+                      ? "아직 조회할 수 없어요"
+                      : `${tracking.courierCompany ?? "택배사 배정 전"} ${tracking.trackingNumber ?? ""}`}
                   </p>
                 </div>
                 {tracking.trackingNumber && (
@@ -202,7 +237,9 @@ async function DeliveryContent({
                     )}
                   </h2>
                   <p className="mt-1 text-xs text-neutral-500">
-                    물류 터미널 API 실시간 텔레메트리 연동
+                    {tracking.fromOrderOnly
+                      ? "주문의 배송 상태 기준이에요. 이동 이력은 아직 제공되지 않아요."
+                      : "물류 터미널 API 실시간 텔레메트리 연동"}
                     {syncedMinutes !== null &&
                       ` (마지막 갱신: ${syncedMinutes === 0 ? "방금" : `${syncedMinutes}분`} 전)`}
                   </p>
@@ -219,7 +256,12 @@ async function DeliveryContent({
               </div>
             </div>
 
-            <ol className="relative mt-10 grid grid-cols-5 gap-2">
+            <ol
+              className={cn(
+                "relative mt-10 grid gap-2",
+                tracking.steps.length === 4 ? "grid-cols-4" : "grid-cols-5"
+              )}
+            >
               {tracking.steps.map((step, index) => (
                 <li key={step.label} className="relative flex flex-col items-center text-center">
                   {index > 0 && (
@@ -281,7 +323,7 @@ async function DeliveryContent({
               ))}
             </ol>
 
-            <DeliveryHistory tracking={tracking} />
+            {!tracking.fromOrderOnly && <DeliveryHistory tracking={tracking} />}
           </OrderCard>
         </>
       )}

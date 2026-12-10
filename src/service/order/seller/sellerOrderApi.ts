@@ -1,4 +1,5 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type {
@@ -8,7 +9,7 @@ import type {
   SellerOrderRow,
   SellerRequest,
 } from "./sellerOrderPort";
-import { sellerChannelOf, sellerStageOf } from "./sellerOrderRules";
+import { sellerChannelOf } from "./sellerOrderRules";
 
 function base(shopUuid: string) {
   return `/api/v1/seller/shops/${encodeURIComponent(shopUuid)}/orders`;
@@ -18,7 +19,16 @@ function auth(accessToken: string | null) {
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
 }
 
-/** 화면 단계 → 백엔드 검색 조건 */
+/** 백엔드 LocalDateTime(오프셋 없음)은 한국 시간 */
+function iso(value: string) {
+  return /([zZ]|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}+09:00`;
+}
+
+function dated<T extends { orderedAt: string; paidAt: string | null }>(order: T): T {
+  return { ...order, orderedAt: iso(order.orderedAt), paidAt: order.paidAt && iso(order.paidAt) };
+}
+
+/** 화면 단계 → 백엔드 검색 조건 (발주 확인이 없어 결제완료·배송준비는 같은 조건) */
 function filterOf(stage: SellerOrderQuery["stage"]) {
   switch (stage) {
     case "PAID":
@@ -60,17 +70,16 @@ export const sellerOrderApi: SellerOrderPort = {
     if (!response.data) return response;
     // 채널·검색어는 백엔드 조건에 없어 받은 쪽 안에서만 거른다
     const keyword = query.keyword.trim().toLowerCase();
-    const content = response.data.content.filter(
-      (row) =>
-        (query.channel === "ALL" || sellerChannelOf(row) === query.channel) &&
-        (query.stage === "ALL" ||
-          query.stage !== "PREPARING" ||
-          sellerStageOf(row) === "PREPARING") &&
-        (!keyword ||
-          row.orderNumber.toLowerCase().includes(keyword) ||
-          row.receiverName.toLowerCase().includes(keyword) ||
-          row.items.some((item) => item.productName.toLowerCase().includes(keyword)))
-    );
+    const content = response.data.content
+      .map(dated)
+      .filter(
+        (row) =>
+          (query.channel === "ALL" || sellerChannelOf(row) === query.channel) &&
+          (!keyword ||
+            row.orderNumber.toLowerCase().includes(keyword) ||
+            row.receiverName.toLowerCase().includes(keyword) ||
+            row.items.some((item) => item.productName.toLowerCase().includes(keyword)))
+      );
     return { ...response, data: { ...response.data, content } };
   },
 
@@ -104,13 +113,12 @@ export const sellerOrderApi: SellerOrderPort = {
     };
   },
 
-  getOrder({ shopUuid, accessToken }, orderShopId) {
-    return gatewayClient.get<SellerOrderDetail>(
+  async getOrder({ shopUuid, accessToken }, orderShopId) {
+    const response = await gatewayClient.get<SellerOrderDetail>(
       `${base(shopUuid)}/${encodeURIComponent(orderShopId)}`,
-      {
-        headers: auth(accessToken),
-      }
+      { headers: auth(accessToken) }
     );
+    return response.data ? { ...response, data: dated(response.data) } : response;
   },
 
   async cancel({ shopUuid, accessToken }, orderShopId, reasonDetail) {
@@ -131,15 +139,7 @@ export const sellerOrderApi: SellerOrderPort = {
     return { ...response, data: null };
   },
 
-  /** (임시 경로) 발주 확인 */
-  async confirmOrders({ shopUuid, accessToken }, orderShopIds) {
-    const response = await gatewayClient.post(
-      `${base(shopUuid)}/confirm`,
-      { orderShopIds },
-      {
-        headers: auth(accessToken),
-      }
-    );
-    return { ...response, data: null };
+  async confirmOrders() {
+    return unsupported("발주 확인은 아직 지원하지 않아요. 송장을 등록하면 바로 배송중이 됩니다.");
   },
 };
