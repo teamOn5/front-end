@@ -39,7 +39,13 @@ async function MembersContent({
   const response = await adminMemberService().getMembers();
 
   if (!response.data) {
-    return <AdminLoadError title="회원 목록을 불러오지 못했어요" message={response.message} />;
+    return (
+      <AdminLoadError
+        title="회원 목록을 불러오지 못했어요"
+        message={response.message}
+        status={response.status}
+      />
+    );
   }
   const keyword = typeof q === "string" ? q : "";
   // 검색어가 바뀌면 목록 상태를 새로 시작한다

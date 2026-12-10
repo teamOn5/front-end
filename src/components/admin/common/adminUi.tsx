@@ -209,10 +209,21 @@ export function AdminPagination({ page, totalPages, onChange }: PaginationProps)
 }
 
 /** 불러오지 못했을 때 */
-export function AdminLoadError({ title, message }: { title: string; message: string }) {
+export function AdminLoadError({
+  title,
+  message,
+  status,
+}: {
+  title: string;
+  message: string;
+  /** 501 이면 오류가 아니라 미지원 */
+  status?: number;
+}) {
   return (
     <div className="flex min-h-[40vh] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-white/60 px-4 text-center">
-      <p className="text-sm font-semibold text-neutral">{title}</p>
+      <p className="text-sm font-semibold text-neutral">
+        {status === 501 ? "아직 지원하지 않는 기능이에요" : title}
+      </p>
       <p className="text-xs text-neutral-500">{message}</p>
     </div>
   );

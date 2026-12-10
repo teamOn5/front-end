@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { AdminIcon } from "@/components/admin/common/AdminIcon";
@@ -7,6 +8,7 @@ import {
   ADMIN_MOCK_NOTICE,
   AdminChip,
   AdminNoticeBar,
+  AdminPagination,
   adminCardClass,
   adminDangerButtonClass,
   adminOutlineButtonClass,
@@ -38,16 +40,31 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
   const [target, setTarget] = useState<AdminLiveStream | null>(null);
   const [reason, setReason] = useState<string>(FORCE_END_REASONS[0]);
   const [onlyReported, setOnlyReported] = useState(false);
+  const router = useRouter();
+  const moderation = monitor.moderation !== false;
+  const { paging } = monitor;
 
   const visible = onlyReported ? streams.filter((stream) => stream.reportCount > 0) : streams;
   const viewers = streams.reduce((sum, stream) => sum + stream.viewerCount, 0);
   const stats = [
-    { label: "송출 중 방송", value: `${streams.length}개`, icon: "signal" as const },
-    { label: "동시 시청자", value: `${formatCount(viewers)}명`, icon: "eye" as const },
-    { label: "대역폭", value: `${monitor.bandwidthGbps} Gbps`, icon: "server" as const },
+    {
+      label: "송출 중 방송",
+      value: `${paging?.totalElements ?? streams.length}개`,
+      icon: "signal" as const,
+    },
+    {
+      label: paging && paging.totalPages > 1 ? "동시 시청자 (이 쪽)" : "동시 시청자",
+      value: `${formatCount(viewers)}명`,
+      icon: "eye" as const,
+    },
+    {
+      label: "대역폭",
+      value: monitor.bandwidthGbps === null ? "미지원" : `${monitor.bandwidthGbps} Gbps`,
+      icon: "server" as const,
+    },
     {
       label: "미처리 신고",
-      value: `${reports.length}건`,
+      value: moderation ? `${reports.length}건` : "미지원",
       icon: "flag" as const,
       danger: reports.length > 0,
     },
@@ -94,7 +111,16 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
         ))}
       </dl>
 
-      <AdminNoticeBar notice={notice} />
+      <AdminNoticeBar
+        notice={
+          moderation
+            ? notice
+            : {
+                tone: "info",
+                text: "관리자용 라이브 API 가 없어 조회만 할 수 있어요. 경고·강제 종료·신고 처리는 지원하지 않아요.",
+              }
+        }
+      />
 
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
         <section aria-label="송출 중인 방송" className="flex flex-col gap-3">
@@ -103,15 +129,17 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
               <span className="size-2 rounded-full bg-danger" aria-hidden="true" />
               송출 중인 방송
             </h2>
-            <label className="flex items-center gap-2 text-xs text-neutral-700">
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={onlyReported}
-                onChange={(event) => setOnlyReported(event.target.checked)}
-              />
-              신고 들어온 방송만
-            </label>
+            {moderation && (
+              <label className="flex items-center gap-2 text-xs text-neutral-700">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={onlyReported}
+                  onChange={(event) => setOnlyReported(event.target.checked)}
+                />
+                신고 들어온 방송만
+              </label>
+            )}
           </div>
 
           {visible.length === 0 ? (
@@ -141,7 +169,7 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
                         {stream.status === "RUNNING" ? "LIVE" : "PAUSED"}
                       </span>
                       <span className="rounded bg-neutral/70 px-1.5 py-0.5 font-mono text-[10px] text-white">
-                        {stream.liveId}
+                        {stream.liveId.slice(0, 13)}
                       </span>
                     </div>
                     <span className="absolute right-2.5 bottom-2.5 flex items-center gap-1 rounded bg-neutral/70 px-1.5 py-0.5 text-[11px] text-white">
@@ -154,14 +182,17 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
                       {stream.title}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {stream.shopName} · {stream.category} ·{" "}
-                      {formatElapsed(stream.startedAt, now).replace(" 전", "")} 째
+                      {stream.shopName} · {stream.category}
+                      {stream.startedAt &&
+                        ` · ${formatElapsed(stream.startedAt, now).replace(" 전", "")} 째`}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
-                      <AdminChip tone={stream.health === "GOOD" ? "green" : "warning"}>
-                        {stream.health === "GOOD" ? "송출 안정" : "송출 불안정"} ·{" "}
-                        {stream.bitrateMbps} Mbps
-                      </AdminChip>
+                      {stream.health && (
+                        <AdminChip tone={stream.health === "GOOD" ? "green" : "warning"}>
+                          {stream.health === "GOOD" ? "송출 안정" : "송출 불안정"} ·{" "}
+                          {stream.bitrateMbps} Mbps
+                        </AdminChip>
+                      )}
                       {stream.reportCount > 0 && (
                         <AdminChip tone="danger" icon="flag">
                           신고 {stream.reportCount}
@@ -171,7 +202,9 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
                         <AdminChip tone="yellow">경고 표시됨</AdminChip>
                       )}
                     </div>
-                    <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
+                    <div
+                      className={cn("mt-auto grid grid-cols-2 gap-2 pt-2", !moderation && "hidden")}
+                    >
                       <button
                         type="button"
                         className={cn(adminOutlineButtonClass, "h-9 text-xs")}
@@ -198,6 +231,15 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
               ))}
             </ul>
           )}
+          {paging && (
+            <div className="flex justify-center">
+              <AdminPagination
+                page={paging.page}
+                totalPages={paging.totalPages}
+                onChange={(next) => router.push(`/admin/lives?page=${next + 1}`)}
+              />
+            </div>
+          )}
         </section>
 
         <section className={cn(adminCardClass, "h-fit p-5")} aria-label="신고 접수">
@@ -206,7 +248,9 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
             신고 접수
           </h2>
           {reports.length === 0 ? (
-            <p className="py-8 text-center text-xs text-neutral-500">미처리 신고가 없어요.</p>
+            <p className="py-8 text-center text-xs text-neutral-500">
+              {moderation ? "미처리 신고가 없어요." : "신고 조회는 아직 지원하지 않아요."}
+            </p>
           ) : (
             <ul className="mt-3 flex flex-col divide-y divide-line-soft">
               {reports.map((report) => (

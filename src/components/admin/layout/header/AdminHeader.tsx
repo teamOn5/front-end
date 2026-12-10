@@ -38,7 +38,7 @@ export function AdminHeader({ console: data }: { console: AdminConsole | null })
           </span>
         </div>
 
-        {data && (
+        {data?.status && (
           <div className="hidden xl:block">
             <AdminStatusPill console={data} />
           </div>
@@ -50,18 +50,20 @@ export function AdminHeader({ console: data }: { console: AdminConsole | null })
 
         {data && (
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-            <Link
-              href={adminLinks.home}
-              aria-label={`운영 알림 ${data.unreadAlerts}건`}
-              className="relative flex size-10 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-page hover:text-primary"
-            >
-              <AdminIcon name="bell" size={20} />
-              {data.unreadAlerts > 0 && (
-                <span className="absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
-                  {data.unreadAlerts}
-                </span>
-              )}
-            </Link>
+            {data.unreadAlerts !== null && (
+              <Link
+                href={adminLinks.home}
+                aria-label={`운영 알림 ${data.unreadAlerts}건`}
+                className="relative flex size-10 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-page hover:text-primary"
+              >
+                <AdminIcon name="bell" size={20} />
+                {data.unreadAlerts > 0 && (
+                  <span className="absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none font-bold text-white ring-2 ring-white">
+                    {data.unreadAlerts}
+                  </span>
+                )}
+              </Link>
+            )}
             <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
             <div className="flex items-center gap-2 rounded-full border border-line-soft bg-page py-1 pr-1 pl-1 sm:pr-4">
               <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
