@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { authLinks } from "@/config/auth/links";
+import { loginRequiredHref } from "@/config/auth/loginRequired";
 import { isAdminRole } from "@/lib/auth/authRules";
 import { readSession } from "@/lib/session";
 
@@ -14,7 +15,7 @@ import { readSession } from "@/lib/session";
 export async function AdminOnly({ children }: { children: ReactNode }) {
   const session = await readSession();
   if (!session?.accountUuid) {
-    redirect(`${authLinks.login}?callbackUrl=${encodeURIComponent(authLinks.admin)}`);
+    redirect(loginRequiredHref(authLinks.admin));
   }
   if (!isAdminRole(session.role)) redirect(authLinks.home);
   return children;

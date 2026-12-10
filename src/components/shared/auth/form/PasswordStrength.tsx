@@ -8,9 +8,10 @@ export function PasswordStrength({ password }: { password: string }) {
   const level = passwordStrength(password);
   const checks = passwordChecks(password);
   const items = [
-    { ok: checks.length, label: "10자 이상 20자 이하" },
+    { ok: checks.length, label: "8자 이상" },
     { ok: checks.mixedCase, label: "영문 대소문자 조합" },
     { ok: checks.digitSymbol, label: "숫자 및 특수기호 포함" },
+    { ok: checks.kindCount >= 3, label: "3종류 이상 조합" },
   ];
 
   return (

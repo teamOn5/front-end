@@ -8,12 +8,15 @@ import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { checkLoginIdAction } from "@/actions/auth/authActions";
 import { afterSignupHref, authLinks } from "@/config/auth/links";
 import { requiredTermsFor } from "@/config/auth/terms";
+import { NoticeDialog } from "@/components/shared/feedback/NoticeDialog";
+import { isServerTrouble } from "@/lib/api/apiErrors";
 import { signUpErrorFor, unpackAuthError } from "@/lib/auth/authErrors";
 import {
   AUTH_LIMITS,
   emailProblem,
   formatPhone,
   loginIdProblem,
+  nicknameProblem,
   passwordProblem,
   passwordStrength,
   phoneProblem,
@@ -105,6 +108,8 @@ export function SignupForm({ role }: { role: SignUpRole }) {
 
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState("");
+  // 서버 · 연결 문제는 오류 창으로 알린다
+  const [serverError, setServerError] = useState("");
   const [idCheck, setIdCheck] = useState<{
     id: string;
     tone: "success" | "error" | "hint";
@@ -152,7 +157,7 @@ export function SignupForm({ role }: { role: SignUpRole }) {
     if (!passwordConfirm) next.passwordConfirm = "비밀번호를 한 번 더 입력해 주세요.";
     else if (passwordConfirm !== password) next.passwordConfirm = "비밀번호가 일치하지 않아요.";
     if (!displayName.trim()) next.displayName = "이름을 입력해 주세요.";
-    if (!nickname.trim()) next.nickname = "닉네임을 입력해 주세요.";
+    next.nickname = nicknameProblem(nickname.trim()) ?? undefined;
     next.contact = phoneProblem(contact) ?? undefined;
     if (!terms.every((term) => termsState.agreed[term.id]))
       next.terms = "필수 약관에 모두 동의해 주세요.";
@@ -192,9 +197,10 @@ export function SignupForm({ role }: { role: SignUpRole }) {
     });
 
     if (!result || result.error) {
-      const { code, message } = unpackAuthError(result?.error);
-      const mapped = signUpErrorFor(code, message);
-      if (mapped.field === "form") setFormError(mapped.message);
+      const { code, message, field } = unpackAuthError(result?.error);
+      const mapped = signUpErrorFor(code, message, field);
+      if (isServerTrouble(code)) setServerError(mapped.message);
+      else if (mapped.field === "form") setFormError(mapped.message);
       else {
         const fieldErrors = { [mapped.field]: mapped.message } as Errors;
         setErrors(fieldErrors);
@@ -225,7 +231,9 @@ export function SignupForm({ role }: { role: SignUpRole }) {
 
   return (
     <>
+      {/* method="post": 화면 스크립트가 아직 안 붙었을 때(느린 연결 · 개발 서버 차단) 브라우저가 폼을 그냥 보내도 아이디·비밀번호가 주소창(?password=…)에 남지 않게 */}
       <form
+        method="post"
         onSubmit={handleSubmit}
         noValidate
         className="rounded-[24px] border border-neutral-200 bg-white px-5 py-8 shadow-[0_1px_3px_rgba(27,36,32,0.05)] sm:rounded-[28px] sm:px-10 sm:py-11"
@@ -330,12 +338,12 @@ export function SignupForm({ role }: { role: SignUpRole }) {
               id="signup-password"
               autoComplete="new-password"
               value={password}
-              maxLength={AUTH_LIMITS.passwordMax}
+              maxLength={AUTH_LIMITS.passwordMaxBytes}
               onChange={(event) => {
                 setPassword(event.target.value);
                 clearError("password");
               }}
-              placeholder="영문, 숫자, 특수문자 조합 10~20자"
+              placeholder="대소문자·숫자·특수문자 중 3종류 이상, 8자 이상"
               aria-invalid={Boolean(errors.password)}
             />
             {errors.password ? (
@@ -357,7 +365,7 @@ export function SignupForm({ role }: { role: SignUpRole }) {
                 />
                 {password
                   ? `보안 강도: ${STRENGTH_LABELS[strength]}`
-                  : "보안 강도: 10자 이상, 대소문자/숫자/특수기호 3종 이상 조합"}
+                  : "보안 강도: 8자 이상, 대소문자/숫자/특수기호 3종 이상 조합"}
               </p>
             )}
           </div>
@@ -381,7 +389,7 @@ export function SignupForm({ role }: { role: SignUpRole }) {
               type="password"
               autoComplete="new-password"
               value={passwordConfirm}
-              maxLength={AUTH_LIMITS.passwordMax}
+              maxLength={AUTH_LIMITS.passwordMaxBytes}
               onChange={(event) => {
                 setPasswordConfirm(event.target.value);
                 clearError("passwordConfirm");
@@ -435,7 +443,7 @@ export function SignupForm({ role }: { role: SignUpRole }) {
               className={inputClass}
             />
             <FieldMessage tone={errors.nickname ? "error" : "hint"}>
-              {errors.nickname ?? "라이브 채팅과 리뷰에 표시되는 이름이에요."}
+              {errors.nickname ?? "한글·영문·숫자·_ 2~20자. 라이브 채팅과 리뷰에 표시돼요."}
             </FieldMessage>
           </div>
 
@@ -516,6 +524,13 @@ export function SignupForm({ role }: { role: SignUpRole }) {
         </p>
       </form>
 
+      <NoticeDialog
+        open={Boolean(serverError)}
+        onClose={() => setServerError("")}
+        tone="error"
+        title="회원가입을 완료하지 못했어요"
+        message={serverError}
+      />
       {complete && (
         <SignupCompleteModal
           info={complete}

@@ -17,6 +17,7 @@ import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
 import { MypageImage } from "@/components/user/mypage/common/MypageImage";
 import { buttonClass, inputClass, MypageCard } from "@/components/user/mypage/common/mypageUi";
 import { checkMediaFile } from "@/lib/media/uploadMedia";
+import { passwordChecks } from "@/lib/auth/authRules";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/count";
 import { formatDot, formatPhoneInput } from "@/lib/user/mypageFormat";
@@ -232,14 +233,14 @@ function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
           <label htmlFor="mypage-nickname" className="text-neutral">
             닉네임
           </label>
-          <span className="font-mono text-xs text-neutral-700">{nickname.length}/10자</span>
+          <span className="font-mono text-xs text-neutral-700">{nickname.length}/20자</span>
         </div>
         <div className="mt-2 flex gap-2">
           <input
             id="mypage-nickname"
             value={nickname}
             onChange={(event) => {
-              setNickname(event.target.value.slice(0, 10));
+              setNickname(event.target.value.slice(0, 20));
               setNicknameMessage(null);
             }}
             className={inputClass}
@@ -258,7 +259,7 @@ function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
             <Notice message={nicknameMessage} />
           </div>
         )}
-        <p className="mt-2 text-xs text-neutral-700">한글/영문/숫자 2~10자 이내, 특수문자 불가</p>
+        <p className="mt-2 text-xs text-neutral-700">한글/영문/숫자/_ 2~20자 이내</p>
       </div>
 
       <div className="mt-auto pt-8">
@@ -524,14 +525,15 @@ function ContactSection({ profile }: { profile: MyAccountProfile }) {
 // ───────── 비밀번호 ─────────
 
 const PASSWORD_RULES = [
-  { label: "10~20자 이내", test: (value: string) => value.length >= 10 && value.length <= 20 },
+  // auth-service 비밀번호 규칙 (8자 이상 · 공백 X · 4종류 중 3종류 이상)
+  { label: "8자 이상", test: (value: string) => passwordChecks(value).length },
   {
-    label: "영문 대/소문자 포함",
-    test: (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value),
+    label: "공백 없음",
+    test: (value: string) => value.length > 0 && passwordChecks(value).noSpace,
   },
   {
-    label: "숫자 및 특수문자 조합",
-    test: (value: string) => /\d/.test(value) && /[^A-Za-z0-9]/.test(value),
+    label: "대/소문자·숫자·특수문자 중 3종류 이상",
+    test: (value: string) => passwordChecks(value).kindCount >= 3,
   },
 ];
 

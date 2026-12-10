@@ -83,4 +83,26 @@ export const authMock: AuthPort = {
     const available = !mockAccounts.some((item) => item.loginId === loginId);
     return mockOk({ loginId, available });
   },
+
+  async issueOtp(request) {
+    if (!mockAccounts.some((item) => item.accountUuid === request.accountUuid)) {
+      return mockFail(404, "AUTH4041", "계정을 찾을 수 없습니다.");
+    }
+    return mockOk(null);
+  },
+
+  async verifyOtp(request) {
+    if (request.code !== MOCK_EMAIL_CODE) {
+      return mockFail(400, "AUTH4001", "인증 코드가 올바르지 않습니다.");
+    }
+    return mockOk({ accountUuid: request.accountUuid, purpose: request.purpose });
+  },
+
+  async oauthLogin() {
+    return mockFail(
+      501,
+      "CLIENT5010",
+      "간편 로그인은 아직 준비 중이에요. 아이디로 로그인해 주세요."
+    );
+  },
 };

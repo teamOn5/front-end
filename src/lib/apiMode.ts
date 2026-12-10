@@ -7,3 +7,11 @@ export type ApiMode = "mock" | "api";
 export function apiMode(): ApiMode {
   return process.env.API_MODE === "api" ? "api" : "mock";
 }
+
+/**
+ * 회원(로그인 · 가입 · 계정 찾기 · 내 프로필 · 비밀번호) 쪽만 따로 고르는 값.
+ * AUTH_API_MODE=api 면 다른 화면이 가짜 데이터여도 회원 쪽은 진짜 백엔드(게이트웨이)로 보낸다.
+ */
+export function authApiMode(): ApiMode {
+  return process.env.AUTH_API_MODE === "api" ? "api" : apiMode();
+}

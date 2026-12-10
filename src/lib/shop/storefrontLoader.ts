@@ -28,7 +28,7 @@ export const loadStorefrontViewer = cache(
     if (!viewer) return { viewer: null, name: null, subscribed: false };
     const [subscription, profile] = await Promise.all([
       shopSubscriptionService().getMySubscription(viewer, shopUuid),
-      profileService().getMyProfile(viewer.accountUuid),
+      profileService().getMyProfile(viewer.accountUuid, viewer.accessToken),
     ]);
     return {
       viewer,

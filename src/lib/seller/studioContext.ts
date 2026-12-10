@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
+import { loginRequiredHref } from "@/config/auth/loginRequired";
 import { apiMode } from "@/lib/apiMode";
 import { readSession } from "@/lib/session";
 import { MOCK_SELLER_ACCOUNT_UUID } from "@/service/profile/profileData";
@@ -33,10 +34,10 @@ export const getStudioContext = cache(async (shopUuid: string): Promise<StudioCo
   const session = await readSession();
   const accountUuid =
     session?.accountUuid ?? (apiMode() === "mock" ? MOCK_SELLER_ACCOUNT_UUID : null);
-  if (!accountUuid) redirect("/login");
+  if (!accountUuid) redirect(loginRequiredHref(`/studio/${shopUuid}`, { seller: true }));
 
   const [profile, shops, notification, hub] = await Promise.all([
-    profileService().getMyProfile(accountUuid),
+    profileService().getMyProfile(accountUuid, session?.accessToken),
     shopService().getMyShops(accountUuid),
     notificationService().getSummary(accountUuid),
     liveService().getBroadcastHubStatus(),

@@ -1,4 +1,4 @@
-import { apiMode } from "@/lib/apiMode";
+import { authApiMode } from "@/lib/apiMode";
 
 import { meProfileApi } from "./meProfileApi";
 import { meProfileMock } from "./meProfileMock";
@@ -13,13 +13,15 @@ const READY = {
   nickname: false,
   contact: false,
   email: false,
-  password: false,
+  /** auth-service PATCH /api/v1/auth/password */
+  password: true,
   withdraw: false,
   recentViews: false,
 };
 
 export function meProfileService(): MeProfilePort {
-  if (apiMode() !== "api") return meProfileMock;
+  // 내 프로필 · 비밀번호는 회원 쪽이라 AUTH_API_MODE=api 여도 진짜를 쓴다
+  if (authApiMode() !== "api") return meProfileMock;
   const pick = <K extends keyof MeProfilePort>(key: K, ready: boolean): MeProfilePort[K] =>
     ready ? meProfileApi[key] : meProfileMock[key];
   return {

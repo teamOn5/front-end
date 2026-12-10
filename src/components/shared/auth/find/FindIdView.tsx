@@ -30,13 +30,23 @@ const roleLabel = {
 } as const;
 const providerLabel = { KAKAO: "카카오 간편연동", GOOGLE: "구글 간편연동" } as const;
 
+/** ISO 시각(UTC) → 한국 날짜 2024.03.15 */
 function formatDate(value: string) {
-  return value.replaceAll("-", ".");
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.replaceAll("-", ".");
+  const parts = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${pick("year")}.${pick("month")}.${pick("day")}`;
 }
 
 /**
  * 아이디 찾기 (STEP 01 이메일 인증 → STEP 02 조회 결과).
- * (임시) 백엔드 API 가 없어 가짜 모드에서만 결과가 나온다.
+ * auth-service: POST /api/v1/auth/find-id/email-code → POST /api/v1/auth/find-id
  */
 export function FindIdView({ initialRole }: { initialRole: SignUpRole }) {
   const [accountType, setAccountType] = useState<SignUpRole>(initialRole);
@@ -287,10 +297,12 @@ export function FindIdView({ initialRole }: { initialRole: SignUpRole }) {
                     가입일자:{" "}
                     <b className="ml-1 font-medium text-neutral">{formatDate(account.joinedAt)}</b>
                   </span>
-                  <span>
-                    회원등급:{" "}
-                    <b className="ml-1 font-medium text-neutral">{roleLabel[account.role]}</b>
-                  </span>
+                  {account.role && (
+                    <span>
+                      회원등급:{" "}
+                      <b className="ml-1 font-medium text-neutral">{roleLabel[account.role]}</b>
+                    </span>
+                  )}
                 </div>
               </li>
             ))}

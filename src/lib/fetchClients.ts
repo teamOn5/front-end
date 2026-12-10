@@ -89,6 +89,12 @@ export function createFetchClient(baseUrl: string) {
       const parsed: unknown = await response.json().catch(() => undefined);
       if (isApiBody<T>(parsed)) return parsed;
       if (!response.ok) {
+        // 공통 모양이 아닌 오류 본문({code, message})도 코드 · 문구는 살린다
+        const loose = parsed as { code?: unknown; message?: unknown } | undefined;
+        if (typeof loose?.code === "string") {
+          const message = typeof loose.message === "string" ? loose.message : "";
+          return failure(response.status, loose.code, message || "요청에 실패했습니다.");
+        }
         return failure(response.status, "CLIENT4000", "요청에 실패했습니다.");
       }
       return {

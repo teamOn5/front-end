@@ -14,7 +14,10 @@ import { authOptions } from "@/lib/authOptions";
 export async function readSession(): Promise<Session | null> {
   await connection();
   try {
-    return await getServerSession(authOptions);
+    const session = await getServerSession(authOptions);
+    // refresh 토큰까지 만료 · 폐기됐으면 로그인 전으로 본다 (다시 로그인해야 한다)
+    if (session?.error === "RefreshTokenError" || (session && !session.accessToken)) return null;
+    return session;
   } catch (error) {
     unstable_rethrow(error);
     console.error("[session] 세션을 읽지 못해 로그인 전으로 처리합니다.", error);

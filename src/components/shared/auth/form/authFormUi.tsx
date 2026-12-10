@@ -101,18 +101,28 @@ export function CheckBox({
   children,
   className,
   size = "md",
+  disabled = false,
 }: {
   checked: boolean;
+  /** 바꿀 수 없는 안내용 체크 (예: 백엔드가 항상 적용하는 정책) */
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
   children: ReactNode;
   className?: string;
   size?: "sm" | "md";
 }) {
   return (
-    <label className={cn("flex min-h-9 cursor-pointer items-center gap-2 select-none", className)}>
+    <label
+      className={cn(
+        "flex min-h-9 items-center gap-2 select-none",
+        disabled ? "cursor-default" : "cursor-pointer",
+        className
+      )}
+    >
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
         className="peer sr-only"
       />

@@ -5,6 +5,9 @@ import { gatewayOrigin } from "./src/config/apiuri";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // 개발 서버를 localhost 말고 내부망 IP(예: http://192.168.10.109:3000, 휴대폰 확인용)로 열 때
+  // 화면 스크립트가 막히지 않게 허용한다. 막히면 로그인 버튼이 동작하지 않는다. (개발 모드에서만 쓰인다)
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   partialPrefetching: true,
   images: {
     // 백엔드 응답의 이미지 URL(S3)을 next/image 로 보여 주기 위해 허용

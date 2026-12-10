@@ -15,7 +15,7 @@ export async function UserHeaderData() {
   if (!user) return <UserHeader viewer={null} />;
 
   const [profile, notification, cart] = await Promise.all([
-    profileService().getMyProfile(user.accountUuid),
+    profileService().getMyProfile(user.accountUuid, user.accessToken),
     myNotificationService().getSummary(user),
     cartService().getSummary(user.accountUuid),
   ]);

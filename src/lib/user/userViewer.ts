@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { loginRequiredHref } from "@/config/auth/loginRequired";
 import { readSession } from "@/lib/session";
 import { MOCK_USER_ACCOUNT_UUID } from "@/service/profile/profileData";
 
@@ -27,9 +28,12 @@ export async function readUserViewer(): Promise<UserViewer | null> {
   return null;
 }
 
-/** 마이페이지 화면용. 로그인 전이면 로그인 화면으로 보낸다 (돌아올 주소 포함) */
+/**
+ * 회원 전용 화면용. 로그인 전이면 로그인 화면으로 보낸다 (돌아올 주소 포함).
+ * 로그인 화면에는 "로그인이 필요합니다 / ○○ 기능은 로그인 후 이용하실 수 있습니다" 창이 뜬다.
+ */
 export async function requireUserViewer(callbackPath: string): Promise<UserViewer> {
   const viewer = await readUserViewer();
-  if (!viewer) redirect(`/login?callbackUrl=${encodeURIComponent(callbackPath)}`);
+  if (!viewer) redirect(loginRequiredHref(callbackPath));
   return viewer;
 }
