@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { loginRequiredHref } from "@/config/auth/loginRequired";
-import { apiMode } from "@/lib/apiMode";
+import { shopApiMode } from "@/lib/apiMode";
 import { readSession } from "@/lib/session";
 import { notificationService } from "@/service/notification";
 import { MOCK_SELLER_ACCOUNT_UUID } from "@/service/profile/profileData";
@@ -18,18 +18,18 @@ export type StudioHubContext = {
 
 /**
  * 쇼핑몰을 고르기 전 화면(내 쇼핑몰 관리 · 새 쇼핑몰 생성) 공통 데이터.
- * - 가짜 데이터 모드(API_MODE=mock)에서는 로그인 없이 가짜 판매자로 보여 준다.
+ * - 쇼핑몰이 가짜 데이터 모드(SHOP_API_MODE·API_MODE=mock)일 때는 로그인 없이 가짜 판매자로 보여 준다.
  * - React cache 로 한 요청 안에서는 한 번만 읽는다.
  */
 export const getStudioHubContext = cache(async (): Promise<StudioHubContext> => {
   const session = await readSession();
   const accountUuid =
-    session?.accountUuid ?? (apiMode() === "mock" ? MOCK_SELLER_ACCOUNT_UUID : null);
+    session?.accountUuid ?? (shopApiMode() === "mock" ? MOCK_SELLER_ACCOUNT_UUID : null);
   if (!accountUuid) redirect(loginRequiredHref("/studio", { seller: true }));
 
   const [profile, shops, notification] = await Promise.all([
     profileService().getMyProfile(accountUuid, session?.accessToken),
-    shopService().getMyShops(accountUuid),
+    shopService().getMyShops(accountUuid, session?.accessToken),
     notificationService().getSummary(accountUuid),
   ]);
 

@@ -83,6 +83,20 @@ export const storefrontMock: StorefrontPort = {
     });
   },
 
+  async getNotice(shopUuid, noticeUuid) {
+    const notice = await shopNoticeMock.getNotice({ shopUuid, accessToken: null }, noticeUuid);
+    if (!notice.data || !isPublic(notice.data, Date.now())) {
+      return {
+        ...notice,
+        status: 404,
+        code: "SHOP4044",
+        message: "공지를 찾을 수 없습니다.",
+        data: null,
+      };
+    }
+    return mockOk(toStorefrontNotice(notice.data));
+  },
+
   async getInfo(shopUuid) {
     const settings = await studioSettings(shopUuid);
     if (!settings) {

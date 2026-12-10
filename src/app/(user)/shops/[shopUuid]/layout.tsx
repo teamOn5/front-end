@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { LoginGate } from "@/components/shared/feedback/LoginGate";
 import { ShopHero, ShopHeroSkeleton } from "@/components/user/shop/layout/ShopHero";
 import { loadStorefrontShop, loadStorefrontViewer } from "@/lib/shop/storefrontLoader";
 
@@ -29,6 +30,15 @@ async function ShopHeroData({ params }: Pick<LayoutProps<"/shops/[shopUuid]">, "
     loadStorefrontShop(shopUuid),
     loadStorefrontViewer(shopUuid),
   ]);
+  // 게이트웨이는 쇼핑몰 조회를 로그인한 사람에게만 연다 (백엔드 정책) → 비회원이면 안내 창
+  if (shop.status === 401) {
+    return (
+      <>
+        <ShopHeroSkeleton />
+        <LoginGate feature="쇼핑몰 둘러보기" callbackPath={`/shops/${shopUuid}`} />
+      </>
+    );
+  }
   // 승인 대기·정지 쇼핑몰은 백엔드가 "없는 쇼핑몰"(404)로 응답한다
   if (shop.status === 404) notFound();
   if (!shop.data) {

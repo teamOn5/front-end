@@ -229,7 +229,7 @@ export function LiveUpcomingSection({ initial }: { initial: UpcomingLive[] | nul
               <span className="mt-3 block text-[11px] font-medium text-secondary">
                 {live.shopName}
               </span>
-              <span className="mt-0.5 line-clamp-2 block text-base font-semibold text-neutral">
+              <span className="mt-0.5 line-clamp-2 block min-h-[2lh] text-base font-semibold text-neutral">
                 {live.title}
               </span>
               <span className="mt-2 flex items-center justify-between text-[11px] text-neutral-500">

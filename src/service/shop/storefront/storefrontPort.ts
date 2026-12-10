@@ -87,4 +87,6 @@ export interface StorefrontPort {
     size: number
   ): Promise<ApiResponse<PageResult<StorefrontNotice>>>;
   getInfo(shopUuid: string): Promise<ApiResponse<StorefrontInfo>>;
+  /** 공지 하나 (GET /api/v1/shop/{shopUuid}/notices/{noticeUuid}) */
+  getNotice(shopUuid: string, noticeUuid: string): Promise<ApiResponse<StorefrontNotice>>;
 }

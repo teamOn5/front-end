@@ -19,7 +19,8 @@ export type LiveCategoryCode = (typeof LIVE_CATEGORIES)[number]["code"];
 export type LiveListScope = "ALL" | "RESERVED" | "RECENT";
 /** LIVE = 방송 중, WAITING = 방송 대기, ENDED = 방송 종료 */
 export type LiveListStatus = "LIVE" | "WAITING" | "ENDED";
-export type LiveListSort = "LATEST" | "SCHEDULED";
+/** LATEST = 최신순, POPULAR = 인기순(시청자 수). live-service 에는 아직 POPULAR 가 없다 → liveListApi 참고 */
+export type LiveListSort = "LATEST" | "POPULAR";
 
 export type LiveListQuery = {
   scope: LiveListScope;

@@ -1,11 +1,14 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { apiMode } from "@/lib/apiMode";
+
+import { categoryApi } from "./categoryApi";
 import { categoryMock } from "./categoryMock";
 import type { Category, CategoryPort } from "./categoryPort";
 
-/** API_MODE 에 맞는 구현. 진짜 구현(categoryApi.ts)이 생기면 apiMode() 로 고른다. */
+/** API_MODE 에 맞는 구현 (category-service, 게이트웨이 경유) */
 export function categoryService(): CategoryPort {
-  return categoryMock;
+  return apiMode() === "api" ? categoryApi : categoryMock;
 }
 
 /** 카테고리는 자주 안 바뀌어서 캐시해 둔다. 바뀌면 updateTag("categories"). */

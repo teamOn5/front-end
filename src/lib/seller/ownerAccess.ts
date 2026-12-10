@@ -1,4 +1,4 @@
-import { apiMode } from "@/lib/apiMode";
+import { shopApiMode } from "@/lib/apiMode";
 import { getStudioContext } from "@/lib/seller/studioContext";
 
 export type OwnerAccess =
@@ -14,7 +14,7 @@ export async function requireOwner(shopUuid: string): Promise<OwnerAccess> {
   if (context.shop.role !== "OWNER") {
     return { ok: false, message: "오너만 할 수 있는 작업이에요." };
   }
-  if (apiMode() === "api" && !context.accessToken) {
+  if (shopApiMode() === "api" && !context.accessToken) {
     return { ok: false, message: "로그인이 필요해요." };
   }
   return { ok: true, shopUuid, accessToken: context.accessToken };
@@ -30,7 +30,7 @@ export type ShopMemberAccess =
  */
 export async function requireShopMember(shopUuid: string): Promise<ShopMemberAccess> {
   const context = await getStudioContext(shopUuid);
-  if (apiMode() === "api" && !context.accessToken) {
+  if (shopApiMode() === "api" && !context.accessToken) {
     return { ok: false, message: "로그인이 필요해요." };
   }
   return { ok: true, shopUuid, accessToken: context.accessToken, role: context.shop.role };

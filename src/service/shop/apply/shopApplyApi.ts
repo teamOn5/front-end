@@ -4,6 +4,7 @@ import { shopApplyMock } from "./shopApplyMock";
 import type {
   InvitationAcceptResult,
   ShopApplyPort,
+  ShopApplyRequest,
   ShopApplyResult,
   ShopUrlAvailability,
 } from "./shopApplyPort";
@@ -11,13 +12,34 @@ import type {
 const auth = (accessToken: string | null) =>
   accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
 
+/** shop-service ShopCreateRequest (서류 파일 이름이 화면 쪽과 다르다. 카테고리는 받지 않는다) */
+function toCreateRequest(request: ShopApplyRequest) {
+  const blankToNull = (value: string) => (value.trim() ? value.trim() : null);
+  return {
+    shopName: request.shopName.trim(),
+    shopUrl: request.shopUrl.trim(),
+    shopDescription: blankToNull(request.shopDescription),
+    customerServicePhone: blankToNull(request.customerServicePhone),
+    customerServiceEmail: blankToNull(request.customerServiceEmail),
+    shopAddress: blankToNull(request.shopAddress),
+    logoMediaId: request.logoMediaId,
+    bannerMediaId: request.bannerMediaId,
+    businessNumber: request.businessNumber.trim(),
+    businessName: request.businessName.trim(),
+    representativeName: request.representativeName.trim(),
+    businessAddress: request.businessAddress.trim(),
+    ecommerceLicenseNumber: blankToNull(request.ecommerceLicenseNumber),
+    businessCertificateMediaId: request.businessLicenseMediaId,
+    salesLicenseMediaId: request.ecommerceLicenseMediaId,
+  };
+}
+
 /**
- * 진짜 shop-service (주소는 API 명세 그대로)
- * - SHOP-02 POST /api/v1/seller/shops
- * - SHOP-03 GET  /api/v1/seller/shops/url-availability?shop_url=
- * - SHOP-05 POST /api/v1/seller/shops/invitations/accept
- * 아직 백엔드에 없는 API 라 응답 모양은 명세가 나오면 맞춘다.
- * 카테고리 선택지는 category-service 연동 전까지 가짜 목록.
+ * 진짜 shop-service (SellerShopsController)
+ * - POST /api/v1/seller/shops                                   개설 신청 → 승인 대기(PENDING)
+ * - GET  /api/v1/seller/shops/url-availability?shop_url=         URL 중복 확인 → { shopUrl, available }
+ * - POST /api/v1/seller/shops/invitations/accept                 직원 초대코드 수락
+ * 카테고리 선택지는 category-service 연동 전까지 가짜 목록 (개설 신청에는 보내지 않는다).
  */
 export const shopApplyApi: ShopApplyPort = {
   getCategoryOptions: () => shopApplyMock.getCategoryOptions(),
@@ -34,10 +56,15 @@ export const shopApplyApi: ShopApplyPort = {
     return { ...response, data: { shopUrl, available } };
   },
 
-  applyShop(request, accessToken) {
-    return gatewayClient.post<ShopApplyResult>("/api/v1/seller/shops", request, {
-      headers: auth(accessToken),
-    });
+  async applyShop(request, accessToken) {
+    const response = await gatewayClient.post<ShopApplyResult & { invitationCode?: string }>(
+      "/api/v1/seller/shops",
+      toCreateRequest(request),
+      { headers: auth(accessToken) }
+    );
+    if (!response.data) return { ...response, data: null };
+    const { shopUuid, shopName, shopStatus } = response.data;
+    return { ...response, data: { shopUuid, shopName, shopStatus } };
   },
 
   acceptInvitation(invitationCode, accessToken) {

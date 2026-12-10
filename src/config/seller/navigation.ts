@@ -23,6 +23,7 @@ export const sellerOperatingMenu: SellerMenuItem[] = [
   { label: "쿠폰 및 프로모션", path: "/coupons", icon: "ticket" },
   { label: "고객 문의 및 리뷰", path: "/inquiries", icon: "messages" },
   { label: "공지사항 관리", path: "/notices", icon: "megaphone" },
+  { label: "구독자 관리", path: "/subscribers", icon: "heart" },
 ];
 
 /** 오너 전용 메뉴 (직원에게는 안 보이고, 주소로 들어와도 막힌다) */

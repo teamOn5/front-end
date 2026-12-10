@@ -110,4 +110,9 @@ export const shopNoticeMock: ShopNoticePort = {
     list.splice(index, 1);
     return mockOk(null);
   },
+
+  async getNotice({ shopUuid }, noticeUuid) {
+    const notice = noticesOf(shopUuid).find((item) => item.noticeUuid === noticeUuid);
+    return notice ? mockOk(structuredClone(notice)) : notFound();
+  },
 };

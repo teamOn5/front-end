@@ -11,6 +11,8 @@ import type { ApiResponse } from "@/types/response/apiResponse";
  * - PATCH /operating-status    영업 / 휴업 전환
  * - GET   /business-info       사업자 정보       → ShopBusinessInfo
  * - POST  /business-info/verification-requests  사업자 인증 요청
+ * - PATCH /business-info       사업자 정보 수정 (SHOP-06)
+ * - GET   /customer-service    고객센터 정보 조회 (SHOP-10)
  * - PATCH /customer-service    고객센터 전화·이메일 수정
  *
  * 로고·배너 (프론트가 먼저 정한 약속. 백엔드가 이대로 맞추면 프론트는 고칠 게 없다)
@@ -116,6 +118,22 @@ export type ShopUpdateBody = {
 /** PATCH 에서 "이미지 지우기" 를 뜻하는 값 */
 export const CLEAR_MEDIA_ID = "";
 
+/** PATCH 사업자 정보 (shop-service ShopBusinessInfoUpdateRequest). 파일 mediaId: null = 그대로, "" = 지우기 */
+export type ShopBusinessInfoBody = {
+  businessNumber: string;
+  businessName: string;
+  representativeName: string;
+  businessAddress: string;
+  ecommerceLicenseNumber: string | null;
+  businessCertificateMediaId: string | null;
+  salesLicenseMediaId: string | null;
+};
+
+export type ShopCustomerService = Pick<
+  ShopProfile,
+  "customerServicePhone" | "customerServiceEmail"
+>;
+
 export type ShopCustomerServiceBody = {
   customerServicePhone?: string;
   customerServiceEmail?: string;
@@ -142,6 +160,11 @@ export interface ShopSettingsPort {
     body: ShopCustomerServiceBody
   ): Promise<ApiResponse<Pick<ShopProfile, "customerServicePhone" | "customerServiceEmail">>>;
   requestVerification(request: ShopSettingsRequest): Promise<ApiResponse<ShopBusinessInfo>>;
+  updateBusinessInfo(
+    request: ShopSettingsRequest,
+    body: ShopBusinessInfoBody
+  ): Promise<ApiResponse<ShopBusinessInfo>>;
+  getCustomerService(request: ShopSettingsRequest): Promise<ApiResponse<ShopCustomerService>>;
   /** (임시) 백엔드 없음 → 가짜 저장소 */
   saveExtras(
     request: ShopSettingsRequest,
