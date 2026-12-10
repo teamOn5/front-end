@@ -13,6 +13,9 @@ export async function GET(request: NextRequest) {
   const viewer = await readUserViewer();
   if (viewer && paymentId) await paymentService().fail(viewer, paymentId, code, message);
   return NextResponse.redirect(
-    new URL(`/checkout/fail?paymentId=${encodeURIComponent(paymentId)}`, url.origin)
+    new URL(
+      `/checkout/fail?paymentId=${encodeURIComponent(paymentId)}&code=${encodeURIComponent(code)}`,
+      url.origin
+    )
   );
 }

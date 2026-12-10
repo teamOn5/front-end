@@ -1,5 +1,23 @@
 import type { MyOrderDetail, MyOrderTab } from "@/service/order/my/myOrderPort";
 
+/** 백엔드 PaymentStatus + 주문 상태 → 결제 상태 문구 */
+export function paymentStatusLabel(
+  payment: { status: string; canceledAmount: number },
+  orderStatus?: MyOrderDetail["status"]
+) {
+  if (orderStatus === "CANCEL_REQUESTED" && payment.status === "APPROVED") return "환불 처리중";
+  const labels: Record<string, string> = {
+    READY: "결제 대기",
+    PROCESSING: "결제 확인 중",
+    APPROVED: "결제 완료",
+    FAILED: "결제 실패",
+    EXPIRED: "결제 시간 만료",
+    PARTIALLY_CANCELED: "부분 환불",
+    CANCELED: payment.canceledAmount > 0 ? "환불 완료" : "결제 취소",
+  };
+  return labels[payment.status] ?? payment.status;
+}
+
 /** 주문 카드 상태 배지 */
 export const ORDER_TAB_BADGE: Record<
   Exclude<MyOrderTab, "ALL">,
@@ -39,7 +57,7 @@ export function orderStatusLabel(order: MyOrderDetail) {
     case "PARTIALLY_CANCELED":
       return "부분 취소 완료";
     case "CANCELED":
-      return "주문 취소 · 환불 완료";
+      return order.paidAt ? "주문 취소 · 환불 완료" : "주문 취소";
     case "COMPLETED":
       return "구매 확정";
   }

@@ -18,7 +18,9 @@ import {
   ProductThumb,
   signed,
 } from "@/components/user/order/orderUi";
+import { paymentStatusLabel } from "@/components/user/order/orderStatus";
 import { orderRoutes } from "@/config/user/orderNavigation";
+import { apiMode } from "@/lib/apiMode";
 import { formatPrice } from "@/lib/money";
 import { currentTime, formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
@@ -31,6 +33,27 @@ export const metadata: Metadata = {
 
 /** 결제 대기 유지 시간 */
 const HOLD_MS = 24 * 60 * 60 * 1000;
+
+/** api 모드: 결제 상태별 안내 (백엔드 규칙: 실패·만료는 주문 자동 취소, 대기는 15분) */
+const STATE_COPY: Record<string, { title: string; body: string }> = {
+  READY: {
+    title: "결제가 완료되지 않았습니다",
+    body: "결제 대기 시간 안에 결제되지 않으면 주문이 자동으로 취소됩니다.",
+  },
+  FAILED: {
+    title: "결제 승인에 실패하였습니다",
+    body: "이 주문은 자동으로 취소됩니다. 상품을 다시 주문해 주세요.",
+  },
+  EXPIRED: {
+    title: "결제 시간이 만료되었습니다",
+    body: "이 주문은 자동으로 취소됩니다. 상품을 다시 주문해 주세요.",
+  },
+  CANCELED: { title: "취소된 결제입니다", body: "주문 상세에서 처리 상태를 확인해 주세요." },
+  UNKNOWN: {
+    title: "결제 결과를 확인할 수 없습니다",
+    body: "주문 내역에서 결제 상태를 확인해 주세요.",
+  },
+};
 
 /** 토스 실패 코드 → 화면 문구 */
 const FAIL_LABELS: Record<string, string> = {
@@ -74,11 +97,24 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
   const now = currentTime();
   const detail = order?.data ?? null;
   const pay = payment?.data ?? null;
-  const code = pay?.failCode ?? "UNKNOWN";
+  const real = apiMode() === "api";
+  const queryCode = typeof params.code === "string" ? params.code : "";
+  const code = pay?.failCode ?? (real && FAIL_LABELS[queryCode] ? queryCode : "UNKNOWN");
   const reason = pay?.failMessage || FAIL_LABELS[code] || "결제 승인 실패";
+  const copy = STATE_COPY[pay?.status ?? "UNKNOWN"] ?? STATE_COPY.UNKNOWN;
+  const waiting = !real || pay?.status === "READY";
+  const prepared =
+    real && pay?.status === "READY" ? await paymentService().prepare(viewer, pay.orderId) : null;
+  const expiresAt = prepared?.data?.expiresAt;
+  const retryHref =
+    real && pay?.status === "READY" ? orderRoutes.detail(pay.orderId) : orderRoutes.cart;
   const items = detail?.shops.flatMap((shop) => shop.items) ?? [];
   const live = items.find((item) => item.purchaseChannel === "LIVE" && item.contentId);
-  const holdUntil = detail ? new Date(detail.orderedAt).getTime() + HOLD_MS : now;
+  const holdUntil = expiresAt
+    ? new Date(expiresAt).getTime()
+    : detail && !real
+      ? new Date(detail.orderedAt).getTime() + HOLD_MS
+      : now;
 
   return (
     <MypageMain>
@@ -97,11 +133,19 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
         <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-[#fde8e8] text-danger">
           <DashboardIcon name="alert" size={28} />
         </span>
-        <h2 className="mt-6 text-[28px] font-normal text-neutral">결제 승인에 실패하였습니다</h2>
+        <h2 className="mt-6 text-[28px] font-normal text-neutral">
+          {real ? copy.title : "결제 승인에 실패하였습니다"}
+        </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 break-keep text-neutral-700">
-          카드사(토스페이먼츠) 승인 거절 또는 일시적인 통신 오류로 결제가 완료되지 않았습니다.
-          <br />
-          주문하신 상품의 재고와 방송 전용 할인 쿠폰 혜택은 안전하게 유지되고 있습니다.
+          {real ? (
+            copy.body
+          ) : (
+            <>
+              카드사(토스페이먼츠) 승인 거절 또는 일시적인 통신 오류로 결제가 완료되지 않았습니다.
+              <br />
+              주문하신 상품의 재고와 방송 전용 할인 쿠폰 혜택은 안전하게 유지되고 있습니다.
+            </>
+          )}
         </p>
         <dl className="mt-8 grid gap-4 rounded-2xl bg-surface px-6 py-5 text-left sm:grid-cols-4">
           <div>
@@ -112,13 +156,23 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-neutral-500">시도일시</dt>
+            <dt className="text-xs text-neutral-500">{real ? "주문일시" : "시도일시"}</dt>
             <dd className="mt-2 font-mono text-sm text-neutral">{stamp(detail?.orderedAt)}</dd>
           </div>
           <div>
             <dt className="text-xs text-neutral-500">실패 사유 (에러 코드)</dt>
             <dd className="mt-2 text-sm font-semibold text-danger">
-              [{reason}] {payment && payment.status >= 400 ? `(${payment.status})` : "(402)"}
+              {real ? (
+                code === "UNKNOWN" && !pay?.failMessage ? (
+                  "-"
+                ) : (
+                  `[${reason}]`
+                )
+              ) : (
+                <>
+                  [{reason}] {payment && payment.status >= 400 ? `(${payment.status})` : "(402)"}
+                </>
+              )}
             </dd>
           </div>
           <div>
@@ -134,15 +188,18 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
         <div className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 text-lg text-neutral">
-              결제 대기 상품 내역 <Pill>총 {items.length}개 상품</Pill>
+              {waiting ? "결제 대기 상품 내역" : "주문 상품 내역"}{" "}
+              <Pill>총 {items.length}개 상품</Pill>
             </h2>
-            <Pill className="py-1.5 text-xs">
-              <DashboardIcon name="clock" size={13} />
-              결제 대기 유효시간{" "}
-              <b className="ml-1 font-semibold text-neutral">
-                <HoldCountdown until={holdUntil} initialNow={now} />
-              </b>
-            </Pill>
+            {waiting && (!real || expiresAt) && (
+              <Pill className="py-1.5 text-xs">
+                <DashboardIcon name="clock" size={13} />
+                결제 대기 유효시간{" "}
+                <b className="ml-1 font-semibold text-neutral">
+                  <HoldCountdown until={holdUntil} initialNow={now} />
+                </b>
+              </Pill>
+            )}
           </div>
 
           {detail?.shops.map((shop) => (
@@ -243,10 +300,10 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
           <p className="flex items-start gap-3 rounded-2xl bg-surface px-6 py-5 text-xs leading-5 text-neutral-700">
             <DashboardIcon name="info" size={17} className="mt-0.5 shrink-0" />
             <span>
-              <b className="text-neutral">결제 안전 안내:</b> 결제 승인 실패 건에 대해서는 어떠한
-              경우에도 고객님의 카드나 계좌에서 금액이 출금되지 않습니다. 방송 중 발급된 선착순
-              라이브 쿠폰은 결제창 종료 후 최대 30분 동안 주문 대기 상태로 유지되어 다른 결제
-              수단으로 안전하게 재결제하실 수 있습니다.
+              <b className="text-neutral">결제 안전 안내:</b>{" "}
+              {real
+                ? "승인되지 않은 결제는 청구되지 않습니다. 결제 대기 시간은 주문 후 15분입니다."
+                : "결제 승인 실패 건에 대해서는 어떠한 경우에도 고객님의 카드나 계좌에서 금액이 출금되지 않습니다. 방송 중 발급된 선착순 라이브 쿠폰은 결제창 종료 후 최대 30분 동안 주문 대기 상태로 유지되어 다른 결제 수단으로 안전하게 재결제하실 수 있습니다."}
             </span>
           </p>
         </div>
@@ -293,22 +350,34 @@ async function FailContent({ searchParams }: Pick<PageProps<"/checkout/fail">, "
               <div className="flex justify-between gap-2">
                 <dt className="text-neutral-700">시도 카드</dt>
                 <dd className="text-neutral">
-                  {pay?.method && pay.method !== "토스페이먼츠" ? pay.method : "현대카드 (일시불)"}
+                  {real
+                    ? (pay?.method ?? "-")
+                    : pay?.method && pay.method !== "토스페이먼츠"
+                      ? pay.method
+                      : "현대카드 (일시불)"}
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="text-neutral-700">결제 상태</dt>
                 <dd className="text-right font-mono text-danger">
-                  {code} ({pay?.status === "EXPIRED" ? "시간 만료" : "승인거절"})
+                  {real
+                    ? pay
+                      ? paymentStatusLabel(pay)
+                      : "확인 불가"
+                    : `${code} (${pay?.status === "EXPIRED" ? "시간 만료" : "승인거절"})`}
                 </dd>
               </div>
             </dl>
             <Link
-              href={orderRoutes.cart}
+              href={retryHref}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-white hover:bg-primary-800"
             >
               <DashboardIcon name="refresh" size={16} />
-              다시 결제하기 (수단 변경 / 재시도)
+              {!real
+                ? "다시 결제하기 (수단 변경 / 재시도)"
+                : pay?.status === "READY"
+                  ? "주문 상세 확인"
+                  : "장바구니에서 다시 주문"}
             </Link>
             <Link
               href={orderRoutes.cart}

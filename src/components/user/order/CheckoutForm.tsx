@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { placeOrderAction } from "@/actions/user/orderActions";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
 import { AddressFormModal } from "@/components/user/mypage/address/AddressFormModal";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
+import { orderRoutes } from "@/config/user/orderNavigation";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/money";
 import type { CartShop } from "@/service/cart/cartPort";
@@ -61,13 +62,18 @@ export function CheckoutForm({
   shops,
   cartItemIds,
   addresses,
+  gatewayPending = false,
 }: {
   shops: CartShop[];
   cartItemIds: string[];
   addresses: DeliveryAddress[];
+  /** 토스 결제창(SDK·클라이언트 키)이 아직 연결되지 않음 */
+  gatewayPending?: boolean;
 }) {
   const router = useRouter();
   const [idempotencyKey] = useState(() => crypto.randomUUID());
+  /** 화면이 잠기기 전의 연속 클릭도 한 번만 보낸다 */
+  const sending = useRef(false);
   const [addressId, setAddressId] = useState(
     addresses.find((address) => address.isDefault)?.addressId ?? addresses[0]?.addressId ?? null
   );
@@ -81,6 +87,8 @@ export function CheckoutForm({
   const [openTerm, setOpenTerm] = useState<number | null>(null);
   const [agreed, setAgreed] = useState<boolean[]>(TERMS.map(() => false));
   const [error, setError] = useState<string | null>(null);
+  /** 접수됐지만 결제하지 못한 주문 (같은 주문서를 다시 보내지 않는다) */
+  const [placed, setPlaced] = useState<{ orderId: string; amount: number } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const picked = new Set(cartItemIds);
@@ -94,6 +102,8 @@ export function CheckoutForm({
   const pay = () => {
     if (!address) return setError("배송지를 등록해 주세요.");
     if (!allAgreed) return setError("필수 약관에 모두 동의해 주세요.");
+    if (sending.current) return;
+    sending.current = true;
     setError(null);
     startTransition(async () => {
       const done = await placeOrderAction({
@@ -103,6 +113,7 @@ export function CheckoutForm({
         idempotencyKey,
       });
       if (!done.ok) {
+        sending.current = false;
         setError(done.message);
         return;
       }
@@ -111,9 +122,7 @@ export function CheckoutForm({
         return;
       }
       // 토스 결제위젯은 SDK·클라이언트 키 설정 후 이 자리에서 연다 (successUrl=/checkout/success, failUrl=/checkout/payment-fail)
-      setError(
-        "주문이 접수되었어요. 결제창이 아직 연결되지 않아 결제는 완료되지 않았어요. 주문 내역에서 확인해 주세요."
-      );
+      setPlaced({ orderId: done.data.orderId, amount: done.data.amount });
     });
   };
 
@@ -369,95 +378,108 @@ export function CheckoutForm({
               토스페이먼츠(Toss Payments) 보안 결제
             </Pill>
           </div>
-          <div className="mt-5 flex w-40 flex-col gap-3 rounded-xl bg-primary p-4 text-white">
-            <span className="flex items-center justify-between">
-              <DashboardIcon name="signal" size={18} />
-              <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-primary">
-                추천
-              </span>
-            </span>
-            <span className="text-sm">
-              토스페이
-              <span className="block text-[11px] text-white/70">원클릭 간편결제</span>
-            </span>
-          </div>
-          <div className="mt-4 rounded-xl bg-surface p-4">
-            <p className="flex flex-wrap justify-between gap-2 text-xs text-neutral-700">
-              토스페이 등록 결제수단 선택
-              <span className="text-neutral-500">생체인증/비밀번호 간편결제</span>
+          {gatewayPending ? (
+            <p className="mt-5 rounded-xl bg-surface px-4 py-4 text-xs leading-5 text-neutral-700">
+              결제창이 아직 연결되지 않아 지금은 결제할 수 없어요. 주문만 접수되며, 15분 안에
+              결제되지 않으면 자동으로 취소돼요.
             </p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="결제수단">
-              {METHODS.map((entry) => {
-                const active = method === entry.id;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setMethod(entry.id)}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-4 py-4 text-left",
-                      active ? "bg-white shadow-sm" : "bg-white/50 text-neutral-500"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                        active ? "border-primary" : "border-line"
-                      )}
-                    >
-                      {active && <span className="size-2.5 rounded-full bg-primary" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 text-sm text-neutral">
-                        {entry.name}
-                        {entry.badge && (
-                          <Pill tone="mint" className="px-1.5 py-0">
-                            {entry.badge}
-                          </Pill>
-                        )}
-                      </span>
-                      <span className="text-[11px] text-neutral-500">{entry.sub}</span>
-                    </span>
-                    <DashboardIcon name={entry.icon} size={17} />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs text-neutral-700">
-                할부 개월수
-                <span className="relative mt-2 block">
-                  <select
-                    value={installment}
-                    onChange={(event) => setInstallment(event.target.value)}
-                    disabled={method !== "card"}
-                    className="h-11 w-full appearance-none rounded-lg bg-white px-4 text-sm text-neutral outline-none disabled:text-neutral-400"
-                  >
-                    <option value="0">일시불 결제</option>
-                    {[2, 3, 6, 12].map((month) => (
-                      <option key={month} value={month}>
-                        {month}개월 {month <= 3 ? "(무이자)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <DashboardIcon
-                    name="chevronDown"
-                    size={15}
-                    className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
-                  />
+          ) : (
+            <>
+              <div className="mt-5 flex w-40 flex-col gap-3 rounded-xl bg-primary p-4 text-white">
+                <span className="flex items-center justify-between">
+                  <DashboardIcon name="signal" size={18} />
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    추천
+                  </span>
                 </span>
-              </label>
-              <div className="text-xs text-neutral-700">
-                현금영수증 및 결제 알림
-                <p className="mt-2 flex h-11 items-center justify-between rounded-lg bg-white px-4 text-sm text-neutral">
-                  토스앱 푸시 알림 전송
-                  <DashboardIcon name="checkCircle" size={18} className="text-secondary" />
-                </p>
+                <span className="text-sm">
+                  토스페이
+                  <span className="block text-[11px] text-white/70">원클릭 간편결제</span>
+                </span>
               </div>
-            </div>
-          </div>
+              <div className="mt-4 rounded-xl bg-surface p-4">
+                <p className="flex flex-wrap justify-between gap-2 text-xs text-neutral-700">
+                  토스페이 등록 결제수단 선택
+                  <span className="text-neutral-500">생체인증/비밀번호 간편결제</span>
+                </p>
+                <div
+                  className="mt-3 grid gap-3 sm:grid-cols-2"
+                  role="radiogroup"
+                  aria-label="결제수단"
+                >
+                  {METHODS.map((entry) => {
+                    const active = method === entry.id;
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setMethod(entry.id)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl px-4 py-4 text-left",
+                          active ? "bg-white shadow-sm" : "bg-white/50 text-neutral-500"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                            active ? "border-primary" : "border-line"
+                          )}
+                        >
+                          {active && <span className="size-2.5 rounded-full bg-primary" />}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1.5 text-sm text-neutral">
+                            {entry.name}
+                            {entry.badge && (
+                              <Pill tone="mint" className="px-1.5 py-0">
+                                {entry.badge}
+                              </Pill>
+                            )}
+                          </span>
+                          <span className="text-[11px] text-neutral-500">{entry.sub}</span>
+                        </span>
+                        <DashboardIcon name={entry.icon} size={17} />
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="block text-xs text-neutral-700">
+                    할부 개월수
+                    <span className="relative mt-2 block">
+                      <select
+                        value={installment}
+                        onChange={(event) => setInstallment(event.target.value)}
+                        disabled={method !== "card"}
+                        className="h-11 w-full appearance-none rounded-lg bg-white px-4 text-sm text-neutral outline-none disabled:text-neutral-400"
+                      >
+                        <option value="0">일시불 결제</option>
+                        {[2, 3, 6, 12].map((month) => (
+                          <option key={month} value={month}>
+                            {month}개월 {month <= 3 ? "(무이자)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <DashboardIcon
+                        name="chevronDown"
+                        size={15}
+                        className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2"
+                      />
+                    </span>
+                  </label>
+                  <div className="text-xs text-neutral-700">
+                    현금영수증 및 결제 알림
+                    <p className="mt-2 flex h-11 items-center justify-between rounded-lg bg-white px-4 text-sm text-neutral">
+                      토스앱 푸시 알림 전송
+                      <DashboardIcon name="checkCircle" size={18} className="text-secondary" />
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </OrderCard>
 
         <OrderCard className="px-6 py-6">
@@ -545,7 +567,9 @@ export function CheckoutForm({
             />
           </div>
           <p className="mt-2 text-right text-[11px] text-secondary">
-            부가세 포함 · 마일리지 {mileage.toLocaleString("ko-KR")}P 자동 적립 예정
+            {gatewayPending
+              ? "부가세 포함"
+              : `부가세 포함 · 마일리지 ${mileage.toLocaleString("ko-KR")}P 자동 적립 예정`}
           </p>
         </div>
         {error && (
@@ -553,14 +577,26 @@ export function CheckoutForm({
             {error}
           </p>
         )}
+        {placed && (
+          <p role="status" className="mt-4 rounded-lg bg-surface px-3 py-2.5 text-xs leading-5">
+            주문이 접수되었어요 (결제 예정 {formatPrice(placed.amount)}). 결제는 완료되지 않았어요.{" "}
+            <Link href={orderRoutes.detail(placed.orderId)} className="text-secondary underline">
+              주문 상세 보기
+            </Link>
+          </p>
+        )}
         <button
           type="button"
           onClick={pay}
-          disabled={pending || totals.selectedCount === 0}
+          disabled={pending || placed !== null || totals.selectedCount === 0}
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-4 text-base font-semibold text-white hover:bg-primary-800 disabled:opacity-60"
         >
           <DashboardIcon name="lock" size={17} />
-          {pending ? "결제 요청 중…" : `${formatPrice(totals.total)} 결제하기`}
+          {pending
+            ? "요청 중…"
+            : placed
+              ? "주문 접수됨"
+              : `${formatPrice(totals.total)} ${gatewayPending ? "주문 접수하기" : "결제하기"}`}
         </button>
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface px-4 py-3 text-[11px] leading-4 text-neutral-700">
           <DashboardIcon name="shieldCheck" size={15} className="shrink-0 text-secondary" />
@@ -572,7 +608,11 @@ export function CheckoutForm({
             결제 안내 사항
           </p>
           <p>· 라이브 한정 할인 및 특가 사은품은 결제 순서대로 수량이 마감될 수 있습니다.</p>
-          <p>· 무통장 가상계좌의 경우 24시간 내 미입금 시 자동 주문 취소 처리됩니다.</p>
+          <p>
+            {gatewayPending
+              ? "· 주문 후 15분 안에 결제되지 않으면 주문이 자동 취소됩니다."
+              : "· 무통장 가상계좌의 경우 24시간 내 미입금 시 자동 주문 취소 처리됩니다."}
+          </p>
         </div>
       </OrderCard>
     </div>
