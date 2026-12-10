@@ -96,6 +96,21 @@ export async function resetProfileImageAction(): Promise<ActionResult<MyAccountP
   return saved;
 }
 
+/** 인증번호 API 가 없는 진짜 모드: PATCH /api/v1/profiles/me 로 번호를 바로 바꾼다 */
+export async function updateContactAction(
+  contact: string
+): Promise<ActionResult<MyAccountProfile>> {
+  const viewer = await readUserViewer();
+  if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
+  if (!PHONE_RULE.test(contact)) return { ok: false, message: "휴대폰 번호를 다시 확인해 주세요." };
+  const saved = result(
+    await meProfileService().updateMe(viewer, { contact }),
+    "저장하지 못했어요."
+  );
+  if (saved.ok) refresh();
+  return saved;
+}
+
 export async function requestContactCodeAction(
   contact: string
 ): Promise<ActionResult<VerificationIssued>> {
@@ -163,16 +178,10 @@ export async function changePasswordAction(
   if (passwordIssue) return { ok: false, message: passwordIssue };
   if (newPassword !== confirmPassword)
     return { ok: false, message: "새 비밀번호가 일치하지 않아요." };
-  const response = await meProfileService().changePassword(viewer, currentPassword, newPassword);
-  // (임시) PATCH /api/v1/auth/password 는 auth-service develop 에만 있고 배포 서버에는 아직 없다.
-  // 없는 경로는 auth-service 가 AUTH4011(토큰 오류)로 답해서, "로그인 만료" 대신 준비 중 안내를 띄운다.
-  if (response.code === "AUTH4011" || response.status === 404 || response.status === 405) {
-    return {
-      ok: false,
-      message: "비밀번호 변경은 아직 서버에 준비되지 않았어요. 잠시 후 다시 시도해 주세요.",
-    };
-  }
-  return result(response, "비밀번호를 바꾸지 못했어요.");
+  return result(
+    await meProfileService().changePassword(viewer, currentPassword, newPassword),
+    "비밀번호를 바꾸지 못했어요."
+  );
 }
 
 export async function withdrawAction(): Promise<ActionResult<null>> {

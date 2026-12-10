@@ -1,5 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
+
+import { authApiMode } from "@/lib/apiMode";
+import { OAUTH_STATE_COOKIE, oauthAuthorizeUrl } from "@/lib/auth/oauth";
 import {
   EMAIL_CODE_PATTERN,
   emailProblem,
@@ -14,6 +18,7 @@ import type {
   EmailCodeIssued,
   EmailCodeVerified,
   LoginIdAvailability,
+  OAuthProvider,
   OtpPurpose,
   OtpVerified,
 } from "@/service/auth/authPort";
@@ -94,6 +99,28 @@ export async function checkLoginIdAction(
   const problem = loginIdProblem(value);
   if (problem) return fail(problem);
   return toResult(await authService().checkLoginId(value), "아이디를 확인하지 못했어요.");
+}
+
+/* ───────── 간편 로그인 (auth-service) ───────── */
+
+/** 제공자 로그인 화면 주소를 만들고, 돌아왔을 때 확인할 state 를 쿠키에 담는다 */
+export async function startSocialLoginAction(
+  provider: OAuthProvider,
+  signUpAs: "MEMBER" | "SELLER"
+): Promise<ActionResult<string>> {
+  const name = provider === "kakao" ? "카카오" : "구글";
+  const state = crypto.randomUUID();
+  const url = authApiMode() === "api" ? oauthAuthorizeUrl(provider, state) : null;
+  if (!url) return fail(`${name} 간편 로그인은 준비 중이에요. 아이디로 진행해 주세요.`);
+  // 백엔드는 간편 가입을 일반 회원으로만 만든다
+  if (signUpAs === "SELLER") return fail("판매자 가입은 아이디로 진행해 주세요.");
+  (await cookies()).set(OAUTH_STATE_COOKIE, `${provider}:${state}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 600,
+  });
+  return { ok: true, data: url };
 }
 
 /* ───────── 아이디 찾기 · 비밀번호 재설정 (auth-service) ───────── */

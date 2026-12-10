@@ -37,7 +37,8 @@ export type UpdateMyProfileRequest = {
   contact?: string;
 };
 
-export type NicknameAvailability = { nickname: string; available: boolean };
+/** available=null 은 확인 API 가 없어 저장할 때 알 수 있다는 뜻 */
+export type NicknameAvailability = { nickname: string; available: boolean | null };
 
 export type VerificationIssued = { expiresInSeconds: number };
 

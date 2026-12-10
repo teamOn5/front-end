@@ -263,7 +263,7 @@ export function SignupForm({ role }: { role: SignUpRole }) {
               </span>
             }
           />
-          <SocialLoginButtons variant="signup" />
+          <SocialLoginButtons variant="signup" signUpAs={role} />
           <div className="mt-5 flex items-center gap-3 text-[10.5px] font-semibold tracking-[0.08em] text-neutral-500 sm:text-[11px]">
             <span className="h-px flex-1 bg-neutral-200" />
             OR REGISTER VIA EMAIL DETAILS

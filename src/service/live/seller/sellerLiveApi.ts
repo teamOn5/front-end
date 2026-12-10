@@ -1,6 +1,6 @@
 import { gatewayClient } from "@/service/gatewayClient";
 import { liveDetailApi } from "@/service/live/detail/liveDetailApi";
-import { unsupported } from "@/service/live/unsupported";
+import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type {

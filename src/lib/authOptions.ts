@@ -1,53 +1,24 @@
-import type { NextAuthOptions, User } from "next-auth";
-import type { JWT } from "next-auth/jwt";
+import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 
 import { firstFieldError } from "@/lib/api/apiErrors";
 import { packAuthError } from "@/lib/auth/authErrors";
 import { isSignUpRole, toAccountRole } from "@/lib/auth/authRules";
 import { readAccessTokenClaims } from "@/lib/auth/jwtPayload";
+import { isOAuthProvider, matchesOAuthState } from "@/lib/auth/oauth";
+import {
+  DEFAULT_ACCESS_MS,
+  fromTokenData,
+  refreshAccessToken,
+  SESSION_MAX_AGE_SECONDS,
+} from "@/lib/auth/sessionTokens";
 import { authService } from "@/service/auth";
-import type { TokenData } from "@/service/auth/authPort";
 
 /** access 만료 이 시간 전에 미리 갱신한다 */
 const REFRESH_MARGIN_MS = 30_000;
-/** 서버가 만료 시간을 안 주면 access 기본 만료(10분)로 본다 */
-const DEFAULT_ACCESS_MS = 10 * 60 * 1000;
-/** refresh 만료(2일)와 맞춘다 */
-const SESSION_MAX_AGE_SECONDS = 2 * 24 * 60 * 60;
-
-function fromTokenData(data: TokenData): User {
-  return {
-    id: data.accountUuid,
-    accountUuid: data.accountUuid,
-    accessToken: data.accessToken,
-    refreshToken: data.refreshToken,
-    accessExpiresAt: Date.now() + (data.accessExpiresInSeconds * 1000 || DEFAULT_ACCESS_MS),
-    // 로그인 뒤 화면 분기는 서버 응답의 role 로만 한다 (없으면 MEMBER)
-    role: toAccountRole(data.role),
-  };
-}
 
 function text(value: string | undefined) {
   return value?.trim() ?? "";
-}
-
-/** access 가 끝나 가면 refresh 로 새 토큰을 받는다. refresh 는 한 번 쓰면 새로 나온다. */
-async function refreshAccessToken(token: JWT): Promise<JWT> {
-  if (!token.refreshToken) return { ...token, accessToken: "", error: "RefreshTokenError" };
-  const response = await authService().refresh(token.refreshToken);
-  if (!response.data?.accessToken) {
-    return { ...token, accessToken: "", refreshToken: undefined, error: "RefreshTokenError" };
-  }
-  const next = fromTokenData(response.data);
-  return {
-    ...token,
-    accessToken: next.accessToken,
-    refreshToken: next.refreshToken,
-    accessExpiresAt: next.accessExpiresAt,
-    role: next.role,
-    error: undefined,
-  };
 }
 
 export const authOptions: NextAuthOptions = {
@@ -136,6 +107,34 @@ export const authOptions: NextAuthOptions = {
         };
       },
     }),
+
+    /** 간편 로그인: POST /api/v1/auth/oauth/{provider}. 처음이면 서버가 일반 회원으로 가입시킨다 */
+    CredentialsProvider({
+      id: "social",
+      name: "Social",
+      credentials: {
+        provider: { type: "text" },
+        code: { type: "text" },
+        state: { type: "text" },
+      },
+      async authorize(credentials, request) {
+        const provider = text(credentials?.provider);
+        const code = text(credentials?.code);
+        const cookie = request.headers?.cookie;
+        if (
+          !isOAuthProvider(provider) ||
+          !code ||
+          !matchesOAuthState(cookie, provider, text(credentials?.state))
+        ) {
+          throw new Error(packAuthError("AUTH4015", "간편 로그인을 처음부터 다시 시도해 주세요."));
+        }
+        const response = await authService().oauthLogin(provider, code);
+        if (!response.data?.accountUuid || !response.data.accessToken) {
+          throw new Error(packAuthError(response.code, response.message));
+        }
+        return fromTokenData(response.data);
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user }) {
@@ -169,9 +168,15 @@ export const authOptions: NextAuthOptions = {
   events: {
     /** 로그아웃: auth-service 에도 알려 access 를 폐기한다 (실패해도 화면 로그아웃은 진행) */
     async signOut({ token }) {
-      if (token?.accessToken) {
+      if (!token?.accessToken) return;
+      // access 가 이미 끝났으면 로그아웃이 거절되므로 먼저 갱신해 서버 세션까지 끊는다
+      const live =
+        token.accessExpiresAt && Date.now() >= token.accessExpiresAt
+          ? await refreshAccessToken(token)
+          : token;
+      if (live.accessToken) {
         await authService()
-          .logout(token.accessToken)
+          .logout(live.accessToken)
           .catch(() => undefined);
       }
     },
