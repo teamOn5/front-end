@@ -7,6 +7,7 @@ import { toggleLiveReservationAction, unsubscribeShopAction } from "@/actions/us
 import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
 import { MypageImage } from "@/components/user/mypage/common/MypageImage";
 import { MypageCard, MypageEmpty } from "@/components/user/mypage/common/mypageUi";
+import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/money";
 import { formatDot } from "@/lib/user/mypageFormat";
@@ -66,13 +67,18 @@ export function ShopProductTile({
   );
 }
 
-/** 대시보드: 구독 쇼핑몰 내역 & 피드 (전체보기 / ON AIR만 보기) */
+/** 마이페이지 홈 피드에 보여 줄 최대 쇼핑몰 수 (나머지는 구독 관리에서 본다) */
+const FEED_LIMIT = 10;
+
+/** 대시보드: 구독 쇼핑몰 내역 & 피드 (전체보기 = 구독 관리로 이동 / ON AIR만 보기 = 켜고 끄기) */
 export function SubscriptionFeed({ shops }: { shops: SubscribedShop[] }) {
   const [onAirOnly, setOnAirOnly] = useState(false);
   const [reserved, setReserved] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const visible = onAirOnly ? shops.filter((shop) => shop.nextLive?.status === "LIVE") : shops;
+  const visible = (
+    onAirOnly ? shops.filter((shop) => shop.nextLive?.status === "LIVE") : shops
+  ).slice(0, FEED_LIMIT);
 
   const unsubscribe = (shop: SubscribedShop) => {
     if (!window.confirm(`'${shop.shopName}' 구독을 취소할까요?`)) return;
@@ -107,21 +113,16 @@ export function SubscriptionFeed({ shops }: { shops: SubscribedShop[] }) {
           </p>
         </div>
         <div className="flex gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setOnAirOnly(false)}
-            aria-pressed={!onAirOnly}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5",
-              !onAirOnly ? "bg-primary text-white" : "bg-surface text-neutral-700"
-            )}
+          <Link
+            href={mypageRoutes.subscriptions}
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-white hover:bg-primary-800"
           >
             <MypageIcon name="filter" size={13} />
             전체보기
-          </button>
+          </Link>
           <button
             type="button"
-            onClick={() => setOnAirOnly(true)}
+            onClick={() => setOnAirOnly((prev) => !prev)}
             aria-pressed={onAirOnly}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5",

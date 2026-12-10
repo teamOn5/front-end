@@ -1,5 +1,6 @@
 import { mockCartOf } from "@/service/cart/cartMock";
 import { mockOk } from "@/service/mockOk";
+import { hasMockSamples } from "@/service/mockSampleAccount";
 import { mockPaymentFor, mockPaymentOf } from "@/service/payment/paymentMock";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -27,15 +28,15 @@ function notFound<T>(): ApiResponse<T> {
 /** 계정별 주문·반품 (개발 서버가 켜져 있는 동안 남는다) */
 type Account = { orders: MyOrderDetail[]; returns: Map<string, MyReturnClaim> };
 const shared = globalThis as typeof globalThis & {
-  __livepickMyOrderStoreV1?: Map<string, Account>;
+  __livepickMyOrderStoreV2?: Map<string, Account>;
 };
 
 function account(accountUuid: string): Account {
-  shared.__livepickMyOrderStoreV1 ??= new Map();
-  const store = shared.__livepickMyOrderStoreV1;
+  shared.__livepickMyOrderStoreV2 ??= new Map();
+  const store = shared.__livepickMyOrderStoreV2;
   let found = store.get(accountUuid);
   if (!found) {
-    found = { orders: mockMyOrders(), returns: new Map() };
+    found = { orders: hasMockSamples(accountUuid) ? mockMyOrders() : [], returns: new Map() };
     store.set(accountUuid, found);
   }
   return found;

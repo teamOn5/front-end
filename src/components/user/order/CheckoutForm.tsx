@@ -6,12 +6,13 @@ import { useState, useTransition } from "react";
 
 import { placeOrderAction } from "@/actions/user/orderActions";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
+import { AddressFormModal } from "@/components/user/mypage/address/AddressFormModal";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/money";
 import type { CartShop } from "@/service/cart/cartPort";
 import { cartTotals } from "@/service/cart/cartRules";
-import type { DeliveryAddress } from "@/service/profile/address/addressPort";
+import { MAX_ADDRESS_COUNT, type DeliveryAddress } from "@/service/profile/address/addressPort";
 
 import { AmountRow, OrderCard, Pill, Price, ProductThumb, signed } from "./orderUi";
 
@@ -71,6 +72,8 @@ export function CheckoutForm({
     addresses.find((address) => address.isDefault)?.addressId ?? addresses[0]?.addressId ?? null
   );
   const [picking, setPicking] = useState(false);
+  /** 주문서에서 바로 새 배송지 추가 (마이페이지로 이동하지 않는다) */
+  const [adding, setAdding] = useState(false);
   const address = addresses.find((entry) => entry.addressId === addressId) ?? null;
   const [request, setRequest] = useState(address?.deliveryMemo || REQUESTS[0]);
   const [method, setMethod] = useState(METHODS[0].id);
@@ -161,9 +164,23 @@ export function CheckoutForm({
                 </li>
               ))}
               <li>
-                <Link href={mypageRoutes.addresses} className="text-xs text-secondary underline">
-                  배송지 관리에서 새 배송지 추가
-                </Link>
+                {addresses.length < MAX_ADDRESS_COUNT ? (
+                  <button
+                    type="button"
+                    onClick={() => setAdding(true)}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-soft px-4 py-3 text-xs text-secondary hover:border-secondary hover:bg-surface"
+                  >
+                    <DashboardIcon name="plus" size={14} />새 배송지 추가 ({addresses.length}/
+                    {MAX_ADDRESS_COUNT})
+                  </button>
+                ) : (
+                  <p className="text-xs text-neutral-500">
+                    배송지는 최대 {MAX_ADDRESS_COUNT}개까지 등록할 수 있어요.{" "}
+                    <Link href={mypageRoutes.addresses} className="text-secondary underline">
+                      배송지 관리
+                    </Link>
+                  </p>
+                )}
               </li>
             </ul>
           )}
@@ -190,10 +207,29 @@ export function CheckoutForm({
           ) : (
             <p className="mt-4 rounded-xl bg-surface px-5 py-6 text-center text-sm text-neutral-500">
               등록된 배송지가 없어요.{" "}
-              <Link href={mypageRoutes.addresses} className="text-secondary underline">
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="text-secondary underline"
+              >
                 배송지 추가하기
-              </Link>
+              </button>
             </p>
+          )}
+
+          {adding && (
+            <AddressFormModal
+              open
+              address={null}
+              registeredCount={addresses.length}
+              onClose={() => setAdding(false)}
+              onSaved={(saved) => {
+                // 저장한 배송지를 바로 이번 주문 배송지로 고른다 (목록은 서버 새로고침으로 들어온다)
+                setAddressId(saved.addressId);
+                if (saved.deliveryMemo) setRequest(saved.deliveryMemo);
+                setPicking(false);
+              }}
+            />
           )}
 
           <label className="mt-5 block">

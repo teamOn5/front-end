@@ -1,4 +1,5 @@
 import { mockOk } from "@/service/mockOk";
+import { hasMockSamples } from "@/service/mockSampleAccount";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 import {
@@ -24,18 +25,20 @@ type Account = {
   channels: NotificationChannels;
 };
 const shared = globalThis as typeof globalThis & {
-  __livepickMyNotificationStoreV1?: Map<string, Account>;
+  __livepickMyNotificationStoreV2?: Map<string, Account>;
 };
 
 function account(accountUuid: string): Account {
-  shared.__livepickMyNotificationStoreV1 ??= new Map();
-  const store = shared.__livepickMyNotificationStoreV1;
+  shared.__livepickMyNotificationStoreV2 ??= new Map();
+  const store = shared.__livepickMyNotificationStoreV2;
   let found = store.get(accountUuid);
   if (!found) {
     found = {
-      notifications: mockMyNotifications(Date.now()),
+      notifications: hasMockSamples(accountUuid) ? mockMyNotifications(Date.now()) : [],
       setting: { ...MOCK_NOTIFICATION_SETTING },
-      channels: structuredClone(MOCK_NOTIFICATION_CHANNELS),
+      channels: hasMockSamples(accountUuid)
+        ? structuredClone(MOCK_NOTIFICATION_CHANNELS)
+        : { pushDevices: [], email: null },
     };
     store.set(accountUuid, found);
   }

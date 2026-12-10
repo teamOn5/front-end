@@ -1,4 +1,5 @@
 import { mockOk } from "@/service/mockOk";
+import { hasMockSamples } from "@/service/mockSampleAccount";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 import {
@@ -88,7 +89,11 @@ export const meProfileMock: MeProfilePort = {
     return mockOk(null);
   },
   async getRecentViews(viewer) {
-    return mockOk(cleared().has(viewer.accountUuid) ? [] : mockRecentViews(Date.now()));
+    return mockOk(
+      cleared().has(viewer.accountUuid) || !hasMockSamples(viewer.accountUuid)
+        ? []
+        : mockRecentViews(Date.now())
+    );
   },
   async clearRecentViews(viewer) {
     cleared().add(viewer.accountUuid);

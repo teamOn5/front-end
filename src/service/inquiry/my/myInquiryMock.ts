@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { mockOk } from "@/service/mockOk";
+import { hasMockSamples } from "@/service/mockSampleAccount";
 
 import {
   MOCK_INQUIRY_DESK_STATS,
@@ -11,16 +12,17 @@ import {
 import type { MyInquiry, MyInquiryAttachment, MyInquiryPort } from "./myInquiryPort";
 
 type Store = { inquiries: Map<string, MyInquiry[]>; uploads: Map<string, MyInquiryAttachment> };
-const shared = globalThis as typeof globalThis & { __livepickMyInquiryStoreV1?: Store };
+const shared = globalThis as typeof globalThis & { __livepickMyInquiryStoreV2?: Store };
 
 function store() {
-  shared.__livepickMyInquiryStoreV1 ??= { inquiries: new Map(), uploads: new Map() };
-  return shared.__livepickMyInquiryStoreV1;
+  shared.__livepickMyInquiryStoreV2 ??= { inquiries: new Map(), uploads: new Map() };
+  return shared.__livepickMyInquiryStoreV2;
 }
 
 function list(accountUuid: string) {
   const { inquiries } = store();
-  if (!inquiries.has(accountUuid)) inquiries.set(accountUuid, mockMyInquiries(Date.now()));
+  if (!inquiries.has(accountUuid))
+    inquiries.set(accountUuid, hasMockSamples(accountUuid) ? mockMyInquiries(Date.now()) : []);
   return inquiries.get(accountUuid)!;
 }
 

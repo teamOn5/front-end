@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { mockOk } from "@/service/mockOk";
+import { hasMockSamples } from "@/service/mockSampleAccount";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 import { mockAddresses } from "./addressData";
@@ -17,17 +18,18 @@ function mockFail<T>(status: number, code: string, message: string): ApiResponse
 
 /** 개발 모드에서 화면끼리 값이 같도록 globalThis 에 하나만 둔다 */
 type Store = Map<string, DeliveryAddress[]>;
-const globalStore = globalThis as typeof globalThis & { __livepickAddressStoreV1?: Store };
+const globalStore = globalThis as typeof globalThis & { __livepickAddressStoreV2?: Store };
 
 function list(accountUuid: string) {
-  globalStore.__livepickAddressStoreV1 ??= new Map();
-  const store = globalStore.__livepickAddressStoreV1;
-  if (!store.has(accountUuid)) store.set(accountUuid, mockAddresses());
+  globalStore.__livepickAddressStoreV2 ??= new Map();
+  const store = globalStore.__livepickAddressStoreV2;
+  if (!store.has(accountUuid))
+    store.set(accountUuid, hasMockSamples(accountUuid) ? mockAddresses() : []);
   return store.get(accountUuid)!;
 }
 
 function save(accountUuid: string, next: DeliveryAddress[]) {
-  globalStore.__livepickAddressStoreV1!.set(accountUuid, next);
+  globalStore.__livepickAddressStoreV2!.set(accountUuid, next);
 }
 
 /** 대표는 항상 한 개. 대표가 없어지면 첫 번째가 대표 */
