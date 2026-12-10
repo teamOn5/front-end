@@ -1,7 +1,7 @@
 import { gatewayClient } from "@/service/gatewayClient";
 import { liveDetailApi } from "@/service/live/detail/liveDetailApi";
 import { isCanceled, type LiveDetailBody } from "@/service/live/detail/liveDetailPort";
-import { unsupported } from "@/service/live/unsupported";
+import { unsupported } from "@/service/unsupported";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 import { SELLER_LIVE_RULES } from "./sellerLiveData";

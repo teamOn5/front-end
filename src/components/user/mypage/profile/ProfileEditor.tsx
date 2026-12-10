@@ -8,6 +8,7 @@ import {
   requestContactCodeAction,
   requestEmailCodeAction,
   resetProfileImageAction,
+  updateContactAction,
   updateNicknameAction,
   verifyContactCodeAction,
   verifyEmailCodeAction,
@@ -106,7 +107,10 @@ function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
         setNicknameMessage({ tone: "error", text: done.message });
         return;
       }
-      if (done.data.available) {
+      if (done.data.available === null) {
+        setChecked(done.data.nickname);
+        setNicknameMessage({ tone: "ok", text: "중복 여부는 저장할 때 확인돼요" });
+      } else if (done.data.available) {
         setChecked(done.data.nickname);
         setNicknameMessage({ tone: "ok", text: "사용 가능한 닉네임입니다" });
       } else {
@@ -322,7 +326,14 @@ function VerifyBox({
 
 const whiteInput = cn(inputClass, "bg-white");
 
-function ContactSection({ profile }: { profile: MyAccountProfile }) {
+function ContactSection({
+  profile,
+  phoneVerification,
+}: {
+  profile: MyAccountProfile;
+  /** false = 인증번호 API 가 없어 번호를 바로 저장한다 */
+  phoneVerification: boolean;
+}) {
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const [phone, setPhone] = useState("");
@@ -358,6 +369,16 @@ function ContactSection({ profile }: { profile: MyAccountProfile }) {
       timer.start(0);
       setPhone("");
       setPhoneCode("");
+      setPhoneMessage({ tone: "ok", text: "휴대전화 번호를 변경했어요." });
+    });
+  };
+
+  const savePhone = () => {
+    setPhoneMessage(null);
+    startTransition(async () => {
+      const done = await updateContactAction(phone);
+      if (!done.ok) return setPhoneMessage({ tone: "error", text: done.message });
+      setPhone("");
       setPhoneMessage({ tone: "ok", text: "휴대전화 번호를 변경했어요." });
     });
   };
@@ -405,17 +426,21 @@ function ContactSection({ profile }: { profile: MyAccountProfile }) {
         changeLabel="전화번호 변경"
         onChangeClick={() => phoneRef.current?.focus()}
         footer={
-          <span className="flex flex-wrap items-center justify-between gap-2">
-            SMS 수신 불가 시 스팸 문자함 확인 또는 통신사 본인확인 재시도
-            <button
-              type="button"
-              onClick={sendPhone}
-              disabled={pending || !phoneSent}
-              className="text-neutral hover:text-primary disabled:text-neutral-400"
-            >
-              재발송 요청
-            </button>
-          </span>
+          phoneVerification ? (
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              SMS 수신 불가 시 스팸 문자함 확인 또는 통신사 본인확인 재시도
+              <button
+                type="button"
+                onClick={sendPhone}
+                disabled={pending || !phoneSent}
+                className="text-neutral hover:text-primary disabled:text-neutral-400"
+              >
+                재발송 요청
+              </button>
+            </span>
+          ) : (
+            "휴대전화 본인인증은 준비 중이라 입력한 번호가 바로 저장돼요."
+          )
         }
       >
         <div className="flex gap-2">
@@ -430,14 +455,14 @@ function ContactSection({ profile }: { profile: MyAccountProfile }) {
           />
           <button
             type="button"
-            onClick={sendPhone}
+            onClick={phoneVerification ? sendPhone : savePhone}
             disabled={pending}
             className={cn(buttonClass.primary, "w-36 shrink-0")}
           >
-            인증번호 발송
+            {phoneVerification ? "인증번호 발송" : "번호 저장"}
           </button>
         </div>
-        <div className="flex gap-2">
+        <div className={cn("flex gap-2", !phoneVerification && "hidden")}>
           <span className="relative w-full">
             <input
               value={phoneCode}
@@ -682,15 +707,17 @@ function WithdrawSection({ mileage }: { mileage: number }) {
 export function ProfileEditor({
   profile,
   mileage,
+  phoneVerification,
 }: {
   profile: MyAccountProfile;
   mileage: number;
+  phoneVerification: boolean;
 }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <ProfileBasics profile={profile} />
-        <ContactSection profile={profile} />
+        <ContactSection profile={profile} phoneVerification={phoneVerification} />
       </div>
       <PasswordSection />
       <WithdrawSection mileage={mileage} />

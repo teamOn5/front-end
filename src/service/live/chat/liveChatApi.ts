@@ -1,6 +1,6 @@
 import type { LiveViewer } from "@/service/live/detail/liveDetailPort";
 import { gatewayClient } from "@/service/gatewayClient";
-import { unsupported } from "@/service/live/unsupported";
+import { unsupported } from "@/service/unsupported";
 
 import type { ChatSenderRole, LiveChatMessage, LiveChatPort } from "./liveChatPort";
 

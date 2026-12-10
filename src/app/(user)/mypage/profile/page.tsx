@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { authApiMode } from "@/lib/apiMode";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -58,7 +59,11 @@ async function ProfileContent() {
       />
       {profile.data ? (
         // (임시) 마일리지 API 가 없어 가짜 값을 보여 준다
-        <ProfileEditor profile={profile.data} mileage={MOCK_MILEAGE_POINT} />
+        <ProfileEditor
+          profile={profile.data}
+          mileage={MOCK_MILEAGE_POINT}
+          phoneVerification={authApiMode() !== "api"}
+        />
       ) : (
         <MypageEmpty>{profile.message || "프로필을 불러오지 못했어요."}</MypageEmpty>
       )}

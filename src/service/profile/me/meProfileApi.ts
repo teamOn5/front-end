@@ -1,8 +1,10 @@
 import type { UserViewer } from "@/lib/user/userViewer";
 import { gatewayClient } from "@/service/gatewayClient";
+import { mockOk } from "@/service/mockOk";
+import { unsupported } from "@/service/unsupported";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
-import type { MeProfilePort, MyAccountProfile, RecentView } from "./meProfilePort";
+import type { MeProfilePort, MyAccountProfile } from "./meProfilePort";
 
 const PROFILE_PATH = "/api/v1/profiles/me";
 
@@ -16,7 +18,6 @@ type ProfileResponse = {
   nickname: string;
   displayName: string;
   imageRef: string | null;
-  gradeLabel: string | null;
   contact: string | null;
 };
 
@@ -39,7 +40,7 @@ function toProfile(response: ApiResponse<ProfileResponse>): ApiResponse<MyAccoun
       nickname: data.nickname,
       displayName: data.displayName,
       imageUrl: data.imageRef,
-      gradeLabel: data.gradeLabel,
+      gradeLabel: null,
       contact: data.contact,
       loginId: null,
       email: null,
@@ -52,9 +53,9 @@ function toProfile(response: ApiResponse<ProfileResponse>): ApiResponse<MyAccoun
 }
 
 /**
- * 진짜 user-service
- * - 완료: GET/PATCH /api/v1/profiles/me, PATCH /api/v1/auth/password(비밀번호 변경)
- * - (임시 경로) 닉네임 확인·휴대폰/이메일 인증·비밀번호·탈퇴·최근 본 콘텐츠는 백엔드 API 가 아직 없다
+ * 진짜 user-service · auth-service
+ * - GET/PATCH /api/v1/profiles/me, PATCH /api/v1/auth/password
+ * - 닉네임 확인 · 휴대폰/이메일 인증 · 탈퇴 · 최근 본 콘텐츠는 백엔드 API 가 없다
  */
 export const meProfileApi: MeProfilePort = {
   async getMe(viewer) {
@@ -77,31 +78,21 @@ export const meProfileApi: MeProfilePort = {
     };
     return toProfile(await gatewayClient.patch<ProfileResponse>(PROFILE_PATH, body, auth(viewer)));
   },
-  checkNickname(viewer, nickname) {
-    return gatewayClient.get(`${PROFILE_PATH}/nickname-availability`, {
-      ...auth(viewer),
-      params: { nickname },
-    });
+  // 확인 API 가 없다 → available=null. 중복이면 저장할 때 PROFILE4090 이 온다
+  async checkNickname(_viewer, nickname) {
+    return mockOk({ nickname, available: null });
   },
-  requestContactCode(viewer, contact) {
-    return gatewayClient.post(
-      `${PROFILE_PATH}/contact/verification-codes`,
-      { contact },
-      auth(viewer)
-    );
+  async requestContactCode() {
+    return unsupported("휴대폰 인증은 아직 지원하지 않아요.");
   },
-  verifyContactCode(viewer, contact, code) {
-    return gatewayClient.post(
-      `${PROFILE_PATH}/contact/verifications`,
-      { contact, code },
-      auth(viewer)
-    );
+  async verifyContactCode() {
+    return unsupported("휴대폰 인증은 아직 지원하지 않아요.");
   },
-  requestEmailCode(viewer, email) {
-    return gatewayClient.post(`${PROFILE_PATH}/email/verification-codes`, { email }, auth(viewer));
+  async requestEmailCode() {
+    return unsupported("이메일 변경은 아직 지원하지 않아요.");
   },
-  verifyEmailCode(viewer, email, code) {
-    return gatewayClient.post(`${PROFILE_PATH}/email/verifications`, { email, code }, auth(viewer));
+  async verifyEmailCode() {
+    return unsupported("이메일 변경은 아직 지원하지 않아요.");
   },
   changePassword(viewer, currentPassword, newPassword) {
     return gatewayClient.patch(
@@ -110,14 +101,13 @@ export const meProfileApi: MeProfilePort = {
       auth(viewer)
     );
   },
-  // (임시) 목록의 회원 탈퇴 경로. auth-service develop 에 아직 없어 READY.withdraw=false 다
-  withdraw(viewer) {
-    return gatewayClient.post("/api/v1/auth/withdraw", {}, auth(viewer));
+  async withdraw() {
+    return unsupported("회원 탈퇴는 아직 지원하지 않아요. 고객센터로 문의해 주세요.");
   },
-  getRecentViews(viewer) {
-    return gatewayClient.get<RecentView[]>(`${PROFILE_PATH}/recent-views`, auth(viewer));
+  async getRecentViews() {
+    return mockOk([]);
   },
-  clearRecentViews(viewer) {
-    return gatewayClient.delete<null>(`${PROFILE_PATH}/recent-views`, auth(viewer));
+  async clearRecentViews() {
+    return unsupported("시청 기록 삭제는 아직 지원하지 않아요.");
   },
 };

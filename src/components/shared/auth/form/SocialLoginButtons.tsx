@@ -1,30 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 
+import { startSocialLoginAction } from "@/actions/auth/authActions";
 import { cn } from "@/lib/cn";
+import type { OAuthProvider } from "@/service/auth/authPort";
 
 import { AuthIcon, GoogleLogo } from "../AuthIcon";
 
 /**
  * 카카오 · 구글 간편 로그인/가입 버튼.
- * (임시) auth-service 에 소셜 로그인 API 가 아직 없다 → 누르면 준비 중 안내만 한다.
- * 백엔드가 생기면 next-auth Kakao/Google provider 를 붙이고 onClick 에서 signIn("kakao") 등을 부른다.
+ * 제공자 화면으로 이동했다가 /login/oauth/{provider} 로 돌아온다.
+ * 설정이 없거나 가짜 모드면 준비 중 안내만 한다.
  */
 export function SocialLoginButtons({
   variant = "login",
+  signUpAs = "MEMBER",
   className,
 }: {
   variant?: "login" | "signup";
+  signUpAs?: "MEMBER" | "SELLER";
   className?: string;
 }) {
   const [notice, setNotice] = useState("");
+  const [pending, startTransition] = useTransition();
   const label = variant === "login" ? "로그인" : "계속하기";
 
-  function notReady(provider: string) {
-    setNotice(
-      `${provider} 간편 ${variant === "login" ? "로그인" : "가입"}은 준비 중이에요. 아이디로 진행해 주세요.`
-    );
+  function start(provider: OAuthProvider) {
+    setNotice("");
+    startTransition(async () => {
+      const result = await startSocialLoginAction(provider, signUpAs);
+      if (result.ok) window.location.assign(result.data);
+      else setNotice(result.message);
+    });
   }
 
   const base =
@@ -35,7 +43,8 @@ export function SocialLoginButtons({
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         <button
           type="button"
-          onClick={() => notReady("카카오")}
+          onClick={() => start("kakao")}
+          disabled={pending}
           className={cn(
             base,
             "bg-[#FEE500] text-[#191919] hover:brightness-95",
@@ -47,7 +56,8 @@ export function SocialLoginButtons({
         </button>
         <button
           type="button"
-          onClick={() => notReady("구글")}
+          onClick={() => start("google")}
+          disabled={pending}
           className={cn(
             base,
             "border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300",

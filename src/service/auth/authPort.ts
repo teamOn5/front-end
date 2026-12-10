@@ -87,6 +87,6 @@ export interface AuthPort {
   issueOtp(request: OtpRequest): Promise<ApiResponse<null>>;
   /** 일반 OTP 검증 */
   verifyOtp(request: OtpRequest & { code: string }): Promise<ApiResponse<OtpVerified>>;
-  /** 소셜 로그인 · 연동. (임시) auth-service 에 아직 API 가 없다 → 준비 중 실패 */
+  /** 간편 로그인 (POST /api/v1/auth/oauth/{provider}) */
   oauthLogin(provider: OAuthProvider, authorizationCode: string): Promise<ApiResponse<TokenData>>;
 }

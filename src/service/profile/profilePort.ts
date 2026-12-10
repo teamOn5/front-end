@@ -10,7 +10,7 @@ export type MyProfile = {
 export interface ProfilePort {
   /**
    * 내 프로필 (GET /api/v1/profiles/me).
-   * accessToken 이 없으면(가짜 로그인) 진짜 API 를 부를 수 없어 가짜 데이터를 쓴다.
+   * 진짜 모드에서 accessToken 이 없으면(가짜 로그인) "로그인 필요" 실패다.
    */
   getMyProfile(accountUuid: string, accessToken?: string | null): Promise<ApiResponse<MyProfile>>;
 }
