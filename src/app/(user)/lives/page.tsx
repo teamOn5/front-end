@@ -41,14 +41,12 @@ async function LiveListContent({ searchParams }: Pick<PageProps<"/lives">, "sear
     <MypageMain>
       <MypagePageHeader
         title="라이브 목록"
-        // 얇은 기본 제목 대신 굵고 단단한 제목 (모바일 26px → 태블릿 30px → 데스크톱 34px)
-        titleClassName="text-[26px] font-extrabold tracking-[-0.035em] text-primary sm:text-[30px] lg:text-[34px]"
         titleBadge={
           <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-secondary">
             LIVE STREAM
           </span>
         }
-        description="지금 진행 중인 라이브를 만나보세요. 다양한 쇼핑 라이브를 둘러보고 마음에 드는 방송을 실시간으로 보시면서 쇼핑까지 해보세요!."
+        description="관심 쇼핑몰과 라이브 크리에이터를 구독하고, 실시간 방송 시작 알림 및 구독자 전용 쿠폰·특가 혜택을 맞춤 설정할 수 있습니다."
       />
       <LiveListBrowser
         basePath="/lives"
@@ -58,7 +56,6 @@ async function LiveListContent({ searchParams }: Pick<PageProps<"/lives">, "sear
         now={currentTime()}
         variant="browse"
         framed={false}
-        loggedIn={viewer !== null}
       />
     </MypageMain>
   );

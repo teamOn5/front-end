@@ -49,9 +49,10 @@ export const liveListMock: LiveListPort = {
 
     const filtered = status ? base.filter((live) => live.status === status) : base;
     filtered.sort((a, b) => {
-      if (sort === "POPULAR") {
-        const diff = (b.viewerCount ?? 0) - (a.viewerCount ?? 0);
-        if (diff !== 0) return diff;
+      if (sort === "SCHEDULED") {
+        const at = a.scheduledStartAt ?? "9999";
+        const bt = b.scheduledStartAt ?? "9999";
+        return at.localeCompare(bt);
       }
       return b.createdAt.localeCompare(a.createdAt);
     });

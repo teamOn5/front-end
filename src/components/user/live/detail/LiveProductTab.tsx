@@ -59,7 +59,7 @@ export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-4 pb-3 sm:px-5">
         <h3 className="flex items-center gap-2 text-base font-semibold text-neutral">
-          연관 상품
+          연결 상품
           <span className="grid size-6 place-items-center rounded-full bg-accent-soft font-mono text-xs text-secondary">
             {products.length}
           </span>

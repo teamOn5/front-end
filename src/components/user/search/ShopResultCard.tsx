@@ -45,7 +45,7 @@ export function ShopResultCard({ shop }: { shop: ShopSearchItem }) {
           라이브 <strong className="font-bold text-neutral">{shop.liveCount}회</strong>
         </span>
       </p>
-      <p className="mt-2 line-clamp-2 min-h-[2lh] text-[13px] leading-relaxed text-neutral-700">
+      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-neutral-700">
         {shop.description}
       </p>
 

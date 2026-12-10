@@ -44,7 +44,7 @@ export function parseLiveListParams(
       LIVE_CATEGORIES.map((category) => category.code)
     ),
     keyword: (one(params.q) ?? "").trim().slice(0, 20),
-    sort: oneOf(one(params.sort), ["LATEST", "POPULAR"] as const) ?? "LATEST",
+    sort: oneOf(one(params.sort), ["LATEST", "SCHEDULED"] as const) ?? "LATEST",
     view: oneOf(one(params.view), ["grid", "list"] as const) ?? "grid",
     page: Number.isFinite(page) && page > 0 ? page - 1 : 0,
   };
@@ -70,8 +70,7 @@ export function liveListHref(
   return query ? `${basePath}?${query}` : basePath;
 }
 
-/** 한 페이지 18개 (가로 3개 × 6줄, 2개 · 1개 배열에서도 줄이 딱 맞는다) */
-export const LIVE_LIST_PAGE_SIZE = 18;
+export const LIVE_LIST_PAGE_SIZE = 12;
 
 export function toLiveListQuery(state: LiveListState): LiveListQuery {
   return {
