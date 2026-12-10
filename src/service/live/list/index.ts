@@ -1,18 +1,27 @@
 import { apiMode } from "@/lib/apiMode";
+import { mockOk } from "@/service/mockOk";
 
 import { liveListApi } from "./liveListApi";
 import { liveListMock } from "./liveListMock";
 import type { LiveListPort } from "./liveListPort";
 
-/** 목록은 진짜 API 가 있다. "최근 시청한 채널"(RECENT)은 백엔드에 없어서 가짜를 쓴다 */
-const READY = { lives: true, recent: false };
-
+/** "최근 시청한 채널"(RECENT)은 백엔드에 없어서 진짜 모드에서는 빈 목록을 보여 준다 */
 export function liveListService(): LiveListPort {
-  const api = apiMode() === "api";
+  if (apiMode() !== "api") return liveListMock;
   return {
-    getLives(viewer, query) {
-      const ready = query.scope === "RECENT" ? READY.recent : READY.lives;
-      return (api && ready ? liveListApi : liveListMock).getLives(viewer, query);
+    async getLives(viewer, query) {
+      if (query.scope !== "RECENT") return liveListApi.getLives(viewer, query);
+      return mockOk({
+        page: {
+          content: [],
+          page: 0,
+          size: query.size,
+          totalElements: 0,
+          totalPages: 0,
+          hasNext: false,
+        },
+        statusCounts: { all: 0, live: 0, waiting: 0, ended: 0 },
+      });
     },
   };
 }

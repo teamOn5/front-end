@@ -165,8 +165,8 @@ export function LiveProductPicker({
                         ) : null}
                       </span>
                       <span className="mt-0.5 block truncate text-[11px] text-neutral-500">
-                        {item.sku} · {won(item.salePrice ?? item.price)} · 옵션 {options.length}개 ·
-                        재고 {stock}
+                        {item.sku ? `${item.sku} · ` : ""}
+                        {won(item.salePrice ?? item.price)} · 옵션 {options.length}개 · 재고 {stock}
                       </span>
                     </span>
                     <DashboardIcon

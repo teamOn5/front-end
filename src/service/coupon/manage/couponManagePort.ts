@@ -3,11 +3,9 @@ import type { PageResult } from "@/types/response/pageResult";
 
 /**
  * 쿠폰 등록 및 관리 (오너·직원 공통). coupon-service shopcoupon
- * - COUPON-01 POST   /api/v1/seller/coupons                              쿠폰 등록
- * - COUPON-02 GET    /api/v1/seller/shops/{shopId}/coupons?status=&page=&size=   목록
- * - COUPON-03 GET    /api/v1/seller/shops/{shopId}/coupons/{shopCouponId}        상세
- * - COUPON-04 PATCH  /api/v1/seller/coupons/{shop_coupon_id}            수정
- * - COUPON-05 DELETE /api/v1/seller/coupons/{shop_coupon_id}            삭제
+ * - POST /api/v1/seller/coupons/shops/{shopId}                          쿠폰 등록
+ * - GET  /api/v1/seller/coupons/shops/{shopId}?status=&page=&size=      목록
+ * (상세·수정·삭제 API 도 백엔드에 있지만 화면에서 아직 쓰지 않는다)
  * shopId 는 쇼핑몰 UUID 다. 응답은 공통 ApiResponse (SellerResponse 로 감싸지 않음).
  * 시각은 시간대 없는 LocalDateTime(한국 시각) 문자열로 주고받는다.
  *

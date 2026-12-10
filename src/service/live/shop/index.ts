@@ -1,9 +1,10 @@
+import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 /**
  * 스토어의 진행 예정 라이브 (사용자 화면)
- * (임시) live-service 에 "쇼핑몰별 공개 라이브 목록" API 가 없다 → 가짜 데이터만.
+ * (임시) live-service 에 "쇼핑몰별 공개 라이브 목록" API 가 없다 → 가짜 모드에서만 데이터를 보여 준다.
  * 알림 신청은 기존 LIVE-27/28 (toggleReservationAction) 을 그대로 쓴다.
  */
 export type ShopLive = {
@@ -100,7 +101,8 @@ export interface ShopLivePort {
 
 const shopLiveMock: ShopLivePort = {
   async getUpcomingLives() {
-    return mockOk(seedShopLives(Date.now()));
+    // 진짜 모드에서는 가짜 라이브를 섞지 않는다 (화면은 "예정된 라이브가 없어요")
+    return mockOk(apiMode() === "api" ? [] : seedShopLives(Date.now()));
   },
 };
 

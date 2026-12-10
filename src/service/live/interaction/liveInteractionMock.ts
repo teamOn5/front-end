@@ -6,6 +6,9 @@ export const liveInteractionMock: LiveInteractionPort = {
   async enter() {
     return mockOk(null);
   },
+  async heartbeat() {
+    return mockOk(null);
+  },
   async leave() {
     return mockOk(null);
   },

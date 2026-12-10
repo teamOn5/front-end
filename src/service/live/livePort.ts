@@ -29,7 +29,7 @@ export type PopularLive = {
 
 /**
  * live-service.
- * - 인기 라이브: GET /api/v1/lives (status=LIVE). 지금은 가짜 데이터.
+ * - 인기 라이브: GET /api/v1/lives (status=LIVE)
  * - (임시) BROADCAST HUB 상태 API 는 목록에 없다. 정해지면 경로를 맞춘다.
  */
 export interface LivePort {

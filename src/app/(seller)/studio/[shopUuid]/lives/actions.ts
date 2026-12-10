@@ -107,7 +107,11 @@ export async function updateLiveAction(
   const updated = await service.updateLive(access.request, liveId, toLiveUpdateBody(draft));
   if (updated.status >= 300)
     return { ok: false, message: updated.message || "라이브를 수정하지 못했어요." };
-  if (chatChanged) await service.updateChatSetting(access.request, liveId, draft.chatEnabled);
+  if (chatChanged)
+    return result(
+      await service.updateChatSetting(access.request, liveId, draft.chatEnabled),
+      "채팅 설정을 바꾸지 못했어요."
+    );
   return { ok: true, data: null };
 }
 

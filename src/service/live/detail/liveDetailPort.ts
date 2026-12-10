@@ -77,6 +77,8 @@ export type LiveDetailBody = {
   playbackUrl: string | null;
   replay: LiveReplay | null;
   isReserved: boolean;
+  /** 라이브 수정(LIVE-02)에 필요한 낙관적 락 값. 백엔드 상세 응답에 아직 없다 */
+  version?: number;
 };
 
 /** 취소된 라이브는 백엔드가 ID 와 상태만 준다 */

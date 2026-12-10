@@ -10,7 +10,7 @@ type LiveItemResponse = {
   title: string;
   thumbnailUrl: string | null;
   category: string;
-  status: "CREATED" | "RUNNING" | "PAUSED" | "TERMINATED" | "CANCELED";
+  status: "CREATED" | "READY" | "RUNNING" | "PAUSED" | "TERMINATED" | "CANCELED";
   scheduledStartAt: string | null;
   startedAt: string | null;
   viewerCount: number | null;
@@ -29,7 +29,7 @@ type LiveListResponse = {
 
 function toStatus(status: LiveItemResponse["status"]): LiveSearchStatus {
   if (status === "RUNNING" || status === "PAUSED") return "LIVE";
-  if (status === "CREATED") return "RESERVED";
+  if (status === "CREATED" || status === "READY") return "RESERVED";
   return "ENDED";
 }
 

@@ -4,23 +4,25 @@ import type { ApiResponse } from "@/types/response/apiResponse";
 /** LIVE-27 응답 (LiveReservationResponse) */
 export type LiveReservation = { liveId: string; isReserved: boolean; reservedAt: string | null };
 
-/** (임시) LIVE-26 응답. 명세가 나오면 필드 이름을 맞춘다 */
+/** LIVE-26 결과 중 받은(이미 받은 것 포함) 쿠폰 ID */
 export type LiveCouponClaim = { claimedCouponIds: string[] };
 
 /**
  * 시청자가 라이브 안에서 하는 일 (live-service 의 liveview · livereservation · livecoupon)
- * 경로는 LIVE API 목록 그대로 쓴다.
+ * 시청 세션 3개는 X-Device-Id 헤더(기기 구분 값)가 필요하다.
  */
 export interface LiveInteractionPort {
-  /** LIVE-20 POST /api/v1/lives/{live_id}/viewer-sessions (시작 전) */
-  enter(viewer: LiveViewer, liveId: string): Promise<ApiResponse<null>>;
-  /** LIVE-21 DELETE /api/v1/lives/{live_id}/viewer-sessions/me (시작 전) */
-  leave(viewer: LiveViewer, liveId: string): Promise<ApiResponse<null>>;
-  /** LIVE-27 POST /api/v1/lives/{liveId}/reservations (완료) */
+  /** LIVE-20 POST /api/v1/lives/{liveId}/viewer-sessions (방송 중에만) */
+  enter(viewer: LiveViewer, liveId: string, deviceId: string): Promise<ApiResponse<unknown>>;
+  /** PUT /api/v1/lives/{liveId}/viewer-sessions/me/heartbeat (60초 안에 보내야 유지된다) */
+  heartbeat(viewer: LiveViewer, liveId: string, deviceId: string): Promise<ApiResponse<unknown>>;
+  /** LIVE-21 DELETE /api/v1/lives/{liveId}/viewer-sessions/me */
+  leave(viewer: LiveViewer, liveId: string, deviceId: string): Promise<ApiResponse<null>>;
+  /** LIVE-27 POST /api/v1/lives/{liveId}/reservations */
   reserve(viewer: LiveViewer, liveId: string): Promise<ApiResponse<LiveReservation>>;
-  /** LIVE-28 DELETE /api/v1/lives/{live_id}/reservations/me (시작 전) */
+  /** LIVE-28 DELETE /api/v1/lives/{liveId}/reservations/me */
   cancelReservation(viewer: LiveViewer, liveId: string): Promise<ApiResponse<LiveReservation>>;
-  /** LIVE-26 POST /api/v1/lives/{live_id}/coupon-claims (시작 전) */
+  /** LIVE-26 POST /api/v1/lives/{liveId}/coupon-claims */
   claimCoupons(
     viewer: LiveViewer,
     liveId: string,
