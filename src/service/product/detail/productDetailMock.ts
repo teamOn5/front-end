@@ -4,7 +4,11 @@ import { findStoredProduct } from "@/service/product/manage/productManageMock";
 import type { ProductDetail } from "@/service/product/manage/productManagePort";
 import { mockMyShops } from "@/service/shop/shopData";
 
-import type { ProductDetailPort, StoreProductDetail } from "./productDetailPort";
+import {
+  PRODUCT_DETAIL_IMAGE_MAX,
+  type ProductDetailPort,
+  type StoreProductDetail,
+} from "./productDetailPort";
 
 function shopNameOf(shopUuid: string) {
   return mockMyShops.find((shop) => shop.shopUuid === shopUuid)?.name ?? "MONO ARCHIVE";
@@ -25,10 +29,11 @@ function toStore(shopUuid: string, product: ProductDetail): StoreProductDetail {
     price: product.price,
     salePrice: product.salePrice,
     summary: product.summary,
-    images: [product.thumbnail, ...product.detailImages].map((image) => ({
-      url: image.url,
-      caption: image.caption,
-    })),
+    mainImageUrl: product.thumbnail.url,
+    detailImageUrls: product.detailImages
+      .map((image) => image.url)
+      .filter((url): url is string => Boolean(url))
+      .slice(0, PRODUCT_DETAIL_IMAGE_MAX),
     detailHtml: product.detailHtml,
     options: product.options.map((option) => ({
       optionId: option.optionId,
@@ -40,12 +45,6 @@ function toStore(shopUuid: string, product: ProductDetail): StoreProductDetail {
     })),
     maxPerOrder: product.maxPerOrder,
     lowStockThreshold: product.safetyStock,
-    material: product.material,
-    materialNote: product.materialNote,
-    origin: product.origin,
-    originNote: product.originNote,
-    care: product.care,
-    careNote: product.careNote,
     coupon: {
       couponId: "coupon-first-5000",
       title: "스토어 첫 구매 ₩5,000 할인 쿠폰",

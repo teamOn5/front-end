@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
@@ -9,6 +9,7 @@ import {
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from "@/actions/user/notificationActions";
+import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
 import { Dot } from "@/components/shared/ui/Dot";
 import { Icon } from "@/components/shared/ui/Icon";
 import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
@@ -30,11 +31,13 @@ type Loaded = { items: MyNotification[]; unreadCount: number; now: number };
 /** 🔔 누르면 최근 알림 창이 열린다. 안 읽은 알림이 있으면 초록 점 */
 export function NotificationButton({ unreadCount }: { unreadCount: number }) {
   const router = useRouter();
+  const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [tabKey, setTabKey] = useState(NOTIFICATION_PANEL_TABS[0].key);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loginRequired, setLoginRequired] = useState(false);
   const [pending, startTransition] = useTransition();
 
   const load = () => {
@@ -42,6 +45,13 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
     startTransition(async () => {
       const done = await getRecentNotificationsAction();
       if (!done.ok) {
+        // 로그인이 풀렸으면(로그아웃 · 토큰 만료) 에러 대신 "로그인이 필요합니다" 창
+        if ("loginRequired" in done) {
+          setOpen(false);
+          setLoginRequired(true);
+          router.refresh();
+          return;
+        }
         setError(done.message);
         return;
       }
@@ -128,7 +138,7 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
           aria-label="알림"
           className="fixed inset-x-3 top-[calc(var(--header-h)+8px)] z-50 flex max-h-[min(640px,calc(100dvh-var(--header-h)-24px))] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgba(19,56,38,0.45)] ring-1 ring-line-soft sm:absolute sm:inset-x-auto sm:top-12 sm:right-0 sm:w-[420px]"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-line-soft px-5 py-4">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line-soft px-4 py-4 sm:px-5">
             <p className="flex items-baseline gap-2">
               <span className="text-base font-semibold text-neutral">알림</span>
               <span className="text-xs font-semibold text-danger">안읽음 {unread}건</span>
@@ -162,7 +172,8 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
             </div>
           </div>
 
-          <div className="flex gap-1 overflow-x-auto border-b border-line-soft px-4 py-2.5">
+          {/* shrink-0: 창 높이가 모자라도 탭 줄이 눌려 글자가 겹치지 않게 */}
+          <div className="flex shrink-0 gap-1 overflow-x-auto border-b border-line-soft px-4 py-2.5 [scrollbar-width:none]">
             {NOTIFICATION_PANEL_TABS.map((item) => {
               const active = item.key === tab.key;
               const count = items.filter((notification) => inTab(item, notification)).length;
@@ -208,7 +219,7 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
               ))}
           </ul>
 
-          <div className="border-t border-line-soft px-5 py-4">
+          <div className="shrink-0 border-t border-line-soft px-4 py-4 sm:px-5">
             <Link
               href={userHeaderLinks.notifications}
               onClick={() => setOpen(false)}
@@ -223,6 +234,13 @@ export function NotificationButton({ unreadCount }: { unreadCount: number }) {
           </div>
         </div>
       )}
+
+      <LoginRequiredDialog
+        open={loginRequired}
+        onClose={() => setLoginRequired(false)}
+        feature="알림"
+        callbackPath={pathname}
+      />
     </div>
   );
 }

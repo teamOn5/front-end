@@ -24,16 +24,13 @@ export const mypageRoutes = {
   liveReservations: "/mypage/subscriptions/lives",
 } as const;
 
-/** MY WORKSPACE (디자인 순서 그대로) */
-export const mypageWorkspaceMenu: MypageMenuItem[] = [
-  { label: "홈", href: mypageRoutes.home, icon: "home", exact: true },
-  { label: "라이브", href: "/lives", icon: "liveTv" },
-  { label: "숏폼", href: "/shorts", icon: "playCircle" },
-  { label: "상품", href: "/products", icon: "box" },
-];
-
-/** 마이페이지 묶음 */
+/**
+ * 마이페이지 사이드바 메뉴.
+ * 홈·라이브·숏폼·상품(MY WORKSPACE)은 사용자 요청으로 뺐다 (2026-12-10). 쇼핑 화면은 헤더 로고·검색으로 간다.
+ * 맨 위 "마이페이지 홈"은 대시보드(/mypage)로 돌아가는 자리다.
+ */
 export const mypageMenu: MypageMenuItem[] = [
+  { label: "마이페이지 홈", href: mypageRoutes.home, icon: "home", exact: true },
   { label: "개인정보 수정", href: mypageRoutes.profile, icon: "userCog" },
   { label: "알림 내역", href: mypageRoutes.notifications, icon: "bell" },
   { label: "쿠폰 관리", href: mypageRoutes.coupons, icon: "ticket" },

@@ -60,9 +60,33 @@ export type Cart = {
  * 장바구니 (백엔드 서비스 없음 — 담당 서비스 미정). 화면 확인용 가짜 구현만 있다.
  * 주문은 cartItemId 를 실어 order-service 로 보낸다.
  */
+/** 장바구니에 담을 상품 한 줄 (서버 액션이 상품 상세를 다시 읽어 만든다. 브라우저 값은 믿지 않는다) */
+export type AddCartItemInput = {
+  shopId: string;
+  shopName: string;
+  productId: string;
+  productCode: string;
+  optionCombinationId: string;
+  productName: string;
+  optionName: string;
+  imageUrl: string | null;
+  regularUnitPrice: number;
+  saleUnitPrice: number;
+  quantity: number;
+  /** 같은 상품·옵션을 다시 담을 때 합친 수량의 최대 (재고 · 1회 최대 구매 수) */
+  maxQuantity: number;
+  purchaseChannel: PurchaseChannel;
+  /** true 면 같은 줄이 있어도 수량을 더하지 않고 이 수량으로 맞춘다 (바로 구매하기) */
+  replaceQuantity?: boolean;
+};
+
+export type AddedCartItem = { cartItemId: string; itemCount: number };
+
 export interface CartPort {
   getSummary(accountUuid: string): Promise<ApiResponse<CartSummary>>;
   getCart(viewer: UserViewer): Promise<ApiResponse<Cart>>;
+  /** 담기. 같은 상품·옵션이 이미 있으면 수량을 더한다 */
+  addItem(viewer: UserViewer, input: AddCartItemInput): Promise<ApiResponse<AddedCartItem>>;
   updateQuantity(
     viewer: UserViewer,
     cartItemId: string,

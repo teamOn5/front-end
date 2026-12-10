@@ -5,12 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 
 import { MypageIcon, type MypageIconName } from "@/components/user/mypage/common/MypageIcon";
-import {
-  mypageMenu,
-  mypageRoutes,
-  mypageWorkspaceMenu,
-  type MypageMenuItem,
-} from "@/config/user/mypageNavigation";
+import { mypageMenu, mypageRoutes, type MypageMenuItem } from "@/config/user/mypageNavigation";
 import { cn } from "@/lib/cn";
 
 function isActive(pathname: string, item: MypageMenuItem) {
@@ -61,32 +56,19 @@ function BottomRow({ icon, label }: { icon: MypageIconName; label: string }) {
 }
 
 /**
- * 마이페이지 전용 사이드바 메뉴 (디자인: MY WORKSPACE)
- * MY WORKSPACE(홈·라이브·숏폼·상품) → 마이페이지 묶음 → 아래쪽 고객센터·로그아웃
+ * 마이페이지 전용 사이드바 메뉴
+ * 마이페이지 묶음(마이페이지 홈 · 개인정보 수정 …) → 아래쪽 고객센터·로그아웃
+ * 홈·라이브·숏폼·상품(MY WORKSPACE)은 쇼핑 메뉴와 겹쳐 헷갈려서 뺐다 (사용자 요청 2026-12-10)
  */
 export function MypageSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
     <nav aria-label="마이페이지 메뉴" className="flex min-h-full flex-col gap-6">
-      <section aria-label="MY WORKSPACE">
-        <h2 className="mb-4 px-3 text-[11px] font-semibold tracking-[0.12em] text-neutral-700">
-          MY WORKSPACE
-        </h2>
-        <ul className="flex flex-col gap-1">
-          {mypageWorkspaceMenu.map((item) => (
-            <MypageNavLink
-              key={item.href}
-              item={item}
-              pathname={pathname}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </ul>
-      </section>
-
       <section aria-label="마이페이지">
-        <h2 className="mb-2 px-3 text-[11px] font-medium text-neutral-500">마이페이지</h2>
+        <h2 className="mb-4 px-3 text-[11px] font-semibold tracking-[0.12em] text-neutral-700">
+          마이페이지
+        </h2>
         <ul className="flex flex-col gap-1">
           {mypageMenu.map((item) => (
             <MypageNavLink
