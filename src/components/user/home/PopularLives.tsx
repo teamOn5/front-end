@@ -172,9 +172,11 @@ function LiveListCard({ live, active }: { live: PopularLive; active: boolean }) 
             <p className="truncate font-display text-[10px] font-bold tracking-[0.08em] text-secondary sm:text-[11px]">
               {live.shopName}
             </p>
-            <span className="shrink-0 rounded bg-tertiary px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-              {live.tag}
-            </span>
+            {live.tag ? (
+              <span className="shrink-0 rounded bg-tertiary px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                {live.tag}
+              </span>
+            ) : null}
           </div>
           <h3 className="mt-0.5 truncate text-[15px] font-bold text-neutral sm:text-base 2xl:text-lg">
             {live.title}

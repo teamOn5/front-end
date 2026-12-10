@@ -34,9 +34,9 @@ export type LiveChatSender = Pick<LiveChatMessage["sender"], "nickname" | "role"
 
 /**
  * 라이브 채팅 (livestream)
- * - LIVE-23 GET  /api/v1/lives/{live_id}/chat-messages (시작 전)
- * - LIVE-24 POST /api/v1/lives/{live_id}/chat-messages (시작 전)
- * - 실시간은 LIVE-31 /ws (STOMP, 시작 전). 생기기 전까지 화면이 몇 초마다 다시 읽는다.
+ * - LIVE-23 GET  /api/v1/lives/{liveId}/chat-messages
+ * - LIVE-24 POST /api/v1/lives/{liveId}/chat-messages (백엔드에 아직 없다)
+ * - 실시간 LIVE-31 /ws (STOMP) 도 없다. 생기기 전까지 화면이 몇 초마다 다시 읽는다.
  */
 export interface LiveChatPort {
   getMessages(viewer: LiveViewer, liveId: string): Promise<ApiResponse<LiveChatMessage[]>>;

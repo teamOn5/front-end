@@ -13,8 +13,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { enterLiveAction, leaveLiveAction, refreshLiveAction } from "@/actions/live/liveActions";
-import { isWaiting, LIVE_REFRESH_MS, type LiveStage } from "@/lib/live/liveRules";
+import {
+  enterLiveAction,
+  heartbeatLiveAction,
+  leaveLiveAction,
+  refreshLiveAction,
+} from "@/actions/live/liveActions";
+import { liveDeviceId } from "@/lib/live/liveDevice";
+import { isOnAir, isWaiting, LIVE_REFRESH_MS, type LiveStage } from "@/lib/live/liveRules";
 import { isCanceled, type LiveDetail } from "@/service/live/detail/liveDetailPort";
 
 import { LivePipFrame } from "./LivePipFrame";
@@ -22,6 +28,9 @@ import { LiveVideoSurface } from "./LiveVideoSurface";
 import { useHlsVideo, type VideoState } from "./useHlsVideo";
 
 export type LivePlayerMode = "full" | "pip";
+
+/** 서버는 60초 동안 하트비트가 없으면 시청 세션을 끝낸다 */
+const HEARTBEAT_MS = 30_000;
 
 type LivePlayerContextValue = {
   /** 지금 보고 있는 라이브 (없으면 null) */
@@ -141,8 +150,6 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
   const open = useCallback((next: LiveDetail) => {
     const previous = liveIdRef.current;
     if (previous !== next.liveId) {
-      if (previous) void leaveLiveAction(previous);
-      void enterLiveAction(next.liveId);
       liveIdRef.current = next.liveId;
       setReplaying(false);
     }
@@ -150,7 +157,6 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const close = useCallback(() => {
-    if (liveIdRef.current) void leaveLiveAction(liveIdRef.current);
     liveIdRef.current = null;
     setReplaying(false);
     setDetail(null);
@@ -178,14 +184,25 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [live, refresh]);
 
-  // 창을 닫을 때 퇴장 (LIVE-21)
+  // 시청 세션: 방송 중인 라이브만 입장하고, 하트비트를 보내고, 벗어나면 퇴장한다 (창을 닫을 때 포함)
+  const sessionLiveId =
+    detail && !isCanceled(detail) && isOnAir(detail.status) ? detail.liveId : null;
   useEffect(() => {
-    const onLeave = () => {
-      if (liveIdRef.current) void leaveLiveAction(liveIdRef.current);
+    if (!sessionLiveId) return;
+    const deviceId = liveDeviceId();
+    void enterLiveAction(sessionLiveId, deviceId);
+    const timer = setInterval(
+      () => void heartbeatLiveAction(sessionLiveId, deviceId),
+      HEARTBEAT_MS
+    );
+    const onHide = () => void leaveLiveAction(sessionLiveId, deviceId);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pagehide", onHide);
+      void leaveLiveAction(sessionLiveId, deviceId);
     };
-    window.addEventListener("pagehide", onLeave);
-    return () => window.removeEventListener("pagehide", onLeave);
-  }, []);
+  }, [sessionLiveId]);
 
   const { videoRef, state, quality, needsUnmute, setNeedsUnmute } = hls;
   const unmute = useCallback(() => {

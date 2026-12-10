@@ -1,23 +1,18 @@
 import type { LiveSlot } from "@/lib/seller/sellerLiveRules";
 import { couponManageService } from "@/service/coupon/manage";
+import { liveSellableProducts } from "@/service/live/products";
 import { sellerLiveService } from "@/service/live/seller";
 import type { SellerLiveRequest } from "@/service/live/seller/sellerLivePort";
-import { productManageService } from "@/service/product/manage";
 
 /** 라이브 생성·수정 화면 공통: 고를 상품 · 라이브 쿠폰 · 이미 잡힌 일정 */
 export async function loadLiveFormData(request: SellerLiveRequest) {
   const [products, coupons, taken] = await Promise.all([
-    productManageService().getProducts(request, {
-      category: "ALL",
-      keyword: "",
-      page: 0,
-      size: 100,
-    }),
+    liveSellableProducts(request),
     couponManageService().getCoupons(request, 0, 100),
     takenSlots(request),
   ]);
   return {
-    products: (products.data?.content ?? []).filter((item) => item.saleStatus !== "HIDDEN"),
+    products: products.filter((item) => item.saleStatus !== "HIDDEN"),
     // 라이브 쿠폰 중 아직 쓸 수 있는 것만 (종료·비활성 제외)
     coupons: (coupons.data?.content ?? []).filter(
       (item) => item.couponType === "LIVE" && item.status !== "ENDED" && item.status !== "INACTIVE"

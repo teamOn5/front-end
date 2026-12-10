@@ -1,5 +1,6 @@
-import type { LiveDetail } from "@/service/live/detail/liveDetailPort";
 import { gatewayClient } from "@/service/gatewayClient";
+import { liveDetailApi } from "@/service/live/detail/liveDetailApi";
+import { unsupported } from "@/service/live/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type {
@@ -10,6 +11,7 @@ import type {
   SellerLiveRequest,
   SellerLiveStatusCounts,
 } from "./sellerLivePort";
+import { updateSellerLive } from "./sellerLiveUpdate";
 
 function auth({ accessToken }: SellerLiveRequest) {
   return { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined };
@@ -18,7 +20,10 @@ function auth({ accessToken }: SellerLiveRequest) {
 const id = (value: string) => encodeURIComponent(value);
 const shopLives = (shopUuid: string) => `/api/v1/seller/shops/${id(shopUuid)}/lives`;
 
-/** 진짜 live-service. 경로·메서드는 팀 API 목록(LIVE-xx) 그대로 */
+const CHAT_SETTING_UNSUPPORTED = "채팅 켜기·끄기는 아직 지원하지 않아요.";
+const NOTICE_UNSUPPORTED = "라이브 공지는 아직 지원하지 않아요.";
+
+/** 진짜 live-service. 경로·메서드는 백엔드 Controller 그대로 */
 export const sellerLiveApi: SellerLivePort = {
   getLives(request, query) {
     return gatewayClient.get<PageResult<SellerLiveItem>>(shopLives(request.shopUuid), {
@@ -47,23 +52,22 @@ export const sellerLiveApi: SellerLivePort = {
   },
 
   getLive(request, liveId) {
-    // LIVE-19 상세. 취소된 라이브는 { liveId, status } 만 오므로 화면에서 따로 처리한다
-    return gatewayClient.get<LiveDetail>(`/api/v1/lives/${id(liveId)}`, {
-      ...auth(request),
-      timeout: 8000,
-    });
+    // 판매자 전용 상세 API 는 없어 LIVE-19 를 쓴다. 취소된 라이브는 { liveId, status } 만 온다
+    return liveDetailApi.getDetail(request, liveId);
   },
 
   createLive(request, body) {
     return gatewayClient.post<SellerLiveCreated>(shopLives(request.shopUuid), body, auth(request));
   },
 
-  updateLive(request, liveId, body) {
-    return gatewayClient.patch<null>(`/api/v1/lives/${id(liveId)}`, body, auth(request));
-  },
+  updateLive: updateSellerLive,
 
   cancelLive(request, liveId) {
-    return gatewayClient.post<null>(`/lives/${id(liveId)}/cancellations`, {}, auth(request));
+    return gatewayClient.post<null>(
+      `${shopLives(request.shopUuid)}/${id(liveId)}/cancellations`,
+      {},
+      auth(request)
+    );
   },
 
   getPreflight(request, liveId) {
@@ -85,19 +89,15 @@ export const sellerLiveApi: SellerLivePort = {
     );
   },
 
-  updateChatSetting(request, liveId, chatEnabled) {
-    return gatewayClient.patch<null>(
-      `/lives/${id(liveId)}/chat-setting`,
-      { chatEnabled },
-      auth(request)
-    );
+  async updateChatSetting() {
+    return unsupported(CHAT_SETTING_UNSUPPORTED);
   },
 
-  updateNotice(request, liveId, content) {
-    return gatewayClient.patch<null>(`/lives/${id(liveId)}/notice`, { content }, auth(request));
+  async updateNotice() {
+    return unsupported(NOTICE_UNSUPPORTED);
   },
 
-  deleteNotice(request, liveId) {
-    return gatewayClient.delete<null>(`/lives/${id(liveId)}/notice`, auth(request));
+  async deleteNotice() {
+    return unsupported(NOTICE_UNSUPPORTED);
   },
 };

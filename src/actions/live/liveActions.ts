@@ -38,15 +38,26 @@ export async function upcomingLivesAction(): Promise<ActionResult<UpcomingLive[]
   return result({ ...response, data: response.data ?? [] }, "라이브 목록을 불러오지 못했어요.");
 }
 
-/** LIVE-20 입장 / LIVE-21 퇴장 (실패해도 화면은 그대로 둔다) */
-export async function enterLiveAction(liveId: string): Promise<void> {
+/** LIVE-20 입장 / 하트비트 / LIVE-21 퇴장 (실패해도 화면은 그대로 둔다) */
+export async function enterLiveAction(liveId: string, deviceId: string): Promise<void> {
   const viewer = await readLiveViewer();
-  if (viewer) await liveInteractionService().enter(viewer, liveId);
+  if (viewer) await liveInteractionService().enter(viewer, liveId, deviceId);
 }
 
-export async function leaveLiveAction(liveId: string): Promise<void> {
+export async function heartbeatLiveAction(liveId: string, deviceId: string): Promise<void> {
   const viewer = await readLiveViewer();
-  if (viewer) await liveInteractionService().leave(viewer, liveId);
+  if (!viewer) return;
+  const service = liveInteractionService();
+  const response = await service.heartbeat(viewer, liveId, deviceId);
+  // 세션이 끊겼으면(60초 넘게 못 보냄) 다시 입장한다
+  if (response.status >= 400 && response.status < 500) {
+    await service.enter(viewer, liveId, deviceId);
+  }
+}
+
+export async function leaveLiveAction(liveId: string, deviceId: string): Promise<void> {
+  const viewer = await readLiveViewer();
+  if (viewer) await liveInteractionService().leave(viewer, liveId, deviceId);
 }
 
 /** LIVE-27 알림 예약 / LIVE-28 예약 취소 */
