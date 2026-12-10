@@ -6,6 +6,7 @@ import { MypageMain, MypageSkeleton } from "@/components/user/mypage/common/mypa
 import { CheckoutForm } from "@/components/user/order/CheckoutForm";
 import { CheckoutStepsPill, LiveReturnCard } from "@/components/user/order/orderUi";
 import { orderRoutes } from "@/config/user/orderNavigation";
+import { apiMode } from "@/lib/apiMode";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { cartService } from "@/service/cart";
 import { addressService } from "@/service/profile/address";
@@ -70,6 +71,7 @@ async function CheckoutContent({ searchParams }: Pick<PageProps<"/checkout">, "s
         shops={shops}
         cartItemIds={ids.filter((id) => picked.has(id))}
         addresses={addresses.data ?? []}
+        gatewayPending={apiMode() === "api"}
       />
       {live && (
         <LiveReturnCard

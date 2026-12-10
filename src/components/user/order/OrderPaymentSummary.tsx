@@ -1,5 +1,8 @@
 import { formatWon } from "@/lib/money";
+import { formatDotTime } from "@/lib/user/mypageFormat";
 import type { MyOrderDetail } from "@/service/order/my/myOrderPort";
+
+import { paymentStatusLabel } from "./orderStatus";
 
 /** 전체 주문 원 결제 내역 요약 (상세·취소 화면) */
 export function OrderPaymentSummary({
@@ -11,6 +14,21 @@ export function OrderPaymentSummary({
 }) {
   const discount = order.totalRegularAmount + order.totalDeliveryFee - order.finalPaymentAmount;
   const row = "flex justify-between gap-3 px-5";
+  const payment = order.payment;
+  const receipt = payment?.receiptUrl?.startsWith("https://") ? payment.receiptUrl : null;
+  const info: [string, string][] = payment
+    ? [
+        ["결제 상태", paymentStatusLabel(payment, order.status)],
+        ["결제 수단", payment.cardLabel ?? payment.method ?? "-"],
+        ["승인 일시", payment.approvedAt ? formatDotTime(payment.approvedAt) : "-"],
+        ...(payment.canceledAmount > 0
+          ? [["환불 금액", formatWon(payment.canceledAmount)] as [string, string]]
+          : []),
+        ...(payment.failCode
+          ? [["실패 사유", payment.failMessage || payment.failCode] as [string, string]]
+          : []),
+      ]
+    : [["결제 상태", "결제 정보를 아직 확인할 수 없어요"]];
   return (
     <div className="overflow-hidden rounded-xl bg-surface">
       <p className="flex justify-between gap-3 border-b border-line-soft bg-surface px-5 py-3 text-sm text-neutral">
@@ -40,6 +58,29 @@ export function OrderPaymentSummary({
             {formatWon(order.finalPaymentAmount)}
           </dd>
         </div>
+      </dl>
+      <dl className="flex flex-col gap-2.5 border-t border-line-soft py-4 text-xs">
+        {info.map(([label, value]) => (
+          <div key={label} className={row}>
+            <dt className="text-neutral-700">{label}</dt>
+            <dd className="text-right text-neutral">{value}</dd>
+          </div>
+        ))}
+        {receipt && (
+          <div className={row}>
+            <dt className="text-neutral-700">영수증</dt>
+            <dd>
+              <a
+                href={receipt}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-secondary underline"
+              >
+                영수증 보기
+              </a>
+            </dd>
+          </div>
+        )}
       </dl>
     </div>
   );

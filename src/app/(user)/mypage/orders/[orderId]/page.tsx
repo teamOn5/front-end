@@ -67,7 +67,9 @@ async function DetailContent({ params }: Pick<PageProps<"/mypage/orders/[orderId
                 <span className="text-[11px] text-white/60">
                   {order.totalRefundedAmount > 0
                     ? `환불 ${formatWon(order.totalRefundedAmount)} 반영`
-                    : "카드 승인 기준"}
+                    : order.paidAt
+                      ? "카드 승인 기준"
+                      : "결제되지 않은 금액"}
                 </span>
               </span>
               <span className="text-[32px] font-bold">

@@ -45,6 +45,14 @@ const TABS: { stage: SellerOrderQuery["stage"]; label: string; count: keyof Sell
 
 const CANCELABLE: SellerOrderStage[] = ["PAID", "PREPARING", "CLAIM"];
 
+/** 주문 상태 기준 결제 상태 */
+function sellerPaymentLabel({ orderStatus, paidAt }: SellerOrderDetail) {
+  if (orderStatus === "CANCEL_REQUESTED") return "환불 처리중";
+  if (orderStatus === "CANCELED") return paidAt ? "취소 · 환불 완료" : "결제 전 취소";
+  if (orderStatus === "PARTIALLY_CANCELED") return "부분 취소";
+  return paidAt ? "결제 완료" : "결제 대기";
+}
+
 type Props = {
   shopUuid: string;
   initial: SellerOrderBoardData;
@@ -243,8 +251,8 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                   const checked = selected.includes(row.orderShopId);
                   const stage = sellerStageOf(row);
                   const open = opened === row.orderShopId;
-                  const delivery =
-                    open && detail?.orderShopId === row.orderShopId ? detail.delivery : null;
+                  const loaded = open && detail?.orderShopId === row.orderShopId ? detail : null;
+                  const delivery = loaded?.delivery;
                   return (
                     <Fragment key={row.orderShopId}>
                       <tr
@@ -373,6 +381,25 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                                       : "미등록"}
                                 </dd>
                               </div>
+                              {loaded ? (
+                                <div className="sm:col-span-4">
+                                  <dt className="text-neutral-500">결제 정보</dt>
+                                  <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-neutral">
+                                    <span className="font-semibold">
+                                      {sellerPaymentLabel(loaded)}
+                                    </span>
+                                    <span>
+                                      결제일시 {loaded.paidAt ? shortTime(loaded.paidAt) : "-"}
+                                    </span>
+                                    <span>상품 {formatPrice(loaded.productAmount)}</span>
+                                    <span>할인 -{formatPrice(loaded.discountAmount)}</span>
+                                    <span>배송비 {formatPrice(loaded.deliveryFee)}</span>
+                                    <span className="font-semibold">
+                                      결제금액 {formatPrice(loaded.paymentAmount)}
+                                    </span>
+                                  </dd>
+                                </div>
+                              ) : null}
                               <div className="sm:col-span-4">
                                 <dt className="text-neutral-500">주문 상품</dt>
                                 <dd className="mt-1 flex flex-col gap-1 text-neutral">

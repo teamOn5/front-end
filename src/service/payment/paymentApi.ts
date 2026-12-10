@@ -12,10 +12,14 @@ function auth({ accessToken }: UserViewer) {
 const id = (value: string) => encodeURIComponent(value);
 
 export const paymentApi: PaymentPort = {
-  prepare(viewer, orderId) {
-    return gatewayClient.get<PaymentPrepare>(`${PATH}/orders/${id(orderId)}`, {
+  async prepare(viewer, orderId) {
+    const response = await gatewayClient.get<PaymentPrepare>(`${PATH}/orders/${id(orderId)}`, {
       headers: auth(viewer),
     });
+    const expiresAt = response.data?.expiresAt;
+    // LocalDateTime(오프셋 없음)은 한국 시간
+    if (!response.data || !expiresAt || /([zZ]|[+-]\d{2}:?\d{2})$/.test(expiresAt)) return response;
+    return { ...response, data: { ...response.data, expiresAt: `${expiresAt}+09:00` } };
   },
   confirm(viewer, paymentId, paymentKey, amount) {
     return gatewayClient.post<PaymentConfirm>(

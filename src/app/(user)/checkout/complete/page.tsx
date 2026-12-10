@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
@@ -17,6 +18,7 @@ import {
 } from "@/components/user/order/orderUi";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { orderRoutes } from "@/config/user/orderNavigation";
+import { apiMode } from "@/lib/apiMode";
 import { formatPrice } from "@/lib/money";
 import { formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
@@ -72,9 +74,14 @@ async function CompleteContent({
     );
   }
 
+  const real = apiMode() === "api";
+  const approved = order.payment?.status === "APPROVED";
+  if (real && !approved) redirect(orderRoutes.detail(order.orderId));
+
   const items = order.shops.flatMap((shop) => shop.items);
   const live = items.find((item) => item.purchaseChannel === "LIVE" && item.contentId);
-  const email = me.data?.email;
+  // 영수증 메일 발송 기능은 백엔드에 없다
+  const email = real ? null : me.data?.email;
 
   return (
     <MypageMain>
@@ -270,7 +277,9 @@ async function CompleteContent({
               <DashboardIcon name="fileText" size={19} />
               결제 금액 요약
             </h2>
-            <Pill tone="mint">{order.status === "PAID" ? "결제 완료" : "결제 확인 중"}</Pill>
+            <Pill tone="mint">
+              {approved || order.status === "PAID" ? "결제 완료" : "결제 확인 중"}
+            </Pill>
           </div>
           <div className="mt-6 flex flex-col gap-4">
             <AmountRow label="총 상품 금액" value={formatPrice(order.totalProductAmount)} />
