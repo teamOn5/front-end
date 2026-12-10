@@ -133,9 +133,6 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
                 className="size-4 accent-primary"
               />
               {entry.shopName}
-              <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-neutral-500">
-                VENDOR-ID: {entry.shopId.slice(0, 10).toUpperCase()}
-              </span>
             </label>
             <table className="w-full text-left text-xs">
               <thead className="text-[11px] text-neutral-500">

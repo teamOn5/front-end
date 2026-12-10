@@ -28,17 +28,8 @@ async function CartContent() {
   return (
     <MypageMain>
       <header className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="rounded bg-surface px-2 py-1 font-mono text-neutral-700">
-              cart_shop_id: {cart.data?.cartId ?? "-"}
-            </span>
-            <span className="font-semibold tracking-[0.12em] text-secondary">
-              CURATED SELECTION
-            </span>
-          </p>
-          <h1 className="mt-3 text-[40px] leading-tight font-light text-neutral">장바구니</h1>
-        </div>
+        {/* 내부 ID(cart_shop_id)·영문 장식 문구는 사용자에게 보이지 않게 뺐다 */}
+        <h1 className="text-3xl leading-tight font-light text-neutral sm:text-[40px]">장바구니</h1>
         <CheckoutStepsPill current="cart" />
       </header>
       {cart.data ? (

@@ -89,7 +89,8 @@ export const productDetailApi: ProductDetailPort = {
     const contents = product.contents;
     const data: StoreProductDetail = {
       productId: product.productUuid,
-      productCode: product.productUuid.slice(0, 8).toUpperCase(),
+      // 백엔드에 사용자용 품번이 없다. 내부 UUID 는 화면에 보이지 않게 비워 둔다
+      productCode: "",
       shopUuid: product.shopUuid,
       shopName: await shopNameOf(product.shopUuid),
       seasonLabel: "",

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { cn } from "@/lib/cn";
 
@@ -33,11 +33,22 @@ const actionClass = {
     "flex h-11 w-full shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-700 hover:border-primary hover:text-primary",
 };
 
-/** href 버튼은 이동만 한다 (닫기 동작을 부르지 않는다 → 취소용 onClose 가 같이 실행되지 않게) */
-function ActionButton({ action, kind }: { action: NoticeAction; kind: "primary" | "secondary" }) {
+/**
+ * href 버튼은 이동만 한다 (onClose 를 부르지 않는다 → 취소용 onClose 가 같이 실행되지 않게).
+ * 대신 창(dialog)은 조용히 닫는다: 열린 채로 이동하면 다음 화면이 눌리지 않는다.
+ */
+function ActionButton({
+  action,
+  kind,
+  closeSilently,
+}: {
+  action: NoticeAction;
+  kind: "primary" | "secondary";
+  closeSilently: () => void;
+}) {
   if (action.href !== undefined) {
     return (
-      <Link href={action.href} className={actionClass[kind]}>
+      <Link href={action.href} onClick={closeSilently} className={actionClass[kind]}>
         {action.label}
       </Link>
     );
@@ -96,23 +107,51 @@ export function NoticeDialog({
   detail,
 }: NoticeDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  // 한 화면에 창이 여러 개 있어도 제목·내용 id 가 겹치지 않게 한다
+  const baseId = useId();
+  const titleId = `${baseId}-title`;
+  const messageId = `${baseId}-message`;
+
+  /** true 면 다음 close 이벤트에서 onClose 를 부르지 않는다 (링크 이동 · 화면 숨김) */
+  const silentRef = useRef(false);
+
+  const closeSilently = () => {
+    const dialog = ref.current;
+    if (!dialog?.open) return;
+    silentRef.current = true;
+    dialog.close();
+  };
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // 다른 화면으로 가서 이 화면이 숨겨지거나(Next.js 가 이전 화면을 살려 둔다) 사라지면 창을 닫는다.
+    // 열린 모달 창이 숨은 채 남으면 새 화면 전체가 눌리지 않는다.
+    return () => {
+      if (dialog.open) {
+        silentRef.current = true;
+        dialog.close();
+      }
+    };
   }, [open]);
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        if (silentRef.current) {
+          silentRef.current = false;
+          return;
+        }
+        onClose();
+      }}
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      aria-labelledby="notice-dialog-title"
-      aria-describedby="notice-dialog-message"
+      aria-labelledby={titleId}
+      aria-describedby={messageId}
       className="m-auto w-[calc(100%-2rem)] max-w-[420px] overflow-hidden rounded-2xl border border-neutral-200 bg-white p-0 text-neutral shadow-2xl backdrop:bg-neutral/45"
     >
       <div className="flex flex-col items-center px-5 pt-8 pb-6 text-center sm:px-7">
@@ -127,20 +166,26 @@ export function NoticeDialog({
           <ToneIcon tone={tone} />
         </span>
         <h2
-          id="notice-dialog-title"
+          id={titleId}
           className="mt-4 font-display text-lg font-bold break-keep text-neutral sm:text-xl"
         >
           {title}
         </h2>
         <p
-          id="notice-dialog-message"
+          id={messageId}
           className="mt-2 text-sm leading-6 break-keep whitespace-pre-line text-neutral-600"
         >
           {message}
         </p>
         <div className="mt-6 grid w-full gap-2 sm:grid-flow-col sm:auto-cols-fr">
-          {secondary && <ActionButton action={secondary} kind="secondary" />}
-          <ActionButton action={primary ?? { label: "확인", onClick: onClose }} kind="primary" />
+          {secondary && (
+            <ActionButton action={secondary} kind="secondary" closeSilently={closeSilently} />
+          )}
+          <ActionButton
+            action={primary ?? { label: "확인", onClick: onClose }}
+            kind="primary"
+            closeSilently={closeSilently}
+          />
         </div>
         {detail && <p className="mt-4 font-mono text-[10.5px] text-neutral-400">{detail}</p>}
       </div>
