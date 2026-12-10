@@ -80,11 +80,14 @@ export function AddressFormModal({
   address,
   registeredCount,
   onClose,
+  onSaved,
 }: {
   open: boolean;
   address: DeliveryAddress | null;
   registeredCount: number;
   onClose: () => void;
+  /** 저장이 끝나면 저장된 배송지를 알려 준다 (예: 주문서에서 바로 고르기) */
+  onSaved?: (saved: DeliveryAddress) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [form, setForm] = useState<DeliveryAddressInput>(() => toInput(address));
@@ -136,6 +139,7 @@ export function AddressFormModal({
         setError(saved.message);
         return;
       }
+      onSaved?.(saved.data);
       onClose();
     });
   };
