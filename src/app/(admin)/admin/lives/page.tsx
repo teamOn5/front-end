@@ -14,7 +14,7 @@ import { adminLiveService } from "@/service/admin/live";
 export const metadata = { title: "라이브 방송 모니터링 | LIVE PICK ADMIN" };
 
 /** 라이브 방송 모니터링 (디자인 없음: 팀 화면 톤) */
-export default function Page() {
+export default function Page({ searchParams }: PageProps<"/admin/lives">) {
   return (
     <AdminPage>
       <div className="flex flex-col gap-6">
@@ -23,18 +23,25 @@ export default function Page() {
           description="송출 중인 라이브와 신고를 확인하고, 운영정책 위반 방송을 경고하거나 강제 종료합니다."
         />
         <Suspense fallback={<AdminSkeleton />}>
-          <LivesContent />
+          <LivesContent searchParams={searchParams} />
         </Suspense>
       </div>
     </AdminPage>
   );
 }
 
-async function LivesContent() {
+async function LivesContent({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/lives">["searchParams"];
+}) {
+  const { page } = await searchParams;
   await connection();
-  const response = await adminLiveService().getMonitor();
+  const index = Math.max(0, (Number(page) || 1) - 1);
+  const response = await adminLiveService().getMonitor(index);
   if (!response.data) {
     return <AdminLoadError title="라이브 방송을 불러오지 못했어요" message={response.message} />;
   }
-  return <LiveMonitoring monitor={response.data} now={currentTime()} />;
+  // 쪽이 바뀌면 목록 상태를 새로 시작한다
+  return <LiveMonitoring key={index} monitor={response.data} now={currentTime()} />;
 }

@@ -2,12 +2,13 @@ import type { ApiResponse } from "@/types/response/apiResponse";
 
 /** 헤더·사이드바 (서버 상태, 알림 수, 로그인한 관리자, 입점 대기 수) */
 export type AdminConsole = {
-  status: "NORMAL" | "DEGRADED";
-  cpuPercent: number;
-  memPercent: number;
+  /** 서버 상태·노드·운영 알림은 API 가 없으면 null (화면에서 숨긴다) */
+  status: "NORMAL" | "DEGRADED" | null;
+  cpuPercent: number | null;
+  memPercent: number | null;
   /** 사이드바 맨 위 "CLOUD ACTIVE NODE #04" */
-  nodeLabel: string;
-  unreadAlerts: number;
+  nodeLabel: string | null;
+  unreadAlerts: number | null;
   operator: {
     /** 헤더 프로필 "총괄운영본부" */
     department: string;
@@ -61,10 +62,13 @@ export type AdminDashboardHome = {
 
 /**
  * 관리자 콘솔 공통 데이터.
- * 관리자 API 는 아직 없다 (경로 미정) → Mock 만 있다. 경로가 정해지면 Api 구현을 추가한다.
+ * 콘솔·KPI·대시보드 API 는 백엔드에 없다. api 모드는 로그인한 관리자만 보여 주고 나머지는 미지원.
  */
 export interface AdminConsolePort {
-  getConsole(): Promise<ApiResponse<AdminConsole>>;
+  getConsole(viewer?: {
+    accountUuid: string;
+    accessToken: string;
+  }): Promise<ApiResponse<AdminConsole>>;
   getPlatformKpi(): Promise<ApiResponse<AdminPlatformKpi>>;
   getDashboardHome(): Promise<ApiResponse<AdminDashboardHome>>;
 }

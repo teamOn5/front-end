@@ -33,7 +33,13 @@ async function SettlementsContent() {
   await connection();
   const response = await adminSettlementService().getSettlements();
   if (!response.data) {
-    return <AdminLoadError title="정산 목록을 불러오지 못했어요" message={response.message} />;
+    return (
+      <AdminLoadError
+        title="정산 목록을 불러오지 못했어요"
+        message={response.message}
+        status={response.status}
+      />
+    );
   }
   return <SettlementAudit initial={response.data} />;
 }

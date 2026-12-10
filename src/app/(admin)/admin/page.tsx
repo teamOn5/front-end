@@ -40,7 +40,13 @@ async function DashboardContent() {
   ]);
 
   if (!dashboard.data) {
-    return <AdminLoadError title="대시보드를 불러오지 못했어요" message={dashboard.message} />;
+    return (
+      <AdminLoadError
+        title="대시보드를 불러오지 못했어요"
+        message={dashboard.message}
+        status={dashboard.status}
+      />
+    );
   }
   const waiting = (queue.data?.applications ?? []).filter((row) => isWaitingReview(row.status));
   return <AdminDashboardHome dashboard={dashboard.data} waiting={waiting} now={currentTime()} />;

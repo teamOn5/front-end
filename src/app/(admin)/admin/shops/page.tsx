@@ -41,7 +41,13 @@ async function ShopsContent() {
   ]);
 
   if (!queue.data) {
-    return <AdminLoadError title="입점 심사 목록을 불러오지 못했어요" message={queue.message} />;
+    return (
+      <AdminLoadError
+        title="입점 심사 목록을 불러오지 못했어요"
+        message={queue.message}
+        status={queue.status}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-6">

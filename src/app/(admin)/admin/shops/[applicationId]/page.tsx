@@ -29,7 +29,13 @@ async function DetailContent({
   const response = await shopReviewService().getApplication(decodeURIComponent(applicationId));
 
   if (!response.data) {
-    return <AdminLoadError title="입점 신청서를 불러오지 못했어요" message={response.message} />;
+    return (
+      <AdminLoadError
+        title="입점 신청서를 불러오지 못했어요"
+        message={response.message}
+        status={response.status}
+      />
+    );
   }
   return (
     <ShopReviewDetail

@@ -17,7 +17,7 @@ export function AdminSidebar({ console: data }: { console: AdminConsole | null }
 
   const content = (
     <div className="flex min-h-full flex-col gap-6">
-      {data && (
+      {data?.nodeLabel && (
         <p className="flex items-center gap-2 rounded-lg border border-secondary/25 bg-tertiary/60 px-3.5 py-2.5 text-xs font-bold tracking-tight text-primary">
           <span className="size-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
           {data.nodeLabel}

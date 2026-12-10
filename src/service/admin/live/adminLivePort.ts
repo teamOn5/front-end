@@ -12,8 +12,9 @@ export type AdminLiveStream = {
   status: AdminLiveStatus;
   startedAt: string;
   viewerCount: number;
-  bitrateMbps: number;
-  health: "GOOD" | "UNSTABLE";
+  /** 송출 품질 API 가 없으면 null */
+  bitrateMbps: number | null;
+  health: "GOOD" | "UNSTABLE" | null;
   /** 이 방송에 들어온 신고 수 */
   reportCount: number;
 };
@@ -39,15 +40,19 @@ export const FORCE_END_REASONS = [
 export type AdminLiveMonitor = {
   streams: AdminLiveStream[];
   reports: AdminLiveReport[];
-  bandwidthGbps: number;
-  serverAvailability: number;
+  bandwidthGbps: number | null;
+  serverAvailability: number | null;
+  /** false 면 경고·강제 종료·신고 API 가 없다 */
+  moderation?: boolean;
+  paging?: { page: number; totalPages: number; totalElements: number };
 };
 
 /**
  * 관리자 라이브 방송 모니터링.
- * 관리자용 라이브 API 는 아직 없다 (live-service 에 종료 이유 ADMIN_FORCED 만 있음) → Mock 만.
- * 강제 종료·경고는 화면 상태만 바꾼다.
+ * 관리자용 라이브 API 는 없다 (live-service 에 종료 이유 ADMIN_FORCED 만 있음).
+ * api 모드는 공개 라이브 목록(GET /api/v1/lives?status=LIVE)을 조회만 한다. 강제 종료·경고는 Mock 화면에서만.
  */
 export interface AdminLivePort {
-  getMonitor(): Promise<ApiResponse<AdminLiveMonitor>>;
+  /** page 는 0 부터 */
+  getMonitor(page?: number): Promise<ApiResponse<AdminLiveMonitor>>;
 }
