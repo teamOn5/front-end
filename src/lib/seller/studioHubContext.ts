@@ -30,7 +30,7 @@ export const getStudioHubContext = cache(async (): Promise<StudioHubContext> => 
   const [profile, shops, notification] = await Promise.all([
     profileService().getMyProfile(accountUuid, session?.accessToken),
     shopService().getMyShops(accountUuid, session?.accessToken),
-    notificationService().getSummary(accountUuid),
+    notificationService().getSummary(accountUuid, session?.accessToken),
   ]);
 
   return {

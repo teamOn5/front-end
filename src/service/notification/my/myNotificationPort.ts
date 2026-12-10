@@ -90,12 +90,15 @@ export type PushDevice = {
 export type NotificationChannels = {
   pushDevices: PushDevice[];
   email: { address: string; description: string; status: "ACTIVE" | "INACTIVE" } | null;
+  /** false 면 백엔드에 이메일 채널 API 가 없다 */
+  emailSupported?: boolean;
 };
 
 /**
  * notification-service
- * - 완료: GET /api/v1/notifications, GET·PATCH /api/v1/notification-settings, POST /api/v1/notification-tokens
- * - (임시 경로) 읽음 처리·모두 읽음·읽은 알림 삭제·기기/이메일 채널 목록·기기 상태 변경·삭제는 백엔드 API 가 아직 없다
+ * - /api/v1/notifications, /api/v1/notification-settings, /api/v1/notification-tokens
+ * - 판매자 전용 알림 API 는 없다. 알림은 계정(받는 사람) 단위다
+ * - 이메일 채널 API 는 없다
  */
 export interface MyNotificationPort {
   getNotifications(
@@ -106,6 +109,7 @@ export interface MyNotificationPort {
   markRead(viewer: UserViewer, notificationId: string): Promise<ApiResponse<null>>;
   markAllRead(viewer: UserViewer): Promise<ApiResponse<null>>;
   deleteRead(viewer: UserViewer): Promise<ApiResponse<null>>;
+  deleteNotification(viewer: UserViewer, notificationId: string): Promise<ApiResponse<null>>;
   getSetting(viewer: UserViewer): Promise<ApiResponse<MyNotificationSetting>>;
   updateSetting(
     viewer: UserViewer,

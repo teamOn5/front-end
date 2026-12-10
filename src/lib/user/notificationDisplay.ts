@@ -132,6 +132,11 @@ export function notificationTimeLabel(iso: string, now: number) {
   return `${days}일 전 (${mmdd})`;
 }
 
+/** 우리 화면 안의 주소만 따라간다 */
+export function internalLink({ targetLink }: MyNotification) {
+  return targetLink?.startsWith("/") && !targetLink.startsWith("//") ? targetLink : null;
+}
+
 /** payload 의 문자열 값 (모르는 키·타입이면 null) */
 export function payloadText(item: MyNotification, key: string) {
   const value = item.payload?.[key];

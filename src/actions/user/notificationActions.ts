@@ -43,10 +43,26 @@ export async function markNotificationReadAction(
 ): Promise<ActionResult<null>> {
   const viewer = await readUserViewer();
   if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
-  return result(
+  const done = result(
     await myNotificationService().markRead(viewer, notificationId),
     "읽음 처리하지 못했어요."
   );
+  // 헤더의 안 읽은 수와 목록을 같이 맞춘다
+  if (done.ok) refresh();
+  return done;
+}
+
+export async function deleteNotificationAction(
+  notificationId: string
+): Promise<ActionResult<null>> {
+  const viewer = await readUserViewer();
+  if (!viewer) return { ok: false, message: LOGIN_REQUIRED };
+  const done = result(
+    await myNotificationService().deleteNotification(viewer, notificationId),
+    "알림을 삭제하지 못했어요."
+  );
+  if (done.ok) refresh();
+  return done;
 }
 
 export async function markAllNotificationsReadAction(): Promise<ActionResult<null>> {
