@@ -182,10 +182,13 @@ function StageEmpty({
 }) {
   let title = "OBS 송출을 기다리는 중이에요";
   let text =
-    "OBS 에 송출 서버 주소와 스트림 키를 넣고 [방송 시작] 을 누르면 여기에 미리보기가 나와요.";
+    "OBS 에 송출 서버 주소와 스트림 키를 넣고 [방송 시작] 을 누르면 1분 정도 뒤 여기에 미리보기가 나와요.";
   if (hasSource) {
     title = "영상을 불러오는 중이에요";
-    text = "잠시만 기다려 주세요.";
+    text =
+      phase === "prepare"
+        ? "미리보기는 송출보다 1분 정도 늦게 나타날 수 있어요. 잠시만 기다려 주세요."
+        : "잠시만 기다려 주세요.";
   } else if (phase === "ended") {
     title = "방송이 끝났어요";
     text = "다시보기 영상이 준비되면 여기서 볼 수 있어요.";
@@ -194,7 +197,7 @@ function StageEmpty({
     text = "OBS 연결 상태를 확인해 주세요. 다시 붙으면 자동으로 이어져요.";
   } else if (preflight?.ingestConnected) {
     title = "송출이 연결됐어요";
-    text = "미리보기를 준비하고 있어요.";
+    text = "미리보기를 준비하고 있어요. 1분 정도 걸릴 수 있어요.";
   }
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
