@@ -132,7 +132,7 @@ export type SellerLiveRequest = { shopUuid: string; accessToken: string | null }
  * - LIVE-12 POST   /api/v1/seller/lives/{liveId}/broadcast-terminations (진행 중)
  * - LIVE-15 PATCH  /lives/{live_id}/chat-setting                     (임시)
  * - LIVE-16 PATCH  /lives/{live_id}/notice · LIVE-17 DELETE          (임시)
- * - LIVE-19 GET    /api/v1/lives/{liveId}  상세 (수정 화면 채우기, 방송 준비 화면)
+ * - 상세    GET    /api/v1/seller/shops/{shopId}/lives/{liveId}      (완료: 수정 화면 · 방송 준비 · 대시보드)
  * - LIVE-33 GET    /api/v1/seller/shops/{shopId}/lives/status-counts (완료)
  */
 export interface SellerLivePort {

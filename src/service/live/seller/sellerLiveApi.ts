@@ -1,5 +1,4 @@
 import { gatewayClient } from "@/service/gatewayClient";
-import { liveDetailApi } from "@/service/live/detail/liveDetailApi";
 import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
@@ -11,6 +10,7 @@ import type {
   SellerLiveRequest,
   SellerLiveStatusCounts,
 } from "./sellerLivePort";
+import { fetchSellerLive } from "./sellerLiveDetail";
 import { updateSellerLive } from "./sellerLiveUpdate";
 
 function auth({ accessToken }: SellerLiveRequest) {
@@ -69,10 +69,7 @@ export const sellerLiveApi: SellerLivePort = {
     );
   },
 
-  getLive(request, liveId) {
-    // 판매자 전용 상세 API 는 없어 LIVE-19 를 쓴다. 취소된 라이브는 { liveId, status } 만 온다
-    return liveDetailApi.getDetail(request, liveId);
-  },
+  getLive: fetchSellerLive,
 
   createLive(request, body) {
     return gatewayClient.post<SellerLiveCreated>(shopLives(request.shopUuid), body, auth(request));
