@@ -1,5 +1,5 @@
-import { gatewayClient } from "@/service/gatewayClient";
 import type { ProductSaleStatus } from "@/service/product/manage/productManagePort";
+import { getProductService } from "@/service/product/publicProducts";
 import { storefrontService } from "@/service/shop/storefront";
 
 import {
@@ -79,7 +79,7 @@ async function shopNameOf(shopUuid: string) {
 /** 진짜 product-service 공개 상품 상세 */
 export const productDetailApi: ProductDetailPort = {
   async getProduct(productId) {
-    const response = await gatewayClient.get<ProductDetailResponse>(
+    const response = await getProductService<ProductDetailResponse>(
       `/api/v1/products/${encodeURIComponent(productId)}`
     );
     const body = response.data;

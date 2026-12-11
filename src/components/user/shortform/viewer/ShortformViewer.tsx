@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { loadShortformFeedAction } from "@/actions/shortform/shortformActions";
+import {
+  addShortformCommentAction,
+  increaseShortformViewAction,
+  loadShortformFeedAction,
+  removeShortformCommentAction,
+  setShortformLikeAction,
+} from "@/actions/shortform/shortformActions";
 import { cn } from "@/lib/cn";
 import type { ShortformDetail } from "@/service/shortform/viewer/shortformViewerPort";
 
@@ -30,7 +36,8 @@ const FEED_WIDTH = "min(100%, calc(min(100dvh - var(--header-h) - 2rem, 820px) *
  * - 스크롤·↑↓ 버튼·키보드로 넘긴다. 보이는 숏폼만 재생하고 주소(/shorts/{id})도 따라 바뀐다
  *   (replaceState 라서 뒤로 가기는 목록으로 돌아간다).
  * - 비회원이 회원 기능(좋아요·댓글 작성·장바구니·구매·구독)을 누르면 로그인 안내.
- * - (임시) 좋아요·댓글 API 가 없어 화면 상태로만 바뀐다. 1인 1좋아요: 켜고 끄는 토글.
+ * - 진짜 숏폼(숫자 ID)의 좋아요·댓글·조회수는 서버에 저장한다. 가짜 숏폼은 화면 상태로만 바뀐다.
+ *   1인 1좋아요: 켜고 끄는 토글.
  */
 export function ShortformViewer({
   initialItems,
@@ -48,6 +55,7 @@ export function ShortformViewer({
   const [feedError, setFeedError] = useState<string | null>(null);
   const [active, setActive] = useState(0);
   const [likes, setLikes] = useState<Record<string, boolean>>({});
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
   const [localComments, setLocalComments] = useState<Record<string, LocalComments>>({});
   const [panel, setPanel] = useState<PanelTab | null>("product");
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -84,7 +92,7 @@ export function ShortformViewer({
     return {
       ...short,
       liked: like ?? short.liked,
-      likeCount: Math.max(0, short.likeCount + likeDelta),
+      likeCount: likeCounts[short.shortformId] ?? Math.max(0, short.likeCount + likeDelta),
       commentCount: Math.max(0, short.commentCount + local.added.length - local.removed.length),
     };
   };
@@ -145,6 +153,30 @@ export function ShortformViewer({
       setCursor(result.data.nextCursor);
     });
   }, [active, items.length, cursor, feedError, state]);
+
+  // 보게 된 숏폼의 조회수 (회원만, 한 화면에서 한 번씩)
+  const viewedRef = useRef(new Set<string>());
+  const activeId = activeItem?.shortformId;
+  useEffect(() => {
+    if (!isMember || !activeId || viewedRef.current.has(activeId)) return;
+    viewedRef.current.add(activeId);
+    void increaseShortformViewAction(activeId);
+  }, [activeId, isMember]);
+
+  const toggleLike = (short: ShortformDetail) => {
+    const id = short.shortformId;
+    const before = likes[id] ?? short.liked;
+    setLikes((all) => ({ ...all, [id]: !before }));
+    void setShortformLikeAction(id, !before).then((result) => {
+      if (!result.ok) {
+        setLikes((all) => ({ ...all, [id]: before }));
+        setToast(result.message);
+        return;
+      }
+      const saved = result.data;
+      if (saved) setLikeCounts((all) => ({ ...all, [id]: saved.likeCount }));
+    });
+  };
 
   const scrollToIndex = (index: number) => {
     const root = scroller.current;
@@ -233,13 +265,7 @@ export function ShortformViewer({
     setLocalComments((all) => ({ ...all, [shortformId]: patch(all[shortformId] ?? EMPTY_LOCAL) }));
 
   const handlersFor = (short: ShortformDetail) => ({
-    onLike: () =>
-      requireMember(() =>
-        setLikes((all) => ({
-          ...all,
-          [short.shortformId]: !(all[short.shortformId] ?? short.liked),
-        }))
-      ),
+    onLike: () => requireMember(() => toggleLike(short)),
     onOpenComments: () => togglePanel("comment"),
     onOpenProducts: () => togglePanel("product"),
     onShare: () =>
@@ -255,29 +281,45 @@ export function ShortformViewer({
         isMember,
         preview: state.preview,
         local: localComments[current.shortformId] ?? EMPTY_LOCAL,
-        onAddComment: (body: string) =>
-          updateLocal(current.shortformId, (local) => ({
-            ...local,
-            added: [
-              {
-                commentId: `local-${current.shortformId}-${local.added.length + 1}-${body.length}`,
-                nickname: "나",
-                body,
-                createdAt: new Date().toISOString(),
-                mine: true,
-              },
-              ...local.added,
-            ],
-          })),
-        onRemoveComment: (commentId: string) =>
-          updateLocal(current.shortformId, (local) =>
-            local.added.some((comment) => comment.commentId === commentId)
-              ? {
-                  ...local,
-                  added: local.added.filter((comment) => comment.commentId !== commentId),
-                }
-              : { ...local, removed: [...local.removed, commentId] }
-          ),
+        onAddComment: (body: string) => {
+          const id = current.shortformId;
+          void addShortformCommentAction(id, body).then((result) => {
+            if (!result.ok) {
+              setToast(result.message);
+              return;
+            }
+            updateLocal(id, (local) => ({
+              ...local,
+              added: [
+                result.data ?? {
+                  commentId: `local-${id}-${local.added.length + 1}-${body.length}`,
+                  nickname: "나",
+                  body,
+                  createdAt: new Date().toISOString(),
+                  mine: true,
+                },
+                ...local.added,
+              ],
+            }));
+          });
+        },
+        onRemoveComment: (commentId: string) => {
+          const id = current.shortformId;
+          void removeShortformCommentAction(id, commentId).then((result) => {
+            if (!result.ok) {
+              setToast(result.message);
+              return;
+            }
+            updateLocal(id, (local) =>
+              local.added.some((comment) => comment.commentId === commentId)
+                ? {
+                    ...local,
+                    added: local.added.filter((comment) => comment.commentId !== commentId),
+                  }
+                : { ...local, removed: [...local.removed, commentId] }
+            );
+          });
+        },
         onRequireLogin: () => setLoginOpen(true),
       }
     : null;

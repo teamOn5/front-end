@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -12,6 +13,8 @@ import {
   MypagePageHeader,
   MypageSkeleton,
 } from "@/components/user/mypage/common/mypageUi";
+import { readSession } from "@/lib/session";
+import { getCachedCategories } from "@/service/category";
 import { productListService } from "@/service/product/list";
 
 export const metadata: Metadata = {
@@ -36,6 +39,13 @@ async function ProductListContent({ searchParams }: Pick<PageProps<"/products">,
   await connection();
   const response = await productListService().getProducts(toProductListQuery(state));
 
+  // 카테고리 조회는 로그인해야 해서 비로그인은 이름 없이 보여 준다
+  const categoryName = state.category
+    ? ((await getCachedCategories((await readSession())?.accessToken || null)).find(
+        (item) => item.categoryUuid === state.category
+      )?.name ?? "선택한 카테고리")
+    : null;
+
   return (
     <MypageMain>
       <MypagePageHeader
@@ -48,6 +58,14 @@ async function ProductListContent({ searchParams }: Pick<PageProps<"/products">,
         }
         description="LIVE PICK 의 모든 상품을 한곳에서 둘러보세요."
       />
+      {categoryName && (
+        <p className="mb-4 text-sm text-neutral-700">
+          <strong>{categoryName}</strong> 상품만 보는 중 ·{" "}
+          <Link href="/products" className="underline">
+            전체 보기
+          </Link>
+        </p>
+      )}
       <ProductListBrowser
         state={state}
         result={response.data}

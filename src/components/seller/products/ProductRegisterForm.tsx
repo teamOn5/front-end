@@ -53,15 +53,9 @@ const STATUS_CHOICES: { value: ProductSaleStatus; label: string; dot: string }[]
 ];
 
 /** 디자인 예시 옵션 (색상 3 × 사이즈 3) */
-const SAMPLE_COLORS = ["차콜 그레이", "매트 블랙", "에크루"];
-const SAMPLE_SIZES = ["01 (S 95)", "02 (M 100)", "03 (L 105)"];
-const SAMPLE_STOCK: [string, string][] = [
-  ["50", "5"],
-  ["80", "10"],
-  ["35", "5"],
-  ["40", "5"],
-  ["65", "10"],
-];
+const SAMPLE_COLORS: string[] = [];
+const SAMPLE_SIZES: string[] = [];
+const SAMPLE_STOCK: [string, string][] = [];
 
 function sampleOptions() {
   return combineOptions(SAMPLE_COLORS, SAMPLE_SIZES, [], { stock: "0", safetyStock: "5" }).map(

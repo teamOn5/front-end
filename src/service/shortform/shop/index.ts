@@ -1,3 +1,4 @@
+import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -53,7 +54,7 @@ export interface ShopShortPort {
 
 const shopShortMock: ShopShortPort = {
   async getPopularShorts() {
-    return mockOk(structuredClone(SHORTS));
+    return mockOk(apiMode() === "api" ? [] : structuredClone(SHORTS));
   },
 };
 

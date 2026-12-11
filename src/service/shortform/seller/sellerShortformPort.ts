@@ -52,7 +52,7 @@ export type UpdateShortformBody = { title: string; description: string };
  * - 실제 API (숫자 ID 일 때, feat/#2-shortform-3~5 · develop 미병합):
  *   GET /api/shortforms/{id}, PATCH /api/shortforms/{id}, POST /{id}/publish, POST /{id}/hide
  * - (임시) API 없음: 내 숏폼 목록
- * 등록(직접 업로드·라이브 추출)·삭제·영상 업로드는 API 가 없어 포트에 두지 않고 화면 안내만 한다.
+ * 등록(직접 업로드)·삭제·영상 업로드는 API 가 없어 포트에 두지 않고 화면 안내만 한다.
  */
 export interface SellerShortformPort {
   getShortforms(request: SellerShortformRequest): Promise<ApiResponse<SellerShortform[]>>;

@@ -291,7 +291,7 @@ function MonitorRow({
 /** 작은 선 그래프 (오늘 결제 흐름) */
 function Sparkline({ values }: { values: number[] }) {
   if (values.length < 2) return null;
-  const max = Math.max(...values);
+  const max = Math.max(...values, 1);
   const min = Math.min(...values);
   const range = max - min || 1;
   const points = values

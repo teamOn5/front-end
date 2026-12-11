@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
+import { cn } from "@/lib/cn";
 import { MediaImage } from "@/components/shared/media/MediaImage";
 import { Icon } from "@/components/shared/ui/Icon";
 import { formatPrice } from "@/lib/money";
@@ -108,6 +109,12 @@ export function AboutSection({ shop }: { shop: StorefrontShop }) {
 /** 2) 배송 정책 | 교환·반품 */
 export function PolicyCards({ info }: { info: StorefrontInfo }) {
   const { shipping } = info;
+  if (!shipping.courier)
+    return (
+      <p className={cn(card, "text-xs text-neutral-500")}>
+        배송 · 교환/반품 안내가 아직 등록되지 않았어요.
+      </p>
+    );
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section aria-labelledby="shop-shipping-title" className={card}>

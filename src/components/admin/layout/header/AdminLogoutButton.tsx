@@ -9,7 +9,7 @@ export function AdminLogoutButton() {
   return (
     <button
       type="button"
-      onClick={() => signOut({ callbackUrl: "/" })}
+      onClick={() => signOut({ callbackUrl: "/admin/login" })}
       aria-label="로그아웃"
       className="flex size-10 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-page hover:text-primary"
     >

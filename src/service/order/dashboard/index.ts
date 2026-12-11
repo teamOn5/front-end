@@ -1,19 +1,37 @@
 import { apiMode } from "@/lib/apiMode";
-import { unsupported } from "@/service/unsupported";
+import { mockOk } from "@/service/mockOk";
 
 import { orderDashboardMock } from "./orderDashboardMock";
 import type { OrderDashboardPort } from "./orderDashboardPort";
 
-const orderDashboardUnsupported: OrderDashboardPort = {
+/** order-service 에 대시보드 API 가 없어 모두 0 이다 */
+const orderDashboardEmpty: OrderDashboardPort = {
   async getDashboard() {
-    return unsupported("매출·주문 통계는 아직 지원하지 않아요.");
+    const today = Date.now();
+    return mockOk({
+      todaySales: {
+        amount: 0,
+        changeRate: 0,
+        settlementAmount: 0,
+        averageOrderValue: 0,
+        trend: [0, 0, 0, 0, 0, 0, 0],
+      },
+      newOrders: { paid: 0, preparing: 0, canceled: 0 },
+      weeklySales: Array.from({ length: 7 }, (_, index) => ({
+        date: new Date(today - (6 - index) * 86_400_000 + 9 * 3_600_000).toISOString().slice(0, 10),
+        amount: 0,
+        previousAmount: 0,
+        hadLive: false,
+      })),
+      settlementRate: 0,
+      hourlyOrders: [9, 12, 15, 18, 21].map((hour) => ({ hour, count: 0 })),
+      maxConcurrentViewers: 0,
+      pipeline: { paid: 0, preparing: 0, shipping: 0, delivered: 0, claimRequested: 0 },
+      invoicePendingCount: 0,
+    });
   },
 };
 
-/**
- * order-service 에 대시보드 API 가 없다. api 모드는 "미지원", mock 모드만 가짜 데이터.
- * 진짜 API 가 나오면 orderDashboardApi.ts 를 만들어 바꾼다.
- */
 export function orderDashboardService(): OrderDashboardPort {
-  return apiMode() === "api" ? orderDashboardUnsupported : orderDashboardMock;
+  return apiMode() === "api" ? orderDashboardEmpty : orderDashboardMock;
 }

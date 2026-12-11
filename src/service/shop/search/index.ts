@@ -1,7 +1,8 @@
-import { cacheLife, cacheTag } from "next/cache";
-
 import { emptySearchPage, type SearchPage, type SearchRequest } from "@/service/search/searchTypes";
 
+import { apiMode } from "@/lib/apiMode";
+
+import { shopSearchApi } from "./shopSearchApi";
 import { shopSearchMock } from "./shopSearchMock";
 import type { ShopSearchItem, ShopSearchPort } from "./shopSearchPort";
 
@@ -11,17 +12,11 @@ import type { ShopSearchItem, ShopSearchPort } from "./shopSearchPort";
  * (service/live/search/index.ts 와 같은 방식).
  */
 export function shopSearchService(): ShopSearchPort {
-  return shopSearchMock;
+  return apiMode() === "api" ? shopSearchApi : shopSearchMock;
 }
 
-/** 같은 검색어·정렬·페이지면 같은 결과라서 잠깐 캐시한다. */
-export async function getCachedShopSearch(
-  request: SearchRequest
-): Promise<SearchPage<ShopSearchItem>> {
-  "use cache";
-  cacheTag("search-shops");
-  cacheLife("minutes");
-
+/** 로그인 세션을 읽어서 캐시하지 않는다 */
+export async function getShopSearch(request: SearchRequest): Promise<SearchPage<ShopSearchItem>> {
   const response = await shopSearchService().search(request);
   return response.data ?? emptySearchPage();
 }

@@ -116,7 +116,9 @@ export function LiveProductPicker({
         </p>
         {found.length === 0 ? (
           <p className="py-8 text-center text-xs text-neutral-500">
-            찾는 상품이 없어요. 검색어나 카테고리를 바꿔 보세요.
+            {products.length === 0
+              ? "불러온 상품이 없어요. 상품 및 재고 관리 화면에서 상품이 보이는지 확인해 주세요."
+              : "찾는 상품이 없어요. 검색어나 카테고리를 바꿔 보세요."}
           </p>
         ) : (
           <ul className="max-h-80 divide-y divide-line-soft overflow-y-auto overscroll-contain">

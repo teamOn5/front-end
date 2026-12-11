@@ -38,10 +38,10 @@ type ProductQuickFormProps = {
   onCreated: (product: ProductDetail) => void;
 };
 
-/** 디자인 예시 값 (색상 2 × 사이즈 2 = 4개 조합) */
-const SAMPLE_COLORS = ["차콜", "오트밀"];
-const SAMPLE_SIZES = ["01 (M)", "02 (L)"];
-const SAMPLE_STOCKS = ["30", "30", "25", "25"];
+/** 처음에는 옵션이 비어 있다 */
+const SAMPLE_COLORS: string[] = [];
+const SAMPLE_SIZES: string[] = [];
+const SAMPLE_STOCKS: string[] = [];
 
 function sampleOptions(): ProductDraftOption[] {
   return combineOptions(SAMPLE_COLORS, SAMPLE_SIZES, [], { stock: "0", safetyStock: "10" }).map(

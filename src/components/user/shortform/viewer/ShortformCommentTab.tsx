@@ -11,13 +11,13 @@ import {
 
 import { timeAgo } from "../shortformUrl";
 
-/** 댓글 API 가 없어 화면에서만 더하고 지운 댓글 (뷰어가 숏폼별로 들고 있다) */
+/** 이 화면에서 새로 더하고 지운 댓글 (뷰어가 숏폼별로 들고 있다) */
 export type LocalComments = { added: ShortformComment[]; removed: string[] };
 
 /**
  * 댓글 탭: 스크롤하면 10개씩 더 불러온다.
  * 비회원은 읽기만 하고, 입력·등록을 누르면 로그인 안내가 뜬다.
- * (임시) 댓글 등록·삭제 API 가 없어 화면에만 반영하고 "저장 안 됨" 으로 표시한다.
+ * 진짜 숏폼(숫자 ID)은 서버에 저장하고, 가짜 숏폼의 댓글만 "저장 안 됨" 으로 표시한다.
  */
 export function ShortformCommentTab({
   shortformId,
@@ -120,14 +120,18 @@ export function ShortformCommentTab({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-        {local.added.length > 0 ? (
+        {local.added.some((item) => item.commentId.startsWith("local-")) ? (
           <p className="mb-3 rounded-lg bg-page px-3 py-2 text-[11px] text-secondary">
-            댓글 API 연동 전이라 새 댓글은 이 화면에만 보이고 저장되지 않아요.
+            예시 숏폼이라 새 댓글은 이 화면에만 보이고 저장되지 않아요.
           </p>
         ) : null}
         <ul className="flex flex-col gap-5">
-          {[...local.added, ...visible].map((comment) => {
-            const temporary = local.added.includes(comment);
+          {[
+            ...local.added,
+            // 방금 저장한 댓글이 목록 응답에도 들어 있으면 한 번만 보인다
+            ...visible.filter((item) => !local.added.some((a) => a.commentId === item.commentId)),
+          ].map((comment) => {
+            const temporary = comment.commentId.startsWith("local-");
             return (
               <li key={comment.commentId} className="flex gap-3">
                 <span

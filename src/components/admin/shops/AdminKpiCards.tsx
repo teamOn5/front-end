@@ -98,7 +98,7 @@ export function AdminKpiCards({ kpi }: { kpi: AdminPlatformKpi }) {
           <>
             <span className="text-neutral-500">대역폭: {kpi.bandwidthGbps} Gbps</span>
             <span className="font-medium text-secondary">
-              Egress {kpi.egressNormal ? "정상" : "점검"}
+              Egress {kpi.egressNormal === null ? "-" : kpi.egressNormal ? "정상" : "점검"}
             </span>
           </>
         }

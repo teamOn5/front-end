@@ -2,12 +2,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { CategoryManagement } from "@/components/admin/categories/CategoryManagement";
-import {
-  AdminLoadError,
-  AdminPage,
-  AdminPageTitle,
-  AdminSkeleton,
-} from "@/components/admin/common/adminUi";
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
+import { AdminPage, AdminPageTitle, AdminSkeleton } from "@/components/admin/common/adminUi";
 import { readSession } from "@/lib/session";
 import { adminCategoryService } from "@/service/category/admin";
 
@@ -34,8 +30,14 @@ async function CategoriesContent() {
   const session = await readSession();
   await connection();
   const response = await adminCategoryService().getCategories(session?.accessToken ?? null);
-  if (!response.data) {
-    return <AdminLoadError title="카테고리를 불러오지 못했어요" message={response.message} />;
-  }
-  return <CategoryManagement initial={response.data} />;
+  return (
+    <div className="flex flex-col gap-5">
+      {!response.data && (
+        <AdminApiNotice>
+          카테고리 서버가 응답하지 않아 목록이 0 건으로 보여요. ({response.status})
+        </AdminApiNotice>
+      )}
+      <CategoryManagement initial={response.data ?? []} />
+    </div>
+  );
 }

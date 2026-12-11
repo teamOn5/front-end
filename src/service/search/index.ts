@@ -2,7 +2,7 @@ import { getCachedLiveSearch } from "@/service/live/search";
 import type { LiveSearchItem } from "@/service/live/search/liveSearchPort";
 import { getCachedProductSearch } from "@/service/product/search";
 import type { ProductSearchItem } from "@/service/product/search/productSearchPort";
-import { getCachedShopSearch } from "@/service/shop/search";
+import { getShopSearch } from "@/service/shop/search";
 import type { ShopSearchItem } from "@/service/shop/search/shopSearchPort";
 import { getCachedShortformSearch } from "@/service/shortform/search";
 import type { ShortformSearchItem } from "@/service/shortform/search/shortformSearchPort";
@@ -47,7 +47,7 @@ export async function getSearchResult(
     getCachedLiveSearch(request("lives")),
     getCachedShortformSearch(request("shorts")),
     getCachedProductSearch(request("products")),
-    getCachedShopSearch(request("shops")),
+    getShopSearch(request("shops")),
   ]);
 
   return {

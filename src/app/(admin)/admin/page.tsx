@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import {
   AdminLoadError,
   AdminPage,
@@ -9,6 +10,7 @@ import {
 } from "@/components/admin/common/adminUi";
 import { AdminDashboardHome } from "@/components/admin/dashboard/AdminDashboardHome";
 import { currentTime } from "@/lib/admin/adminFormat";
+import { apiMode } from "@/lib/apiMode";
 import { adminConsoleService } from "@/service/admin/console";
 import { shopReviewService } from "@/service/admin/review";
 import { isWaitingReview } from "@/service/admin/review/shopReviewPort";
@@ -49,5 +51,15 @@ async function DashboardContent() {
     );
   }
   const waiting = (queue.data?.applications ?? []).filter((row) => isWaitingReview(row.status));
-  return <AdminDashboardHome dashboard={dashboard.data} waiting={waiting} now={currentTime()} />;
+  return (
+    <div className="flex flex-col gap-6">
+      {apiMode() === "api" && (
+        <AdminApiNotice>
+          거래액 · 입점 심사 · 신고 · 운영 기록은 서버 API 가 없어 0 으로 보여요. 쇼핑몰 · 라이브 ·
+          쿠폰 수와 서비스 상태는 실제 값이에요.
+        </AdminApiNotice>
+      )}
+      <AdminDashboardHome dashboard={dashboard.data} waiting={waiting} now={currentTime()} />
+    </div>
+  );
 }

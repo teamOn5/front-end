@@ -17,5 +17,6 @@ export function shortformViewerService(): ShortformViewerPort {
  * 피드 API 가 나오면 응답의 커서로 바꾼다.
  */
 export function feedCursorAfter(shortformId: string, category: string | null, sort: ShortformSort) {
-  return mockFeedCursorAfter(shortformId, category, sort);
+  // 진짜 모드는 피드 API 가 없어 다음 숏폼이 없다
+  return apiMode() === "api" ? null : mockFeedCursorAfter(shortformId, category, sort);
 }

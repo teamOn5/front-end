@@ -51,7 +51,7 @@ export function UserSidebar({ categories }: UserSidebarProps) {
         {categories.map((category) => (
           <li key={category.categoryId}>
             <NavItem
-              href={categoryHref(category.categoryId)}
+              href={categoryHref(category.categoryUuid)}
               label={category.name}
               size="sm"
               onNavigate={closeMobile}

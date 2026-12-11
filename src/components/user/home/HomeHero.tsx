@@ -59,7 +59,7 @@ export function HomeHero({ featured }: { featured: PopularLive | undefined }) {
               인기 라이브 보러가기
             </Link>
             <Link
-              href="/stores"
+              href="/search?tab=shops"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               신규 입점 숍 모아보기

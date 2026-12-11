@@ -3,10 +3,7 @@
 import { useState } from "react";
 
 import { AdminIcon } from "@/components/admin/common/AdminIcon";
-import {
-  adminOutlineButtonClass,
-  adminPrimaryButtonClass,
-} from "@/components/admin/common/adminUi";
+import { adminOutlineButtonClass } from "@/components/admin/common/adminUi";
 import { Modal } from "@/components/shared/ui/Modal";
 
 /** 심사 운영 자주 묻는 질문 (관리자용 안내 문구) */
@@ -29,21 +26,18 @@ const FAQ = [
   },
 ];
 
-/** "자주 묻는 질문 (FAQ)" · "새 문의 작성하기" 버튼 */
+/** "자주 묻는 질문 (FAQ)" 버튼 */
 export function AdminHelpButtons() {
-  const [open, setOpen] = useState<"faq" | "inquiry" | null>(null);
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button type="button" className={adminOutlineButtonClass} onClick={() => setOpen("faq")}>
+      <button type="button" className={adminOutlineButtonClass} onClick={() => setOpen(true)}>
         <AdminIcon name="help" size={16} />
         자주 묻는 질문 (FAQ)
       </button>
-      <button type="button" className={adminPrimaryButtonClass} onClick={() => setOpen("inquiry")}>
-        <AdminIcon name="edit" size={16} />새 문의 작성하기
-      </button>
 
-      <Modal open={open === "faq"} onClose={() => setOpen(null)} title="자주 묻는 질문 (FAQ)">
+      <Modal open={open} onClose={() => setOpen(false)} title="자주 묻는 질문 (FAQ)">
         <dl className="flex flex-col gap-4">
           {FAQ.map((item) => (
             <div key={item.q} className="rounded-xl bg-page px-4 py-3">
@@ -52,16 +46,6 @@ export function AdminHelpButtons() {
             </div>
           ))}
         </dl>
-      </Modal>
-
-      <Modal open={open === "inquiry"} onClose={() => setOpen(null)} title="새 문의 작성하기">
-        <p>
-          운영 문의 접수 기능은 아직 준비 중이에요. 문의를 받을 서비스와 API 가 정해지면 이곳에서
-          작성할 수 있어요.
-        </p>
-        <p className="mt-2 text-xs text-neutral-500">
-          급한 문의는 사내 운영 채널 또는 고객센터 1588-0000 으로 연락해 주세요.
-        </p>
       </Modal>
     </>
   );

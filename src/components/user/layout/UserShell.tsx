@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { UserFooter } from "@/components/user/layout/footer/UserFooter";
 import { UserHeader } from "@/components/user/layout/header/UserHeader";
 import { UserHeaderData } from "@/components/user/layout/header/UserHeaderData";
+import { UserSidebar } from "@/components/user/layout/sidebar/UserSidebar";
 import { UserSidebarData } from "@/components/user/layout/sidebar/UserSidebarData";
 
 /**
@@ -19,7 +20,10 @@ export function UserShell({ children }: { children: ReactNode }) {
       </Suspense>
 
       <div className="flex flex-1">
-        <UserSidebarData />
+        {/* 로그인 확인을 기다리는 동안에도 같은 모양의 사이드바를 보여 준다 */}
+        <Suspense fallback={<UserSidebar categories={[]} />}>
+          <UserSidebarData />
+        </Suspense>
         <div className="flex min-w-0 flex-1 flex-col">
           <main className="flex-1">{children}</main>
           <UserFooter />

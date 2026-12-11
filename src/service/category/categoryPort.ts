@@ -17,6 +17,7 @@ export type Category = {
  * 사이드바 CATEGORIES 에 쓴다.
  */
 export interface CategoryPort {
-  getCategories(): Promise<ApiResponse<Category[]>>;
+  /** 게이트웨이가 카테고리 조회에도 로그인을 요구해서 토큰이 있으면 보낸다 */
+  getCategories(accessToken?: string | null): Promise<ApiResponse<Category[]>>;
   getCategory(categoryUuid: string): Promise<ApiResponse<Category>>;
 }

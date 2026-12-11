@@ -17,6 +17,7 @@ export const adminMenu: AdminMenuItem[] = [
   { label: "주문 및 정산 감사", href: "/admin/settlements", icon: "wallet" },
   { label: "카테고리 관리", href: "/admin/categories", icon: "archive" },
   { label: "쿠폰 현황", href: "/admin/coupons", icon: "ticket" },
+  { label: "알림 템플릿", href: "/admin/notifications", icon: "bell" },
 ];
 
 export const adminLinks = {

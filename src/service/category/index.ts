@@ -12,11 +12,13 @@ export function categoryService(): CategoryPort {
 }
 
 /** 카테고리는 자주 안 바뀌어서 캐시해 둔다. 바뀌면 updateTag("categories"). */
-export async function getCachedCategories(): Promise<Category[]> {
+export async function getCachedCategories(accessToken: string | null): Promise<Category[]> {
   "use cache";
   cacheTag("categories");
-  cacheLife("hours");
 
-  const response = await categoryService().getCategories();
+  const response = await categoryService().getCategories(accessToken);
+  // 실패(서비스 꺼짐 · 로그인 전)한 빈 목록을 몇 시간씩 붙잡지 않는다
+  if (response.data) cacheLife("hours");
+  else cacheLife("seconds");
   return response.data ?? [];
 }

@@ -4,7 +4,11 @@ import { DashboardSkeleton } from "@/components/seller/dashboard/DashboardSkelet
 import { ProductManagement } from "@/components/seller/products/ProductManagement";
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { productManageService } from "@/service/product/manage";
-import type { ProductListQuery } from "@/service/product/manage/productManagePort";
+import type {
+  ProductList,
+  ProductSummary,
+  ProductListQuery,
+} from "@/service/product/manage/productManagePort";
 
 export const metadata = { title: "상품 및 가용 재고 관리 | LIVE PICK" };
 
@@ -13,6 +17,28 @@ const FIRST_QUERY: ProductListQuery = {
   keyword: "",
   page: 0,
   size: 10,
+};
+
+const EMPTY_LIST: ProductList = {
+  content: [],
+  page: 0,
+  size: 10,
+  totalElements: 0,
+  totalPages: 0,
+  hasNext: false,
+  categoryCounts: { ALL: 0, OUTER: 0, TOP: 0, BOTTOM: 0, ACC: 0 },
+};
+
+const EMPTY_SUMMARY: ProductSummary = {
+  totalCount: 0,
+  onSaleCount: 0,
+  soldOutCount: 0,
+  lowStockSkuCount: 0,
+  totalStock: 0,
+  availableRate: 0,
+  todayOutbound: 0,
+  todayInbound: 0,
+  cutoffTime: "-",
 };
 
 /** 상품 및 가용 재고 관리 (오너·직원 공통) */
@@ -39,21 +65,24 @@ async function ProductsContent({
   const list = await service.getProducts(request, FIRST_QUERY);
   const summary = await service.getSummary(request);
 
-  if (!list.data || !summary.data) {
-    return (
-      <div className="flex min-h-[40vh] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line bg-white/60 px-4 text-center">
-        <p className="text-sm font-semibold text-neutral">상품 정보를 불러오지 못했어요</p>
-        <p className="text-xs text-neutral-500">{list.message || summary.message}</p>
-      </div>
-    );
-  }
+  const failed = !list.data || !summary.data;
 
   return (
-    <ProductManagement
-      shopUuid={shopUuid}
-      initialList={list.data}
-      initialQuery={FIRST_QUERY}
-      initialSummary={summary.data}
-    />
+    <div className="flex flex-col gap-5">
+      {failed && (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-800"
+        >
+          상품 서버에서 목록을 받지 못해 0 개로 보여요. ({list.message || summary.message})
+        </p>
+      )}
+      <ProductManagement
+        shopUuid={shopUuid}
+        initialList={list.data ?? EMPTY_LIST}
+        initialQuery={FIRST_QUERY}
+        initialSummary={summary.data ?? EMPTY_SUMMARY}
+      />
+    </div>
   );
 }

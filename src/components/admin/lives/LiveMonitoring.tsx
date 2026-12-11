@@ -59,12 +59,12 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
     },
     {
       label: "대역폭",
-      value: monitor.bandwidthGbps === null ? "미지원" : `${monitor.bandwidthGbps} Gbps`,
+      value: `${monitor.bandwidthGbps ?? 0} Gbps`,
       icon: "server" as const,
     },
     {
       label: "미처리 신고",
-      value: moderation ? `${reports.length}건` : "미지원",
+      value: `${reports.length}건`,
       icon: "flag" as const,
       danger: reports.length > 0,
     },
