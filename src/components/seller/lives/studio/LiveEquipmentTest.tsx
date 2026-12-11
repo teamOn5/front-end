@@ -75,11 +75,17 @@ export function LiveEquipmentTest({
     });
   }, [shopUuid, liveId]);
 
+  // 연결된 뒤에도 계속 본다 (송출이 끊기거나 방송이 시작될 수 있다)
   useEffect(() => {
-    if (connected) return;
     const timer = setInterval(recheck, PREFLIGHT_MS);
     return () => clearInterval(timer);
-  }, [connected, recheck]);
+  }, [recheck]);
+
+  // 방송이 시작되면 이 화면에 남지 않고 대시보드(실시간 화면 · 종료 버튼)로 간다
+  const onAir = preflight?.status === "RUNNING" || preflight?.status === "PAUSED";
+  useEffect(() => {
+    if (onAir) router.replace(`${base}/${encodeURIComponent(liveId)}`);
+  }, [onAir, router, base, liveId]);
 
   const steps: Step[] = [
     { label: "라이브 정보 · 예약", state: "done" },
@@ -101,7 +107,7 @@ export function LiveEquipmentTest({
       label: "미리보기 영상 수신",
       detail: previewPlaying
         ? "미리보기에 영상이 나오고 있어요. 화면·소리 상태를 확인해 주세요."
-        : "송출이 연결되면 미리보기에 영상이 나와요.",
+        : "송출이 연결되면 미리보기에 영상이 나와요. 1분 정도 늦게 나타날 수 있어요.",
       ok: previewPlaying,
     },
     {
@@ -151,6 +157,11 @@ export function LiveEquipmentTest({
 
       <StudioNoticeBar notice={notice} />
 
+      <p className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-xs font-semibold text-danger sm:text-sm">
+        <DashboardIcon name="alert" size={16} className="mt-px shrink-0 sm:mt-0.5" />
+        주의: 미리보기는 송출보다 1분 정도 늦게 나타날 수 있어요.
+      </p>
+
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
           <LiveStage
@@ -177,7 +188,7 @@ export function LiveEquipmentTest({
                 },
                 {
                   title: "방송 시작 누르기",
-                  text: "OBS 의 [방송 시작] 을 누르면 몇 초 뒤 미리보기에 영상이 나와요.",
+                  text: "OBS 의 [방송 시작] 을 누르면 미리보기에 영상이 나와요. 1분 정도 늦게 나타날 수 있어요.",
                 },
               ].map((item, index) => (
                 <li key={item.title} className="rounded-xl bg-page p-3.5">
@@ -247,7 +258,7 @@ export function LiveEquipmentTest({
             {preflight ? (
               <div className="mt-3 flex flex-col gap-2 border-t border-line-soft pt-4">
                 <p className="text-xs font-semibold text-neutral">OBS 송출 설정</p>
-                <SecretRow label="송출 서버 (RTMPS)" value={preflight.ingestUrl} />
+                <SecretRow label="송출 서버 (RTMP)" value={preflight.ingestUrl} />
                 <SecretRow label="스트림 키" value={preflight.streamKey} secret />
                 <p className="text-[11px] leading-relaxed text-neutral-500">
                   스트림 키는 이 라이브 전용이에요. 다른 사람에게 공유하지 마세요.

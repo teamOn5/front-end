@@ -74,7 +74,10 @@ export function LiveBroadcastStudio({
   const [checking, startChecking] = useTransition();
   const [working, startWorking] = useTransition();
   const [chatSaving, startChatSaving] = useTransition();
-  const phase = phaseOf(detail);
+  // 방송을 시작한 직후에는 상세(조회용 데이터)가 잠깐 "대기"로 올 수 있다. 송출 점검이 방송 중이면 방송 중이다
+  const startedByPreflight = preflight?.status === "RUNNING" || preflight?.status === "PAUSED";
+  const detailPhase = phaseOf(detail);
+  const phase = detailPhase === "prepare" && startedByPreflight ? "onAir" : detailPhase;
   const liveId = detail.liveId;
   const base = `/studio/${encodeURIComponent(shopUuid)}/lives`;
   // 채팅은 한 번만 불러와 화면 위 채팅과 채팅 탭이 같이 쓴다
@@ -124,6 +127,7 @@ export function LiveBroadcastStudio({
         recheck();
         return;
       }
+      recheck();
       await refreshDetail();
       message("success", "방송을 시작했어요. 시청자 화면에 라이브가 열렸어요.");
     });

@@ -23,6 +23,24 @@ const shopLives = (shopUuid: string) => `/api/v1/seller/shops/${id(shopUuid)}/li
 const CHAT_SETTING_UNSUPPORTED = "채팅 켜기·끄기는 아직 지원하지 않아요.";
 const NOTICE_UNSUPPORTED = "라이브 공지는 아직 지원하지 않아요.";
 
+/** LIVE-10 송출 점검 응답 그대로 (미리보기 중계 라우트도 쓴다) */
+export function fetchSellerPreflight(request: SellerLiveRequest, liveId: string) {
+  return gatewayClient.get<SellerLivePreflight>(`/api/v1/seller/lives/${id(liveId)}/preflight`, {
+    ...auth(request),
+    timeout: 8000,
+  });
+}
+
+/**
+ * (임시 · 로컬 개발 전용) 로그인이 필요한 미리보기 주소는 프론트 서버 중계 주소로 바꾼다.
+ * studio/[shopUuid]/lives/[liveId]/preview/[file]/route.ts 참고
+ */
+function localPreviewUrl(shopUuid: string, liveId: string, source: string | null) {
+  if (process.env.NODE_ENV === "production" || !source?.includes("/preview/hls/")) return source;
+  const file = source.slice(source.lastIndexOf("/") + 1);
+  return `/studio/${id(shopUuid)}/lives/${id(liveId)}/preview/${file}`;
+}
+
 /** 진짜 live-service. 경로·메서드는 백엔드 Controller 그대로 */
 export const sellerLiveApi: SellerLivePort = {
   getLives(request, query) {
@@ -70,11 +88,15 @@ export const sellerLiveApi: SellerLivePort = {
     );
   },
 
-  getPreflight(request, liveId) {
-    return gatewayClient.get<SellerLivePreflight>(`/api/v1/seller/lives/${id(liveId)}/preflight`, {
-      ...auth(request),
-      timeout: 8000,
-    });
+  async getPreflight(request, liveId) {
+    const response = await fetchSellerPreflight(request, liveId);
+    if (!response.data) return response;
+    const previewPlaybackUrl = localPreviewUrl(
+      request.shopUuid,
+      liveId,
+      response.data.previewPlaybackUrl
+    );
+    return { ...response, data: { ...response.data, previewPlaybackUrl } };
   },
 
   startLive(request, liveId) {

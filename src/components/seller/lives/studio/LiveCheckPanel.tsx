@@ -148,6 +148,28 @@ export function LiveCheckPanel({
   );
 }
 
+/**
+ * 클립보드에 복사한다. navigator.clipboard 는 http 주소(localhost 제외)에서는 없고,
+ * 브라우저 권한에 막히기도 해서 그때는 숨긴 입력칸을 선택해 복사한다.
+ */
+async function copyText(value: string) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = value;
+    area.readOnly = true;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    return copied;
+  }
+}
+
 /** 복사 버튼이 있는 한 줄 (스트림 키는 가려 두고 눌러야 보인다) */
 export function SecretRow({
   label,
@@ -161,13 +183,9 @@ export function SecretRow({
   const [shown, setShown] = useState(!secret);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
+    if (!(await copyText(value))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
   return (
     <div className="rounded-lg bg-page px-3 py-2">
