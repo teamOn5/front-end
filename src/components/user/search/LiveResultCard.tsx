@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MediaImage } from "@/components/shared/media/MediaImage";
 import { Icon } from "@/components/shared/ui/Icon";
 import { formatCount } from "@/lib/count";
+import { readUserViewer } from "@/lib/user/userViewer";
 import type { LiveSearchItem } from "@/service/live/search/liveSearchPort";
 
 import { LiveReserveButton } from "./LiveReserveButton";
@@ -30,7 +31,9 @@ function dDayLabel(iso: string | null) {
  *
  * 카드 어디를 눌러도 라이브로 간다 (제목 링크가 카드를 덮는다). 예약 버튼만 따로 눌린다.
  */
-export function LiveResultCard({ live }: { live: LiveSearchItem }) {
+export async function LiveResultCard({ live }: { live: LiveSearchItem }) {
+  // 비회원에게는 "예약 중" 을 보여 주지 않는다
+  const member = (await readUserViewer()) !== null;
   const dDay = live.status === "RESERVED" ? dDayLabel(live.scheduledStartAt) : null;
 
   return (
@@ -74,7 +77,7 @@ export function LiveResultCard({ live }: { live: LiveSearchItem }) {
             <LiveReserveButton
               liveId={live.liveId}
               title={live.title}
-              initialReserved={live.reserved}
+              initialReserved={member && live.reserved}
             />
           ) : null}
         </div>

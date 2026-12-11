@@ -8,6 +8,7 @@ import { addToCartAction } from "@/actions/user/cartActions";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
 import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
 import { NoticeDialog } from "@/components/shared/feedback/NoticeDialog";
+import { useMemberOnly } from "@/components/shared/feedback/useMemberOnly";
 import { orderRoutes } from "@/config/user/orderNavigation";
 import { userHeaderLinks } from "@/config/user/navigation";
 import { cn } from "@/lib/cn";
@@ -46,6 +47,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const [added, setAdded] = useState<string | null>(null);
   const [loginRequired, setLoginRequired] = useState(false);
   const [pending, startTransition] = useTransition();
+  const couponGate = useMemberOnly("쿠폰 받기");
   const router = useRouter();
   const pathname = usePathname();
 
@@ -187,10 +189,13 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           </span>
           <button
             type="button"
-            onClick={() => {
-              setCouponTaken(true);
-              setStatus("쿠폰을 받았어요. 주문서에서 바로 쓸 수 있어요.");
-            }}
+            onClick={() =>
+              void couponGate.guard(() => {
+                setCouponTaken(true);
+                setStatusError(false);
+                setStatus("쿠폰을 받았어요. 주문서에서 바로 쓸 수 있어요.");
+              })
+            }
             disabled={couponTaken}
             className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line bg-white px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 hover:border-secondary disabled:text-secondary"
           >
@@ -377,6 +382,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           },
         }}
       />
+
+      {couponGate.dialog}
 
       <LoginRequiredDialog
         open={loginRequired}

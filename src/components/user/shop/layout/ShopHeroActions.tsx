@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Icon } from "@/components/shared/ui/Icon";
 import { Modal } from "@/components/shared/ui/Modal";
 import { cn } from "@/lib/cn";
 import { shopLoginHref } from "@/lib/shop/shopRoutes";
 
+import { SHOP_SUBSCRIBED_EVENT, SubscribeThanksDialog } from "../common/SubscribeThanksDialog";
 import { useShopSubscription } from "../common/useShopSubscription";
 
 type ShopHeroActionsProps = {
@@ -42,6 +43,14 @@ export function ShopHeroActions({
   // (임시) 스토어 알림받기 API 가 없어 화면에서만 바뀐다
   const [alarmOn, setAlarmOn] = useState(true);
   const [copied, setCopied] = useState(false);
+
+  const [thanksOpen, setThanksOpen] = useState(false);
+
+  useEffect(() => {
+    const open = () => setThanksOpen(true);
+    window.addEventListener(SHOP_SUBSCRIBED_EVENT, open);
+    return () => window.removeEventListener(SHOP_SUBSCRIBED_EVENT, open);
+  }, []);
 
   async function share() {
     const url = window.location.href;
@@ -95,7 +104,7 @@ export function ShopHeroActions({
             {loggedIn ? (
               <button
                 type="button"
-                onClick={() => toggle(true)}
+                onClick={() => toggle(true, () => setThanksOpen(true))}
                 disabled={pending}
                 className={cn(darkButton, "flex-1 sm:flex-none")}
               >
@@ -118,6 +127,12 @@ export function ShopHeroActions({
         {error ??
           (copied ? "스토어 링크를 복사했어요." : !loggedIn ? "로그인 후 구독할 수 있어요." : "")}
       </p>
+
+      <SubscribeThanksDialog
+        open={thanksOpen}
+        shopName={shopName}
+        onClose={() => setThanksOpen(false)}
+      />
 
       <Modal open={confirmOpen} onClose={() => setConfirmOpen(false)} title="구독을 취소할까요?">
         <p className="text-sm leading-relaxed text-neutral-700">

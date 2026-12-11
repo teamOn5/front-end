@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/shared/ui/Icon";
 import { shopLoginHref } from "@/lib/shop/shopRoutes";
 
+import { SHOP_SUBSCRIBED_EVENT } from "../common/SubscribeThanksDialog";
 import { useShopSubscription } from "../common/useShopSubscription";
 
 const buttonClass =
@@ -33,7 +34,12 @@ export function SubscribeCtaButton({
 
   return (
     <div className="flex flex-col items-stretch gap-1 sm:items-end">
-      <button type="button" onClick={() => toggle(true)} disabled={pending} className={buttonClass}>
+      <button
+        type="button"
+        onClick={() => toggle(true, () => window.dispatchEvent(new Event(SHOP_SUBSCRIBED_EVENT)))}
+        disabled={pending}
+        className={buttonClass}
+      >
         <Icon name="plus" size={14} />
         {pending ? "구독 처리 중…" : "스토어 구독하기"}
       </button>

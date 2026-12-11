@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { MediaImage } from "@/components/shared/media/MediaImage";
+import { useSubscribeButton } from "@/components/user/shop/common/useSubscribeButton";
 import { cn } from "@/lib/cn";
 import { clock, compactCount, isWaiting, LIVE_CATEGORY_LABEL } from "@/lib/live/liveRules";
 import type { LiveDetailBody } from "@/service/live/detail/liveDetailPort";
@@ -131,10 +132,20 @@ export function LiveInfoCard({
 }
 
 function ShopRow({ detail }: { detail: LiveDetailBody }) {
-  // (임시) 쇼핑몰 구독 API(shop-service) 가 연결되면 바꾼다
-  const [subscribed, setSubscribed] = useState(false);
   const shop = detail.shop;
   if (!shop) return null;
+  return <ShopSubscribeRow key={shop.shopId} shop={shop} category={detail.category} />;
+}
+
+function ShopSubscribeRow({
+  shop,
+  category,
+}: {
+  shop: NonNullable<LiveDetailBody["shop"]>;
+  category: LiveDetailBody["category"];
+}) {
+  // live-service 의 shopId 는 shop-service 의 shopUuid 와 같은 값이다
+  const { subscribed, pending, toggle, dialogs } = useSubscribeButton(shop.shopId, shop.name);
   const initials =
     shop.name
       .replace(/[^A-Za-z가-힣]/g, "")
@@ -154,14 +165,15 @@ function ShopRow({ detail }: { detail: LiveDetailBody }) {
           <span className="truncate">{shop.name}</span>
           <LiveIcon name="badgeCheck" size={18} className="shrink-0 text-secondary" />
         </p>
-        <p className="truncate text-xs text-neutral-500">{LIVE_CATEGORY_LABEL[detail.category]}</p>
+        <p className="truncate text-xs text-neutral-500">{LIVE_CATEGORY_LABEL[category]}</p>
       </div>
       <button
         type="button"
-        onClick={() => setSubscribed((value) => !value)}
+        onClick={toggle}
+        disabled={pending}
         aria-pressed={subscribed}
         className={cn(
-          "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors",
+          "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-medium transition-colors disabled:opacity-60",
           subscribed
             ? "bg-white text-secondary ring-1 ring-secondary/40"
             : "bg-primary text-white hover:bg-primary-800"
@@ -171,6 +183,7 @@ function ShopRow({ detail }: { detail: LiveDetailBody }) {
         <span className="hidden sm:inline">{subscribed ? "구독 중" : "스토어 구독"}</span>
         <span className="sm:hidden">{subscribed ? "구독 중" : "구독"}</span>
       </button>
+      {dialogs}
     </div>
   );
 }

@@ -146,7 +146,7 @@ async function OrdersContent({ searchParams }: Pick<PageProps<"/mypage/orders">,
             <DashboardIcon name="calendar" size={14} />
             {formatDot(`${from}T00:00:00+09:00`)} ~ {formatDot(`${to}T00:00:00+09:00`)}
           </span>
-          <form action={mypageRoutes.orders} className="flex min-w-0 flex-1 gap-3">
+          <form action={mypageRoutes.orders} className="flex min-w-60 flex-1 gap-3">
             {state.tab !== "ALL" && <input type="hidden" name="tab" value={state.tab} />}
             {state.months !== 1 && <input type="hidden" name="months" value={state.months} />}
             <label className="relative min-w-0 flex-1">
@@ -167,7 +167,7 @@ async function OrdersContent({ searchParams }: Pick<PageProps<"/mypage/orders">,
             </label>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-4 text-xs text-neutral-700 hover:bg-tertiary"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-surface px-4 text-xs whitespace-nowrap text-neutral-700 hover:bg-tertiary"
             >
               <DashboardIcon name="sliders" size={14} />
               필터
@@ -230,7 +230,7 @@ function OrderListCard({ card }: { card: MyOrderCard }) {
       <h2 className="mb-3 flex items-baseline gap-3 px-1">
         <span className="text-lg text-neutral">{date}</span>
         <span className="font-mono text-xs text-neutral-500">
-          TIMESTAMP: {time}:{seconds} KST
+          {time}:{seconds} KST
         </span>
       </h2>
       <OrderCard as="article" className="overflow-hidden">
@@ -264,7 +264,6 @@ function OrderListCard({ card }: { card: MyOrderCard }) {
         <div className="px-6 py-6">
           <p className="flex items-center gap-2 font-mono text-xs text-neutral-700">
             <Pill tone={badge.tone}>{order.status === "CREATED" ? "결제 대기" : badge.label}</Pill>
-            SKU: {shop.items[0]?.sku ?? shop.items[0]?.productId.slice(0, 12).toUpperCase()}
           </p>
           {shop.items.map((item, index) => {
             const last = index === shop.items.length - 1;

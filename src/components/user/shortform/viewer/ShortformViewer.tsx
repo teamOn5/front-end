@@ -9,6 +9,7 @@ import {
   removeShortformCommentAction,
   setShortformLikeAction,
 } from "@/actions/shortform/shortformActions";
+import { SubscribeThanksDialog } from "@/components/user/shop/common/SubscribeThanksDialog";
 import { cn } from "@/lib/cn";
 import type { ShortformDetail } from "@/service/shortform/viewer/shortformViewerPort";
 
@@ -62,6 +63,8 @@ export function ShortformViewer({
   const [loginOpen, setLoginOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  /** 구독 감사 창에 보여 줄 쇼핑몰 이름 (null 이면 닫힘) */
+  const [thanksShop, setThanksShop] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
 
@@ -270,7 +273,8 @@ export function ShortformViewer({
     onOpenProducts: () => togglePanel("product"),
     onShare: () =>
       setShareUrl(`${window.location.origin}/shorts/${encodeURIComponent(short.shortformId)}`),
-    onSubscribe: () => requireMember(() => setToast("구독 기능은 아직 연동 전이에요.")),
+    // (임시) 숏폼 백엔드가 아직 없어 구독은 저장하지 않고 감사 창만 띄운다
+    onSubscribe: () => requireMember(() => setThanksShop(short.shop.name || "쇼핑몰")),
   });
 
   const panelProps = current
@@ -414,6 +418,11 @@ export function ShortformViewer({
         loginHref={loginHref(current ? `/shorts/${current.shortformId}` : "/shorts")}
       />
       <ShareLinkModal url={shareUrl} onClose={() => setShareUrl(null)} />
+      <SubscribeThanksDialog
+        open={thanksShop !== null}
+        shopName={thanksShop ?? ""}
+        onClose={() => setThanksShop(null)}
+      />
 
       <p
         role="status"
