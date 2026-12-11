@@ -4,6 +4,7 @@ import { readSession } from "@/lib/session";
 import { gatewayClient } from "@/service/gatewayClient";
 import { mockOk } from "@/service/mockOk";
 import { profileService } from "@/service/profile";
+import { shopApprovalApi } from "@/service/admin/shopApproval/shopApprovalApi";
 import { shopListApi } from "@/service/shop/list/shopListApi";
 
 import type { AdminConsolePort, AdminPlatformKpi } from "./adminConsolePort";
@@ -91,6 +92,12 @@ function lastSevenDays() {
   }));
 }
 
+/** 승인 대기 쇼핑몰 수. 못 읽으면 0 */
+async function readPendingCount() {
+  const response = await shopApprovalApi.getShops({ shopStatus: "PENDING", page: 0, size: 1 });
+  return response.data?.page.totalElements ?? 0;
+}
+
 /** 콘솔 전용 API 는 없다. 각 서비스의 조회 API 로 알 수 있는 값만 채운다 */
 export const adminConsoleApi: AdminConsolePort = {
   async getConsole(viewer) {
@@ -102,7 +109,7 @@ export const adminConsoleApi: AdminConsolePort = {
       nodeLabel: null,
       unreadAlerts: null,
       operator: { department: name, loginId: "MANAGER", displayName: name, roleLabel: "MANAGER" },
-      pendingReviewCount: 0,
+      pendingReviewCount: await readPendingCount(),
     });
   },
   async getPlatformKpi() {
@@ -115,7 +122,13 @@ export const adminConsoleApi: AdminConsolePort = {
       kpi,
       gmvTrend: lastSevenDays(),
       todos: [
-        { key: "review", label: "입점 심사 대기", count: 0, href: "/admin/shops", tone: "danger" },
+        {
+          key: "review",
+          label: "입점 심사 대기",
+          count: await readPendingCount(),
+          href: "/admin/shops",
+          tone: "danger",
+        },
         { key: "report", label: "처리할 신고", count: 0, href: "/admin/lives", tone: "warning" },
         {
           key: "live",

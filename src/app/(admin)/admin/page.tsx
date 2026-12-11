@@ -55,8 +55,8 @@ async function DashboardContent() {
     <div className="flex flex-col gap-6">
       {apiMode() === "api" && (
         <AdminApiNotice>
-          거래액 · 입점 심사 · 신고 · 운영 기록은 서버 API 가 없어 0 으로 보여요. 쇼핑몰 · 라이브 ·
-          쿠폰 수와 서비스 상태는 실제 값이에요.
+          거래액 · 신고 · 운영 기록은 서버 API 가 없어 0 으로 보여요. 쇼핑몰 · 라이브 · 쿠폰 수와
+          서비스 상태는 실제 값이에요.
         </AdminApiNotice>
       )}
       <AdminDashboardHome dashboard={dashboard.data} waiting={waiting} now={currentTime()} />
