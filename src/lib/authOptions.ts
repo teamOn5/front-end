@@ -6,6 +6,7 @@ import { packAuthError } from "@/lib/auth/authErrors";
 import { isSignUpRole, toAccountRole } from "@/lib/auth/authRules";
 import { readAccessTokenClaims } from "@/lib/auth/jwtPayload";
 import { isOAuthProvider, matchesOAuthState } from "@/lib/auth/oauth";
+import { sessionSecret } from "@/lib/auth/sessionSecret";
 import {
   DEFAULT_ACCESS_MS,
   fromTokenData,
@@ -22,7 +23,7 @@ function text(value: string | undefined) {
 }
 
 export const authOptions: NextAuthOptions = {
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: sessionSecret(),
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
   pages: { signIn: "/login" },
   providers: [

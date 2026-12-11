@@ -1,6 +1,7 @@
 import { encode, getToken } from "next-auth/jwt";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { sessionSecret } from "@/lib/auth/sessionSecret";
 import { refreshAccessToken, SESSION_MAX_AGE_SECONDS } from "@/lib/auth/sessionTokens";
 
 /** 화면을 그리는 중에는 갱신하지 않도록 authOptions 의 여유(30초)보다 일찍 갱신한다 */
@@ -14,7 +15,7 @@ const CHUNK_SIZE = 3933;
  * 새 refresh 토큰이 사라지고 다음 갱신이 "재사용"으로 거절돼 로그아웃된다.
  */
 export async function proxy(request: NextRequest) {
-  const secret = process.env.NEXTAUTH_SECRET;
+  const secret = sessionSecret();
   if (!secret) return NextResponse.next();
 
   const secure = process.env.NEXTAUTH_URL?.startsWith("https://") ?? Boolean(process.env.VERCEL);
