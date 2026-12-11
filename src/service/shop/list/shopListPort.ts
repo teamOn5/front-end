@@ -4,7 +4,7 @@ import type { PageResult } from "@/types/response/pageResult";
 
 /**
  * 쇼핑몰 목록 · 상세 (Read DB) — shop-service ShopListReadController
- * - GET /api/v1/shop/list?shopStatus=&page=&size=   최근 갱신순, page 는 0부터, 기본 20개
+ * - GET /api/v1/shop/list?shopStatus=&keyword=&page=&size=   최근 갱신순, page 는 0부터, 기본 20개
  * - GET /api/v1/shop/list/{shopUuid}
  * 게이트웨이 정책상 로그인 토큰이 필요하다.
  */
@@ -26,6 +26,8 @@ export type ShopListItem = {
 
 export type ShopListRequest = {
   shopStatus?: ShopStatus;
+  /** 이름·설명 검색어 (최대 100자) */
+  keyword?: string;
   page: number;
   size: number;
   accessToken: string | null;

@@ -26,9 +26,10 @@ function toItem(item: ShopListItem): ShopListItem {
 
 /** 진짜 shop-service 쇼핑몰 목록 (Read DB) */
 export const shopListApi: ShopListPort = {
-  async getShops({ shopStatus, page, size, accessToken }) {
+  async getShops({ shopStatus, keyword, page, size, accessToken }) {
     const query = new URLSearchParams({ page: String(page), size: String(size) });
     if (shopStatus) query.set("shopStatus", shopStatus);
+    if (keyword) query.set("keyword", keyword);
     const response = await gatewayClient.get<PagedModel<ShopListItem>>(
       `${BASE}?${query}`,
       auth(accessToken)
