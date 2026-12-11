@@ -1,12 +1,13 @@
 export const PRODUCTION_GATEWAY_ORIGIN =
   "http://app-alb-1347922990.ap-northeast-2.elb.amazonaws.com";
 
-/** 로컬 게이트웨이. auth-service 포트가 아니라 게이트웨이 8080이다. */
-export const DEFAULT_AUTH_SERVICE_URL = "http://localhost:8080";
-
+/**
+ * 로그인 · 가입도 게이트웨이로 간다. AUTH_SERVICE_URL 은 회원 쪽만 다른 게이트웨이로 보낼 때 넣고,
+ * 비우면 다른 화면과 같은 주소(GATEWAY_ORIGIN → 운영 ALB)를 쓴다.
+ */
 export function authServiceUrl() {
   const configured = process.env.AUTH_SERVICE_URL?.trim();
-  return (configured || DEFAULT_AUTH_SERVICE_URL).replace(/\/$/, "");
+  return configured ? configured.replace(/\/$/, "") : gatewayOrigin();
 }
 
 export function gatewayOrigin() {
