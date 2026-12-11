@@ -1,10 +1,10 @@
 import { gatewayClient } from "@/service/gatewayClient";
-import { liveDetailApi } from "@/service/live/detail/liveDetailApi";
 import { isCanceled, type LiveDetailBody } from "@/service/live/detail/liveDetailPort";
 import { unsupported } from "@/service/unsupported";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 import { SELLER_LIVE_RULES } from "./sellerLiveData";
+import { fetchSellerLive } from "./sellerLiveDetail";
 import type { SellerLiveRequest, SellerLiveUpdateBody } from "./sellerLivePort";
 
 /** 백엔드 SellerLiveUpdateRequest. 보내지 않은 항목은 그대로 둔다 (일정은 바꿀 수 없다) */
@@ -57,7 +57,7 @@ export async function updateSellerLive(
   liveId: string,
   body: SellerLiveUpdateBody
 ): Promise<ApiResponse<null>> {
-  const detail = await liveDetailApi.getDetail(request, liveId);
+  const detail = await fetchSellerLive(request, liveId);
   const current = detail.data;
   if (!current) return { ...detail, data: null };
   if (isCanceled(current)) return unsupported("취소된 라이브는 수정할 수 없어요.");

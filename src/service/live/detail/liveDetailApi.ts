@@ -1,4 +1,5 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import type { ApiResponse } from "@/types/response/apiResponse";
 import type { PageResult } from "@/types/response/pageResult";
 
 import {
@@ -29,6 +30,31 @@ type LiveListResponse = { page: PageResult<LiveItemResponse> };
 /** GET /api/v1/lives/{liveId}/viewer-sessions/count (ViewerCountResponse) */
 type ViewerCountResponse = { viewerCount: number; visitorCount: number };
 
+/** 상세 응답을 화면에서 쓰게 다듬는다 (회원 상세 · 판매자 상세 공통) */
+export async function completeLiveDetail(
+  viewer: LiveViewer,
+  liveId: string,
+  response: ApiResponse<LiveDetail>
+): Promise<ApiResponse<LiveDetail>> {
+  const detail = response.data;
+  if (!detail || isCanceled(detail)) return response;
+
+  // 쇼핑몰 이름은 읽기 모델에 아직 안 채워져 null 로 올 수 있다
+  const data = {
+    ...detail,
+    shop: detail.shop ? { ...detail.shop, name: detail.shop.name ?? "" } : null,
+  };
+  // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
+  if (data.status === "RUNNING" || data.status === "PAUSED") {
+    const count = await gatewayClient.get<ViewerCountResponse>(
+      `/api/v1/lives/${encodeURIComponent(liveId)}/viewer-sessions/count`,
+      { ...auth(viewer), timeout: 8000 }
+    );
+    if (count.data) data.viewerCount = count.data.viewerCount;
+  }
+  return { ...response, data };
+}
+
 /** 진짜 live-service (LIVE-18, LIVE-19). 응답 모양은 백엔드 DTO 그대로 쓴다 */
 export const liveDetailApi: LiveDetailPort = {
   async getDetail(viewer, liveId) {
@@ -38,23 +64,7 @@ export const liveDetailApi: LiveDetailPort = {
       // 시청자 수·상태가 계속 바뀌므로 캐시하지 않는다
       timeout: 8000,
     });
-    const detail = response.data;
-    if (!detail || isCanceled(detail)) return response;
-
-    // 쇼핑몰 이름은 읽기 모델에 아직 안 채워져 null 로 올 수 있다
-    const data = {
-      ...detail,
-      shop: detail.shop ? { ...detail.shop, name: detail.shop.name ?? "" } : null,
-    };
-    // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
-    if (data.status === "RUNNING" || data.status === "PAUSED") {
-      const count = await gatewayClient.get<ViewerCountResponse>(`${path}/viewer-sessions/count`, {
-        ...auth(viewer),
-        timeout: 8000,
-      });
-      if (count.data) data.viewerCount = count.data.viewerCount;
-    }
-    return { ...response, data };
+    return completeLiveDetail(viewer, liveId, response);
   },
 
   async getUpcoming(viewer, size) {

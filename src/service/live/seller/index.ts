@@ -13,7 +13,7 @@ export function sellerLiveService(): SellerLivePort {
 }
 
 /**
- * 수정 화면의 채팅 설정 값. LIVE-19 상세에 채팅 설정이 없어서
+ * 수정 화면의 채팅 설정 값. 판매자 상세에 채팅 설정이 없어서
  * 가짜 모드는 가짜 저장소 값을, 진짜 모드는 켜짐(기본값)으로 본다.
  */
 export async function sellerLiveChatEnabled(request: SellerLiveRequest, liveId: string) {
