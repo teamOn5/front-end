@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import { ActiveShops } from "@/components/admin/shops/ActiveShops";
 import {
   AdminLoadError,
@@ -10,17 +11,15 @@ import {
 } from "@/components/admin/common/adminUi";
 import { AdminHelpButtons } from "@/components/admin/shops/AdminHelpButtons";
 import { AdminKpiCards } from "@/components/admin/shops/AdminKpiCards";
-import { ApiShopReviewList } from "@/components/admin/shops/ApiShopReviewList";
 import { ShopReviewQueue } from "@/components/admin/shops/ShopReviewQueue";
 import { apiMode } from "@/lib/apiMode";
 import { adminConsoleService } from "@/service/admin/console";
 import { shopReviewService } from "@/service/admin/review";
-import { shopApprovalApi } from "@/service/admin/shopApproval/shopApprovalApi";
 
 export const metadata = { title: "입점 심사 관리 | LIVE PICK ADMIN" };
 
 /** 입점 심사 관리 목록 (디자인: 관리자 페이지 — 쇼핑몰 입점 관리) */
-export default function Page({ searchParams }: PageProps<"/admin/shops">) {
+export default function Page() {
   return (
     <AdminPage>
       <div className="flex flex-col gap-6">
@@ -30,20 +29,15 @@ export default function Page({ searchParams }: PageProps<"/admin/shops">) {
           actions={<AdminHelpButtons />}
         />
         <Suspense fallback={<AdminSkeleton />}>
-          <ShopsContent searchParams={searchParams} />
+          <ShopsContent />
         </Suspense>
       </div>
     </AdminPage>
   );
 }
 
-async function ShopsContent({
-  searchParams,
-}: {
-  searchParams: PageProps<"/admin/shops">["searchParams"];
-}) {
+async function ShopsContent() {
   await connection();
-  if (apiMode() === "api") return <ApiShopsContent searchParams={searchParams} />;
   const [kpi, queue] = await Promise.all([
     adminConsoleService().getPlatformKpi(),
     shopReviewService().getQueue(),
@@ -60,48 +54,18 @@ async function ShopsContent({
   }
   return (
     <div className="flex flex-col gap-6">
+      {apiMode() === "api" && (
+        <AdminApiNotice>
+          입점 신청 · 승인 API 가 아직 게이트웨이에 없어 심사 목록은 0 건이에요. 아래 운영 중
+          쇼핑몰은 실제 데이터예요.
+        </AdminApiNotice>
+      )}
       {kpi.data && <AdminKpiCards kpi={kpi.data} />}
       <ShopReviewQueue
         applications={queue.data.applications}
         processedToday={queue.data.processedToday}
       />
-    </div>
-  );
-}
-
-const FILTERS = ["PENDING", "ACTIVE", "SUSPENDED", "ALL"] as const;
-
-/** 서버 데이터 화면: shop-service 관리자 심사 목록 */
-async function ApiShopsContent({
-  searchParams,
-}: {
-  searchParams: PageProps<"/admin/shops">["searchParams"];
-}) {
-  const query = await searchParams;
-  const filter = FILTERS.find((item) => item === query.status) ?? "PENDING";
-  const page = Math.max(0, Math.trunc(Number(query.page)) || 0);
-  const [kpi, shops] = await Promise.all([
-    adminConsoleService().getPlatformKpi(),
-    shopApprovalApi.getShops({
-      shopStatus: filter === "ALL" ? undefined : filter,
-      page,
-      size: 20,
-    }),
-  ]);
-
-  return (
-    <div className="flex flex-col gap-6">
-      {kpi.data && <AdminKpiCards kpi={kpi.data} />}
-      {shops.data ? (
-        <ApiShopReviewList shops={shops.data} filter={filter} />
-      ) : (
-        <AdminLoadError
-          title="입점 심사 목록을 불러오지 못했어요"
-          message={shops.message}
-          status={shops.status}
-        />
-      )}
-      <ActiveShops />
+      {apiMode() === "api" && <ActiveShops />}
     </div>
   );
 }
