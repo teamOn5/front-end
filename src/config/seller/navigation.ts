@@ -45,6 +45,6 @@ export const sellerLinks = {
   apply: "/seller/apply",
   notifications: "/notifications",
   /** 유저 쪽 스토어 홈 (내 쇼핑몰 바로가기) */
-  storefront: (shopUuid: string) => `/stores/${shopUuid}`,
+  storefront: (shopUuid: string) => `/shops/${shopUuid}`,
   search: (shopUuid: string) => studioHref(shopUuid, "/search"),
 } as const;

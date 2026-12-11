@@ -651,7 +651,7 @@ function PasswordSection() {
 
 // ───────── 회원 탈퇴 ─────────
 
-function WithdrawSection({ mileage }: { mileage: number }) {
+function WithdrawSection({ mileage }: { mileage: number | null }) {
   const [message, setMessage] = useState<Message>(null);
   const [pending, startTransition] = useTransition();
 
@@ -681,9 +681,14 @@ function WithdrawSection({ mileage }: { mileage: number }) {
           회원 탈퇴를 원하시나요?
         </h2>
         <p className="mt-2 text-sm leading-6 break-keep text-neutral-700">
-          탈퇴 시 보유 중인 할인 쿠폰, 마일리지(
-          <span className="font-mono text-danger">{formatCount(mileage)} P</span>), 주문 내역 조회
-          및 실시간 라이브 구독 정보가 영구 삭제 처리되며 재가입 시에도 복원되지 않습니다.
+          탈퇴 시 보유 중인 할인 쿠폰
+          {mileage !== null && (
+            <>
+              , 마일리지(<span className="font-mono text-danger">{formatCount(mileage)} P</span>)
+            </>
+          )}
+          , 주문 내역 조회 및 실시간 라이브 구독 정보가 영구 삭제 처리되며 재가입 시에도 복원되지
+          않습니다.
         </p>
         {message && (
           <div className="mt-2">
@@ -710,7 +715,7 @@ export function ProfileEditor({
   phoneVerification,
 }: {
   profile: MyAccountProfile;
-  mileage: number;
+  mileage: number | null;
   phoneVerification: boolean;
 }) {
   return (

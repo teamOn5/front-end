@@ -1,6 +1,8 @@
+import { readSession } from "@/lib/session";
+import { categoryApi } from "@/service/category/categoryApi";
 import { gatewayClient } from "@/service/gatewayClient";
+import { mockOk } from "@/service/mockOk";
 
-import { shopApplyMock } from "./shopApplyMock";
 import type {
   InvitationAcceptResult,
   ShopApplyPort,
@@ -39,10 +41,16 @@ function toCreateRequest(request: ShopApplyRequest) {
  * - POST /api/v1/seller/shops                                   개설 신청 → 승인 대기(PENDING)
  * - GET  /api/v1/seller/shops/url-availability?shop_url=         URL 중복 확인 → { shopUrl, available }
  * - POST /api/v1/seller/shops/invitations/accept                 직원 초대코드 수락
- * 카테고리 선택지는 category-service 연동 전까지 가짜 목록 (개설 신청에는 보내지 않는다).
+ * 카테고리 선택지는 category-service (개설 신청에는 보내지 않는다).
  */
 export const shopApplyApi: ShopApplyPort = {
-  getCategoryOptions: () => shopApplyMock.getCategoryOptions(),
+  async getCategoryOptions() {
+    const accessToken = (await readSession())?.accessToken || null;
+    const response = await categoryApi.getCategories(accessToken);
+    return mockOk(
+      (response.data ?? []).map((item) => ({ categoryId: item.categoryId, name: item.name }))
+    );
+  },
 
   async checkUrlAvailability(shopUrl, accessToken) {
     const response = await gatewayClient.get<ShopUrlAvailability | boolean>(

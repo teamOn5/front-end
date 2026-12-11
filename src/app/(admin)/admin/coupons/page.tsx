@@ -2,10 +2,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import {
   adminCardClass,
   adminInputClass,
-  AdminLoadError,
   adminOutlineButtonClass,
   AdminPage,
   AdminPageTitle,
@@ -195,7 +195,7 @@ async function CouponsContent({ searchParams }: { searchParams: Params }) {
           </nav>
         </>
       ) : (
-        <AdminLoadError title="쿠폰 목록을 불러오지 못했어요" message={response.message} />
+        <AdminApiNotice>쿠폰 서버가 응답하지 않아 0 건이에요. {response.message}</AdminApiNotice>
       )}
     </>
   );

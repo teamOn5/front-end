@@ -1,9 +1,12 @@
+import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
+
+import { shopProductApi } from "./shopProductApi";
 
 import { seedShopProducts } from "./shopProductData";
 import type { ShopProductPort } from "./shopProductPort";
 
-/** (임시) 가짜 데이터만. product-service 에 쇼핑몰별 목록 API 가 생기면 shopProductApi.ts 를 붙인다 */
+/** 가짜 데이터 (API_MODE=mock) */
 const shopProductMock: ShopProductPort = {
   async getProducts() {
     return mockOk(seedShopProducts(Date.now()));
@@ -11,5 +14,5 @@ const shopProductMock: ShopProductPort = {
 };
 
 export function shopProductService(): ShopProductPort {
-  return shopProductMock;
+  return apiMode() === "api" ? shopProductApi : shopProductMock;
 }

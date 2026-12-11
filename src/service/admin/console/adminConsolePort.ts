@@ -35,7 +35,7 @@ export type AdminPlatformKpi = {
   liveStreams: number;
   serverAvailability: number;
   bandwidthGbps: number;
-  egressNormal: boolean;
+  egressNormal: boolean | null;
   reports: number;
   avgResolveMinutes: number;
   blockedStreams: number;

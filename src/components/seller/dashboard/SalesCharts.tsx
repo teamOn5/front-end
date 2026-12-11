@@ -55,7 +55,7 @@ export function WeeklySalesCard({
 }
 
 function WeeklySalesChart({ days }: { days: OrderDashboard["weeklySales"] }) {
-  const max = Math.max(...days.flatMap((day) => [day.amount, day.previousAmount])) * 1.12;
+  const max = Math.max(1, ...days.flatMap((day) => [day.amount, day.previousAmount])) * 1.12;
   const toPoint = (value: number, index: number): Point => ({
     x: (index / (days.length - 1)) * 100,
     y: 100 - (value / max) * 100,

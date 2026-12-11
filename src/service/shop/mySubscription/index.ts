@@ -4,8 +4,8 @@ import { mySubscriptionApi } from "./mySubscriptionApi";
 import { mySubscriptionMock, removeMockSubscription } from "./mySubscriptionMock";
 import type { MySubscriptionPort } from "./mySubscriptionPort";
 
-/** 목록 · 구독 취소는 shop-service 에 있다. 카테고리 필터는 category-service 연동 전이라 가짜 */
-const READY = { list: true, categories: false, unsubscribe: true };
+/** 목록 · 구독 취소는 shop-service 에 있다. 카테고리는 category-service */
+const READY = { list: true, categories: true, unsubscribe: true };
 
 export function mySubscriptionService(): MySubscriptionPort {
   const api = shopApiMode() === "api";

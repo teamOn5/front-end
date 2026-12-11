@@ -1,6 +1,8 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { mockOk } from "@/service/mockOk";
+import { unsupported } from "@/service/unsupported";
 
-import { shortformViewerMock } from "./shortformViewerMock";
+import { shortformReactionApi } from "./shortformReactionApi";
 import type {
   ShortformDetail,
   ShortformResponse,
@@ -41,19 +43,19 @@ const isBackendId = (shortformId: string) => /^\d+$/.test(shortformId);
 
 /**
  * 진짜 shortform-service (게이트웨이 경유).
- * - 실제 연동: getDetail → GET /api/shortforms/{id} (feat/#2-shortform-3~5 브랜치, develop 미병합)
- * - (임시) API 없음 → 가짜 구현: 카테고리, 목록, 피드, 연관 상품, 댓글
+ * - 실제 연동(숫자 ID): 상세, 댓글. 좋아요 · 댓글 작성/삭제 · 조회수는 shortformReactionApi
+ * - 목록 · 피드 · 연관 상품 · 카테고리는 API 가 없어 빈 값
  */
 export const shortformViewerApi: ShortformViewerPort = {
-  getCategories: () => shortformViewerMock.getCategories(),
-  getList: (query) => shortformViewerMock.getList(query),
-  getFeed: (viewer, query) => shortformViewerMock.getFeed(viewer, query),
-  getProducts: (shortformId) => shortformViewerMock.getProducts(shortformId),
+  getCategories: async () => mockOk([]),
+  getList: async () => mockOk({ items: [], nextCursor: null }),
+  getFeed: async () => mockOk({ items: [], nextCursor: null }),
+  getProducts: async () => mockOk([]),
   getComments: (viewer, shortformId, cursor) =>
-    shortformViewerMock.getComments(viewer, shortformId, cursor),
+    shortformReactionApi.getComments(viewer, shortformId, cursor),
 
   async getDetail(viewer, shortformId) {
-    if (!isBackendId(shortformId)) return shortformViewerMock.getDetail(viewer, shortformId);
+    if (!isBackendId(shortformId)) return unsupported("숏폼을 찾을 수 없어요.");
 
     const response = await gatewayClient.get<ShortformResponse>(
       `/api/shortforms/${encodeURIComponent(shortformId)}`,

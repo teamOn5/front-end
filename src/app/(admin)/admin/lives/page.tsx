@@ -1,12 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import {
-  AdminLoadError,
-  AdminPage,
-  AdminPageTitle,
-  AdminSkeleton,
-} from "@/components/admin/common/adminUi";
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
+import { AdminPage, AdminPageTitle, AdminSkeleton } from "@/components/admin/common/adminUi";
 import { LiveMonitoring } from "@/components/admin/lives/LiveMonitoring";
 import { currentTime } from "@/lib/admin/adminFormat";
 import { adminLiveService } from "@/service/admin/live";
@@ -39,9 +35,20 @@ async function LivesContent({
   await connection();
   const index = Math.max(0, (Number(page) || 1) - 1);
   const response = await adminLiveService().getMonitor(index);
-  if (!response.data) {
-    return <AdminLoadError title="라이브 방송을 불러오지 못했어요" message={response.message} />;
-  }
+  const monitor = response.data ?? {
+    streams: [],
+    reports: [],
+    bandwidthGbps: null,
+    serverAvailability: null,
+    moderation: false,
+  };
   // 쪽이 바뀌면 목록 상태를 새로 시작한다
-  return <LiveMonitoring key={index} monitor={response.data} now={currentTime()} />;
+  return (
+    <div className="flex flex-col gap-5">
+      {!response.data && (
+        <AdminApiNotice>라이브 서버가 응답하지 않아 0 건으로 보여요.</AdminApiNotice>
+      )}
+      <LiveMonitoring key={index} monitor={monitor} now={currentTime()} />
+    </div>
+  );
 }

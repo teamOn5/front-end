@@ -94,7 +94,6 @@ export function CheckoutForm({
   const picked = new Set(cartItemIds);
   const totals = cartTotals({ cartId: "", shops }, picked);
   const allAgreed = agreed.every(Boolean);
-  const mileage = Math.floor(totals.total * 0.01);
   const live = shops
     .flatMap((shop) => shop.items)
     .find((item) => item.purchaseChannel === "LIVE" && item.contentId);
@@ -567,9 +566,7 @@ export function CheckoutForm({
             />
           </div>
           <p className="mt-2 text-right text-[11px] text-secondary">
-            {gatewayPending
-              ? "부가세 포함"
-              : `부가세 포함 · 마일리지 ${mileage.toLocaleString("ko-KR")}P 자동 적립 예정`}
+            {gatewayPending ? "부가세 포함" : "부가세 포함"}
           </p>
         </div>
         {error && (

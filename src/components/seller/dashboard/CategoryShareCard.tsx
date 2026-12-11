@@ -72,6 +72,8 @@ export function CategoryShareCard({
             ))}
           </ul>
         </div>
+      ) : products ? (
+        <p className="py-10 text-center text-xs text-neutral-500">판매 내역 0건</p>
       ) : (
         <CardUnavailable />
       )}

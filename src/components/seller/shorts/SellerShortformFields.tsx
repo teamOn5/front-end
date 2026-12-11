@@ -15,7 +15,7 @@ export type ShortformProductChoice = {
   options: { productOptionId: string; name: string }[];
 };
 
-/** 직접 업로드 · 라이브 추출 · 수정이 같이 쓰는 입력값 */
+/** 직접 업로드 · 수정이 같이 쓰는 입력값 */
 export type ShortformInfoDraft = {
   title: string;
   description: string;

@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { apiMode } from "@/lib/apiMode";
+import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import {
   AdminLoadError,
   AdminPage,
@@ -49,5 +51,12 @@ async function MembersContent({
   }
   const keyword = typeof q === "string" ? q : "";
   // 검색어가 바뀌면 목록 상태를 새로 시작한다
-  return <MemberManagement key={keyword} initial={response.data} initialKeyword={keyword} />;
+  return (
+    <div className="flex flex-col gap-5">
+      {apiMode() === "api" && (
+        <AdminApiNotice>회원 목록 · 이용 정지 API 가 아직 없어 0 명으로 보여요.</AdminApiNotice>
+      )}
+      <MemberManagement key={keyword} initial={response.data} initialKeyword={keyword} />
+    </div>
+  );
 }

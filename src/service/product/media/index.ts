@@ -1,14 +1,12 @@
 import { apiMode } from "@/lib/apiMode";
+import { unsupportedPort } from "@/service/unsupported";
 
-import { productMediaApi } from "./productMediaApi";
 import { productMediaMock } from "./productMediaMock";
 import type { ProductMediaPort } from "./productMediaPort";
 
-/**
- * 백엔드에 업로드 API 가 생기면 true 로 바꾼다. 그 전까지는 API_MODE=api 여도 가짜 업로드를 쓴다.
- */
-const PRODUCT_MEDIA_API_READY = false;
-
+/** 백엔드에 API 가 없다. API_MODE=api 에서는 가짜 데이터를 섞지 않는다 */
 export function productMediaService(): ProductMediaPort {
-  return apiMode() === "api" && PRODUCT_MEDIA_API_READY ? productMediaApi : productMediaMock;
+  return apiMode() === "api"
+    ? unsupportedPort<ProductMediaPort>("상품 이미지 업로드는 아직 서버가 없어요.")
+    : productMediaMock;
 }

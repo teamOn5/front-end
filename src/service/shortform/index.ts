@@ -1,11 +1,15 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { apiMode } from "@/lib/apiMode";
+import { mockOk } from "@/service/mockOk";
+
 import { shortformMock } from "./shortformMock";
 import type { PopularShort, ShortformPort } from "./shortformPort";
 
 /** API_MODE 에 맞는 구현. 진짜 구현(shortformApi.ts)이 생기면 apiMode() 로 고른다. */
 export function shortformService(): ShortformPort {
-  return shortformMock;
+  // 인기 숏폼 목록 API 가 없다 → 진짜 모드는 빈 목록
+  return apiMode() === "api" ? { getPopularShorts: async () => mockOk([]) } : shortformMock;
 }
 
 /** 홈 인기 숏폼. 로그인과 상관없이 같으므로 잠깐 캐시한다. */

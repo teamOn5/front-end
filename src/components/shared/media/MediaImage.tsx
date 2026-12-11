@@ -18,7 +18,8 @@ type MediaImageProps = {
  * 부모가 position: relative 와 크기를 정하고, 이미지는 그 안을 꽉 채운다 (object-cover).
  */
 export function MediaImage({ src, alt, sizes, priority = false, className }: MediaImageProps) {
-  if (!src) {
+  // `.example` 은 DB 더미데이터에만 있는 예약 주소라 절대 열리지 않는다 → 빈 자리를 보여 준다
+  if (!src || /^https?:\/\/[^/]+\.example\//.test(src)) {
     return (
       <div className={cn("absolute inset-0 bg-tertiary", className)} role="img" aria-label={alt} />
     );

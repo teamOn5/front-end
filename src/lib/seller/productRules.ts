@@ -183,7 +183,9 @@ export function validateProductDraft(draft: ProductDraft): ProductDraftErrors {
   else if (name.length > PRODUCT_LIMITS.nameMax)
     errors.productName = `상품명은 ${PRODUCT_LIMITS.nameMax}자 이하로 입력해 주세요.`;
 
-  if (!PRODUCT_CATEGORIES.some((item) => item.value === draft.category))
+  // 저장돼 있던 상품은 분류가 비어 올 수 있다 (백엔드 분류와 화면 분류가 아직 안 맞는다)
+  const keepsCategory = !draft.category && draft.options.some((option) => option.optionId);
+  if (!keepsCategory && !PRODUCT_CATEGORIES.some((item) => item.value === draft.category))
     errors.category = "카테고리를 골라 주세요.";
 
   if (draft.summary.trim().length > PRODUCT_LIMITS.summaryMax)

@@ -2,6 +2,9 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { emptySearchPage, type SearchPage, type SearchRequest } from "@/service/search/searchTypes";
 
+import { apiMode } from "@/lib/apiMode";
+import { mockOk } from "@/service/mockOk";
+
 import { shortformSearchMock } from "./shortformSearchMock";
 import type { ShortformSearchItem, ShortformSearchPort } from "./shortformSearchPort";
 
@@ -11,7 +14,10 @@ import type { ShortformSearchItem, ShortformSearchPort } from "./shortformSearch
  * (service/live/search/index.ts 와 같은 방식).
  */
 export function shortformSearchService(): ShortformSearchPort {
-  return shortformSearchMock;
+  // 숏폼 검색 API 가 없다 → 진짜 모드는 결과 없음
+  return apiMode() === "api"
+    ? { search: async () => mockOk(emptySearchPage<ShortformSearchItem>()) }
+    : shortformSearchMock;
 }
 
 /** 같은 검색어·정렬·페이지면 같은 결과라서 잠깐 캐시한다. */

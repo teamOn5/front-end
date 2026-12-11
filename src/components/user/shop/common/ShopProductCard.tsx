@@ -61,7 +61,7 @@ export function ShopProductCard({ product, rank, footer }: ShopProductCardProps)
             <span className="text-[10px] font-semibold text-secondary">무료배송</span>
           )}
         </div>
-        {footer === "rating" && (
+        {footer === "rating" && product.reviewCount > 0 && (
           <p className="mt-1 text-[10px] text-neutral-500">
             <span className="text-amber-500">★</span> {product.rating.toFixed(1)} · 리뷰{" "}
             {product.reviewCount}

@@ -87,7 +87,7 @@ export function SettlementAudit({ initial }: { initial: AdminSettlement[] }) {
         <header className="flex flex-col gap-3 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-[15px] font-semibold text-neutral">쇼핑몰별 정산 감사</h2>
-            <AdminChip tone="muted">11월 2주차 · 가짜 데이터</AdminChip>
+            <AdminChip tone="muted">정산 {rows.length}건</AdminChip>
           </div>
           <div role="tablist" aria-label="정산 상태" className="flex flex-wrap gap-1.5">
             {FILTERS.map((key) => (

@@ -8,7 +8,7 @@ import type { ApiResponse } from "@/types/response/apiResponse";
 
 /**
  * 판매자 숏폼 서버 액션 (실제 API 가 있는 것만: 공개 · 숨김 · 정보 수정).
- * 등록(직접 업로드·라이브 추출)·삭제는 API 가 없어 액션이 없다 → 화면에서 안내만 한다.
+ * 등록(직접 업로드)·삭제는 API 가 없어 액션이 없다 → 화면에서 안내만 한다.
  */
 
 function result(response: ApiResponse<null>, fallback: string): ActionResult<null> {

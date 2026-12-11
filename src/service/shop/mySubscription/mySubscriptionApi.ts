@@ -1,13 +1,12 @@
 import type { UserViewer } from "@/lib/user/userViewer";
+import { readSession } from "@/lib/session";
+import { categoryApi } from "@/service/category/categoryApi";
 import { gatewayClient } from "@/service/gatewayClient";
+import { mockOk } from "@/service/mockOk";
 import { shopSubscriptionService } from "@/service/shop/subscription";
 import type { ShopStatus } from "@/service/shop/shopPort";
 
-import type {
-  MySubscriptionPort,
-  SubscribedShop,
-  SubscriptionCategory,
-} from "./mySubscriptionPort";
+import type { MySubscriptionPort, SubscribedShop } from "./mySubscriptionPort";
 
 /** shop-service MySubscribedShopResponse */
 type MySubscribedShopResponse = {
@@ -63,9 +62,16 @@ export const mySubscriptionApi: MySubscriptionPort = {
     );
     return { ...response, data: response.data ? response.data.map(toSubscribedShop) : null };
   },
-  /** (임시) category-service 연동 전이라 index.ts 에서 가짜를 쓴다 */
-  getCategories() {
-    return gatewayClient.get<SubscriptionCategory[]>("/api/v1/categories/tree");
+  /** category-service (로그인 필요). 지금은 1단계만 온다 */
+  async getCategories() {
+    const accessToken = (await readSession())?.accessToken || null;
+    const response = await categoryApi.getCategories(accessToken);
+    return mockOk(
+      (response.data ?? []).map((item) => ({
+        id: item.categoryUuid ?? String(item.categoryId),
+        name: item.name,
+      }))
+    );
   },
   /** 구독 취소: DELETE /api/v1/shop/{shopUuid}/subscription */
   async unsubscribe(viewer, shopUuid) {

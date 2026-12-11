@@ -112,13 +112,6 @@ export function SellerShortformManagement({
                   <DashboardIcon name="upload" size={16} />
                   직접 업로드
                 </Link>
-                <Link
-                  href={`${base}/extract`}
-                  className="flex items-center gap-2 px-4 py-3 text-sm text-neutral hover:bg-page"
-                >
-                  <DashboardIcon name="video" size={16} />
-                  라이브에서 추출
-                </Link>
               </div>
             ) : null}
           </div>

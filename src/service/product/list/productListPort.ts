@@ -14,6 +14,7 @@ export type ProductListQuery = {
   sort: ProductListSort;
   page: number;
   size: number;
+  categoryUuid?: string | null;
 };
 
 /** 카드에 쓰는 모양은 검색 결과 상품과 같다 */

@@ -58,10 +58,10 @@ async function ProfileContent() {
         }
       />
       {profile.data ? (
-        // (임시) 마일리지 API 가 없어 가짜 값을 보여 준다
+        // 마일리지 API 가 없어 진짜 모드에서는 표시하지 않는다
         <ProfileEditor
           profile={profile.data}
-          mileage={MOCK_MILEAGE_POINT}
+          mileage={authApiMode() === "api" ? null : MOCK_MILEAGE_POINT}
           phoneVerification={authApiMode() !== "api"}
         />
       ) : (

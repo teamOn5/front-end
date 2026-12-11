@@ -1,4 +1,5 @@
 import { apiMode } from "@/lib/apiMode";
+import { liveListApi } from "@/service/live/list/liveListApi";
 import { mockOk } from "@/service/mockOk";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -17,8 +18,8 @@ export type ShopLive = {
   tag: string;
   thumbnailUrl: string | null;
   scheduledStartAt: string;
-  reservationCount: number;
-  heroProduct: {
+  reservationCount: number | null;
+  heroProduct: null | {
     productId: string;
     label: string;
     name: string;
@@ -101,11 +102,54 @@ export interface ShopLivePort {
 
 const shopLiveMock: ShopLivePort = {
   async getUpcomingLives() {
-    // 진짜 모드에서는 가짜 라이브를 섞지 않는다 (화면은 "예정된 라이브가 없어요")
-    return mockOk(apiMode() === "api" ? [] : seedShopLives(Date.now()));
+    return mockOk(seedShopLives(Date.now()));
+  },
+};
+
+/** (임시) 라이브 목록에 쇼핑몰 조건이 없어 예정 라이브를 읽은 뒤 shopId 로 거른다 */
+const shopLiveApi: ShopLivePort = {
+  async getUpcomingLives(shopUuid) {
+    const mine: ShopLive[] = [];
+    for (let page = 0; page < 4; page += 1) {
+      const response = await liveListApi.getLives(null, {
+        scope: "ALL",
+        status: "WAITING",
+        category: null,
+        keyword: "",
+        sort: "LATEST",
+        page,
+        size: 50,
+      });
+      if (!response.data) return { ...response, data: null };
+      for (const live of response.data.page.content) {
+        if (live.shopId !== shopUuid || !live.scheduledStartAt) continue;
+        mine.push({
+          liveId: live.liveId,
+          title: live.title,
+          description: live.hashtags.map((tag) => `#${tag}`).join(" "),
+          eyebrow: "UPCOMING LIVE",
+          tag: live.category ?? "LIVE",
+          thumbnailUrl: live.thumbnailUrl,
+          scheduledStartAt: live.scheduledStartAt,
+          reservationCount: null,
+          heroProduct: null,
+          benefits: live.maxCouponDiscount
+            ? [
+                {
+                  title: `최대 ${live.maxCouponDiscount.toLocaleString("ko-KR")}원 쿠폰`,
+                  description: "라이브에서 받을 수 있어요",
+                },
+              ]
+            : [],
+        });
+      }
+      if (page + 1 >= response.data.page.totalPages) break;
+    }
+    mine.sort((a, b) => Date.parse(a.scheduledStartAt) - Date.parse(b.scheduledStartAt));
+    return mockOk(mine);
   },
 };
 
 export function shopLiveService(): ShopLivePort {
-  return shopLiveMock;
+  return apiMode() === "api" ? shopLiveApi : shopLiveMock;
 }

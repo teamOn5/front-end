@@ -1,8 +1,9 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { mockOk } from "@/service/mockOk";
+import { unsupported } from "@/service/unsupported";
 import type { ShortformResponse } from "@/service/shortform/viewer/shortformViewerPort";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
-import { sellerShortformMock } from "./sellerShortformMock";
 import type { SellerShortformPort, SellerShortformRequest } from "./sellerShortformPort";
 
 const BASE = "/api/shortforms";
@@ -25,13 +26,13 @@ function done(response: ApiResponse<ShortformResponse>): ApiResponse<null> {
 /**
  * 진짜 shortform-service (게이트웨이 경유).
  * - 실제: 단건 조회 · 수정(PATCH) · 공개(publish) · 숨김(hide) — 숫자 ID 일 때
- * - (임시) 가짜: 내 숏폼 목록 (판매자 목록 API 없음)
+ * - 내 숏폼 목록 API 가 없어 목록은 비어 있다
  */
 export const sellerShortformApi: SellerShortformPort = {
-  getShortforms: (request) => sellerShortformMock.getShortforms(request),
+  getShortforms: async () => mockOk([]),
 
   async getShortform(request, shortformId) {
-    if (!isBackendId(shortformId)) return sellerShortformMock.getShortform(request, shortformId);
+    if (!isBackendId(shortformId)) return unsupported("숏폼을 찾을 수 없어요.");
     const response = await gatewayClient.get<ShortformResponse>(path(shortformId), {
       headers: auth(request),
       timeout: 8000,
@@ -57,7 +58,7 @@ export const sellerShortformApi: SellerShortformPort = {
   },
 
   async update(request, shortformId, body) {
-    if (!isBackendId(shortformId)) return sellerShortformMock.update(request, shortformId, body);
+    if (!isBackendId(shortformId)) return unsupported("숏폼을 찾을 수 없어요.");
     return done(
       await gatewayClient.patch<ShortformResponse>(path(shortformId), body, {
         headers: auth(request),
@@ -66,7 +67,7 @@ export const sellerShortformApi: SellerShortformPort = {
   },
 
   async publish(request, shortformId) {
-    if (!isBackendId(shortformId)) return sellerShortformMock.publish(request, shortformId);
+    if (!isBackendId(shortformId)) return unsupported("숏폼을 찾을 수 없어요.");
     return done(
       await gatewayClient.post<ShortformResponse>(path(shortformId, "/publish"), undefined, {
         headers: auth(request),
@@ -75,7 +76,7 @@ export const sellerShortformApi: SellerShortformPort = {
   },
 
   async hide(request, shortformId) {
-    if (!isBackendId(shortformId)) return sellerShortformMock.hide(request, shortformId);
+    if (!isBackendId(shortformId)) return unsupported("숏폼을 찾을 수 없어요.");
     return done(
       await gatewayClient.post<ShortformResponse>(path(shortformId, "/hide"), undefined, {
         headers: auth(request),

@@ -29,7 +29,7 @@ const TODO_TONE = {
 
 /** 대시보드 홈: KPI · 처리할 일 · 거래액 추이 · 입점 대기 · 서버 상태 · 운영 기록 */
 export function AdminDashboardHome({ dashboard, waiting, now }: AdminDashboardHomeProps) {
-  const maxGmv = Math.max(...dashboard.gmvTrend.map((day) => day.amount));
+  const maxGmv = Math.max(1, ...dashboard.gmvTrend.map((day) => day.amount));
 
   return (
     <div className="flex flex-col gap-6">
@@ -123,7 +123,7 @@ export function AdminDashboardHome({ dashboard, waiting, now }: AdminDashboardHo
                     {service.latencyMs}ms
                   </span>
                   <AdminChip tone={service.status === "UP" ? "green" : "warning"}>
-                    {service.status === "UP" ? "정상" : "지연"}
+                    {service.status === "UP" ? "정상" : "응답 이상"}
                   </AdminChip>
                 </span>
               </li>
@@ -146,6 +146,11 @@ export function AdminDashboardHome({ dashboard, waiting, now }: AdminDashboardHo
             </Link>
           </div>
           <ul className="mt-3 flex flex-col divide-y divide-line-soft">
+            {waiting.length === 0 && (
+              <li className="py-8 text-center text-[13px] text-neutral-500">
+                대기 중인 입점 신청 0건
+              </li>
+            )}
             {waiting.slice(0, 5).map((row) => (
               <li key={row.applicationId}>
                 <Link
@@ -179,6 +184,9 @@ export function AdminDashboardHome({ dashboard, waiting, now }: AdminDashboardHo
             최근 운영 기록
           </h2>
           <ol className="mt-3 flex flex-col divide-y divide-line-soft">
+            {dashboard.activities.length === 0 && (
+              <li className="py-8 text-center text-[13px] text-neutral-500">운영 기록 0건</li>
+            )}
             {dashboard.activities.map((activity) => (
               <li
                 key={activity.id}

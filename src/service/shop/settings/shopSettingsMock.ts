@@ -1,7 +1,12 @@
+import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
-import { defaultShopSettingsExtras, seedShopSettings } from "./shopSettingsData";
+import {
+  defaultShopSettingsExtras,
+  emptyShopSettingsExtras,
+  seedShopSettings,
+} from "./shopSettingsData";
 import {
   CLEAR_MEDIA_ID,
   type ShopSettings,
@@ -166,7 +171,10 @@ const extrasOnly = shared.__livepickShopExtrasStoreV3;
 
 export function readMockExtras(shopUuid: string): ShopSettingsExtras {
   return structuredClone(
-    extrasOnly.get(shopUuid) ?? find(shopUuid)?.extras ?? defaultShopSettingsExtras
+    extrasOnly.get(shopUuid) ??
+      (apiMode() === "api"
+        ? emptyShopSettingsExtras
+        : (find(shopUuid)?.extras ?? defaultShopSettingsExtras))
   );
 }
 

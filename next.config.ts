@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
         hostname: "app-media-storage-spharos.s3.ap-northeast-2.amazonaws.com",
         pathname: "/**",
       },
+      // (임시) 팀 DB 더미데이터의 이미지 주소. 실제로 없는 주소라 사진은 안 나오지만,
+      // 허용하지 않으면 화면 전체가 오류가 난다. DB 에 진짜 이미지 주소가 들어가면 지운다.
+      {
+        protocol: "https",
+        hostname: "img.livepick.example",
+        pathname: "/**",
+      },
       // (임시) 가짜 데이터용 고해상도 사진. 진짜 API 로 바꾸면 지운다.
       {
         protocol: "https",

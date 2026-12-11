@@ -13,8 +13,9 @@ export const userMenu: UserMenuItem[] = [
   { label: "상품 전체", href: "/products" },
 ];
 
-export function categoryHref(categoryId: number) {
-  return `/categories/${categoryId}`;
+/** 카테고리를 누르면 상품 목록에서 그 카테고리만 보여 준다 */
+export function categoryHref(categoryUuid: string | undefined) {
+  return categoryUuid ? `/products?category=${encodeURIComponent(categoryUuid)}` : "/products";
 }
 
 /** 헤더 오른쪽 이동 주소 */

@@ -16,6 +16,8 @@ export const authLinks = {
   studio: "/studio",
   /** 관리자(MANAGER) 로그인 후: 관리자 콘솔 */
   admin: "/admin",
+  /** 관리자 전용 로그인 */
+  adminLogin: "/admin/login",
 } as const;
 
 export function signupHref(role: SignUpRole) {

@@ -81,10 +81,10 @@ export function UpcomingLiveCard({ live, loggedIn, subscribed }: UpcomingLiveCar
           )}
         </div>
 
-        {subscribed ? (
+        {subscribed && live.reservationCount === null ? null : subscribed ? (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-neutral">
             <DashboardIcon name="users" size={12} />
-            사전 알림 등록 {formatCount(live.reservationCount)}명
+            사전 알림 등록 {formatCount(live.reservationCount ?? 0)}명
           </span>
         ) : (
           <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-xl bg-white/95 px-4 py-2.5 sm:inset-x-4 sm:bottom-4">
@@ -120,7 +120,7 @@ export function UpcomingLiveCard({ live, loggedIn, subscribed }: UpcomingLiveCar
         </h3>
         <p className="mt-2 text-xs leading-relaxed text-neutral-500">{live.description}</p>
 
-        {subscribed ? (
+        {subscribed && live.heroProduct ? (
           <Link
             href={`/products/${live.heroProduct.productId}`}
             className="mt-5 flex items-center gap-3 rounded-xl bg-surface p-3 transition-colors hover:bg-tertiary"

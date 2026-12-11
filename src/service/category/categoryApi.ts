@@ -25,12 +25,13 @@ function toCategory(category: CategoryResponse): Category {
 }
 
 /**
- * 진짜 category-service. 사이드바는 캐시해서 쓰므로 로그인 토큰 없이 부른다.
- * (게이트웨이가 토큰을 요구하면 실패 → 사이드바는 빈 목록)
+ * 진짜 category-service. 로그인 전이면 게이트웨이가 거절해 사이드바는 빈 목록이 된다.
  */
 export const categoryApi: CategoryPort = {
-  async getCategories() {
-    const response = await gatewayClient.get<CategoryResponse[]>("/api/v1/categories");
+  async getCategories(accessToken) {
+    const response = await gatewayClient.get<CategoryResponse[]>("/api/v1/categories", {
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+    });
     const list = (response.data ?? [])
       .slice()
       .sort((a, b) => a.displayOrder - b.displayOrder)

@@ -75,6 +75,23 @@ const seeds: Record<
   },
 };
 
+/** 진짜 모드의 처음 값 (아직 입력하지 않은 상태) */
+export const emptyShopSettingsExtras: ShopSettingsExtras = {
+  banner: { fileName: null, caption: "" },
+  categoryId: 0,
+  shipping: {
+    baseFee: 0,
+    freeThreshold: 0,
+    remoteExtraFee: 0,
+    courier: "",
+    returnZipCode: "",
+    returnAddress: "",
+    returnAddressDetail: "",
+  },
+  customerServiceHours: "",
+  settlementAccount: { bankName: "", maskedNumber: "", holderName: "", nameVerified: false },
+};
+
 export const defaultShopSettingsExtras: ShopSettingsExtras = {
   banner: { fileName: null, caption: "" },
   categoryId: 1,
