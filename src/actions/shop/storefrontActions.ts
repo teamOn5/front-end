@@ -9,6 +9,14 @@ import type { ShopSubscription } from "@/service/shop/subscription/shopSubscript
 /** 비회원은 구독·쿠폰 받기를 절대 할 수 없다 (화면에서 막고, 여기서 한 번 더 막는다) */
 const LOGIN_REQUIRED = "로그인한 회원만 이용할 수 있어요.";
 
+/** USER-SHOP-01 내 구독 여부 (비회원 · 조회 실패는 false) */
+export async function getShopSubscribedAction(shopUuid: string): Promise<boolean> {
+  const viewer = await readShopViewer();
+  if (!viewer) return false;
+  const response = await shopSubscriptionService().getMySubscription(viewer, shopUuid);
+  return response.data?.isActive === true;
+}
+
 /** USER-SHOP-02 구독 / USER-SHOP-03 구독 취소 */
 export async function toggleShopSubscriptionAction(
   shopUuid: string,

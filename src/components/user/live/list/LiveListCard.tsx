@@ -49,7 +49,7 @@ export function LiveListCard({
   /** 로그인한 회원인지 (라이브 시청 · 예약은 회원만) */
   loggedIn: boolean;
 }) {
-  const [reserved, setReserved] = useState(live.reserved);
+  const [reserved, setReserved] = useState(loggedIn && live.reserved);
   const [error, setError] = useState<string | null>(null);
   const [loginPrompt, setLoginPrompt] = useState<LoginPrompt>(null);
   const [reservedNotice, setReservedNotice] = useState(false);

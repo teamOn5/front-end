@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { useMemberOnly } from "@/components/shared/feedback/useMemberOnly";
 import { MediaImage } from "@/components/shared/media/MediaImage";
 import { Icon } from "@/components/shared/ui/Icon";
 import { cn } from "@/lib/cn";
@@ -30,6 +31,8 @@ export function BestsellerAccordion({ products }: { products: BestsellerProduct[
   const [paused, setPaused] = useState(false);
   const [likedIds, setLikedIds] = useState<ReadonlySet<string>>(() => new Set());
 
+  const { guard, dialog: loginDialog } = useMemberOnly("상품 찜");
+
   // openId 가 바뀔 때마다 (자동이든 클릭이든) 4초를 새로 센다
   useEffect(() => {
     if (paused || products.length < 2) return;
@@ -50,49 +53,54 @@ export function BestsellerAccordion({ products }: { products: BestsellerProduct[
   }
 
   const toggleLike = (productId: string) => {
-    setLikedIds((previous) => {
-      const next = new Set(previous);
-      if (next.has(productId)) next.delete(productId);
-      else next.add(productId);
-      return next;
-    });
+    void guard(() =>
+      setLikedIds((previous) => {
+        const next = new Set(previous);
+        if (next.has(productId)) next.delete(productId);
+        else next.add(productId);
+        return next;
+      })
+    );
   };
 
   return (
-    <ul
-      className="flex flex-col gap-3 lg:h-[600px] lg:flex-row lg:gap-4"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      {products.map((product) => {
-        const open = product.productId === openId;
-        return (
-          <li
-            key={product.productId}
-            className={cn("min-w-0", open ? "lg:flex-[2.3_1_0%]" : "lg:flex-[1_1_0%]")}
-          >
-            {open ? (
-              <OpenCard
-                product={product}
-                liked={likedIds.has(product.productId)}
-                onToggleLike={() => toggleLike(product.productId)}
-              />
-            ) : (
-              <ClosedCard
-                product={product}
-                liked={likedIds.has(product.productId)}
-                onToggleLike={() => toggleLike(product.productId)}
-                onOpen={() => setOpenId(product.productId)}
-              />
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul
+        className="flex flex-col gap-3 lg:h-[600px] lg:flex-row lg:gap-4"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+        }}
+      >
+        {products.map((product) => {
+          const open = product.productId === openId;
+          return (
+            <li
+              key={product.productId}
+              className={cn("min-w-0", open ? "lg:flex-[2.3_1_0%]" : "lg:flex-[1_1_0%]")}
+            >
+              {open ? (
+                <OpenCard
+                  product={product}
+                  liked={likedIds.has(product.productId)}
+                  onToggleLike={() => toggleLike(product.productId)}
+                />
+              ) : (
+                <ClosedCard
+                  product={product}
+                  liked={likedIds.has(product.productId)}
+                  onToggleLike={() => toggleLike(product.productId)}
+                  onOpen={() => setOpenId(product.productId)}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {loginDialog}
+    </>
   );
 }
 
