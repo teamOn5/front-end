@@ -13,7 +13,7 @@ const mockShops: ShopListItem[] = mockShopSearchData.map((shop, index) => ({
   logoUrl: shop.logoUrl,
   bannerUrl: null,
   categoryList: shop.categories ? [shop.categories] : [],
-  productCount: shop.productCount,
+  productCount: shop.productCount ?? 0,
   subscriberCount: 0,
   updatedAt: new Date(Date.UTC(2026, 11, 1) - index * 3_600_000).toISOString(),
 }));

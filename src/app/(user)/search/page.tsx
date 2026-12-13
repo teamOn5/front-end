@@ -16,8 +16,8 @@ export const metadata: Metadata = {
  *   tab 이 없으면 전체, sort 가 없으면 인기순
  * - 헤더 검색창에서 검색하면 여기로 온다.
  * - 주소 값(searchParams)은 요청마다 달라서 <Suspense> 안에서 읽는다 (cacheComponents 규칙).
- * - 통합 검색 API 가 없어서 라이브·숏폼·상품·쇼핑몰 서비스의 검색을 각각 불러 합친다 (service/search).
- *   지금은 라이브만 진짜 API 연결이 준비돼 있고(API_MODE=api), 나머지는 가짜 데이터.
+ * - 라이브·쇼핑몰은 search-service, 상품은 product-service 에서 불러 합친다 (service/search).
+ *   API_MODE=mock 이면 전부 가짜 데이터.
  */
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
