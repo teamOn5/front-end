@@ -14,8 +14,9 @@ export type ShopSearchItem = {
   /** 취급 분야. 예: "더마 코스메틱 전문" */
   categories: string;
   description: string;
-  productCount: number;
-  liveCount: number;
+  /** 검색 서버 결과만 있어서 개수를 모르면 null (화면에서 숨긴다) */
+  productCount: number | null;
+  liveCount: number | null;
   /** 내가 구독 중인지 */
   subscribed: boolean;
 };

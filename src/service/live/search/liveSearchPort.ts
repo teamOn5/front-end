@@ -19,7 +19,8 @@ export type LiveSearchItem = {
   viewerCount: number | null;
   shopName: string;
   hashtags: string[];
-  productCount: number;
+  /** 검색 서버 결과만 있어서 개수를 모르면 null (화면에서 숨긴다) */
+  productCount: number | null;
   /** 라이브 쿠폰 최대 할인 금액(원). 쿠폰이 없으면 null */
   maxCouponDiscount: number | null;
   /** 내가 알림 예약을 했는지 */

@@ -1,11 +1,11 @@
 /**
  * 통합 검색에서 함께 쓰는 값
  *
- * 백엔드에 통합 검색 API 는 없다 (2026-12-07 기준). 그래서 종류마다 그 서비스의 검색을 따로 부른다.
- * - 라이브   → service/live/search      (live-service  GET /api/v1/lives?keyword= … 있음)
- * - 숏폼     → service/shortform/search (shortform-service, API 없음 → 가짜 데이터)
- * - 상품     → service/product/search   (product-service,   API 없음 → 가짜 데이터)
- * - 쇼핑몰   → service/shop/search      (shop-service, 목록 API 에 키워드 조건 없음 → 가짜 데이터)
+ * search-service(GET /api/v1/search)는 라이브와 쇼핑몰만 찾는다. 상품 · 숏폼은 종류별로 따로 부른다.
+ * - 라이브   → service/live/search      (search-service, 안 되면 live-service)
+ * - 쇼핑몰   → service/shop/search      (search-service, 안 되면 shop-service)
+ * - 상품     → service/product/search   (product-service GET /api/v1/products?keyword=)
+ * - 숏폼     → service/shortform/search (검색 API 없음 → 진짜 모드는 결과 없음)
  * 검색 화면은 service/search/index.ts 의 getSearchResult 하나만 부른다.
  */
 

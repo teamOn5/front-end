@@ -66,11 +66,11 @@ export async function LiveResultCard({ live }: { live: LiveSearchItem }) {
             </span>
           )}
 
-          {live.status === "LIVE" ? (
+          {live.status === "LIVE" && live.viewerCount !== null ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-black/45 px-2.5 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-sm">
               <Icon name="eye" size={12} />
               <span className="sr-only">시청자</span>
-              {formatCount(live.viewerCount ?? 0)}명
+              {formatCount(live.viewerCount)}명
             </span>
           ) : null}
           {live.status === "RESERVED" ? (
@@ -82,10 +82,12 @@ export async function LiveResultCard({ live }: { live: LiveSearchItem }) {
           ) : null}
         </div>
 
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-          연관 상품 {live.productCount}개
-        </span>
+        {live.productCount !== null ? (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            연관 상품 {live.productCount}개
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">

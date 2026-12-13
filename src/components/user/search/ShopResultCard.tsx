@@ -40,15 +40,17 @@ export async function ShopResultCard({ shop }: { shop: ShopSearchItem }) {
         </div>
       </div>
 
-      <p className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-        <span>
-          상품 <strong className="font-bold text-neutral">{shop.productCount}개</strong>
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          라이브 <strong className="font-bold text-neutral">{shop.liveCount}회</strong>
-        </span>
-      </p>
+      {shop.productCount !== null && shop.liveCount !== null ? (
+        <p className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
+          <span>
+            상품 <strong className="font-bold text-neutral">{shop.productCount}개</strong>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            라이브 <strong className="font-bold text-neutral">{shop.liveCount}회</strong>
+          </span>
+        </p>
+      ) : null}
       <p className="mt-2 line-clamp-2 min-h-[2lh] text-[13px] leading-relaxed text-neutral-700">
         {shop.description}
       </p>
