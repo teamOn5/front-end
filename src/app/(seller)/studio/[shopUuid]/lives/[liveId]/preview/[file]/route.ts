@@ -1,6 +1,7 @@
 import { getToken } from "next-auth/jwt";
 import type { NextRequest } from "next/server";
 
+import { hlsOrigin } from "@/config/apiuri";
 import { sessionSecret } from "@/lib/auth/sessionSecret";
 import { fetchSellerPreflight } from "@/service/live/seller/sellerLiveApi";
 
@@ -40,10 +41,11 @@ export async function GET(
     { shopUuid, accessToken: token.accessToken },
     liveId
   );
-  const source = preflight.data?.previewPlaybackUrl;
-  if (!source) return new Response(null, { status: preflight.status === 403 ? 403 : 404 });
+  if (!preflight.data?.previewPlaybackUrl)
+    return new Response(null, { status: preflight.status === 403 ? 403 : 404 });
 
-  const upstream = await fetch(new URL(file, source), {
+  // 서버가 주는 주소는 예전 http 주소일 수 있어, 파일 이름만 쓰고 지금 영상 서버에서 받는다
+  const upstream = await fetch(`${hlsOrigin()}/preview/hls/${file}`, {
     headers: { "X-User-Id": token.accountUuid },
     cache: "no-store",
     // 조각 하나가 몇 MB 라 본문을 다 받을 때까지의 시간을 넉넉히 둔다
