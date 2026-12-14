@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import type { SearchResult } from "@/service/search";
 
 import { LiveResultCard } from "./LiveResultCard";
@@ -5,7 +7,7 @@ import { ProductResultCard } from "./ProductResultCard";
 import { SearchSection } from "./SearchSection";
 import { ShopResultCard } from "./ShopResultCard";
 import { ShortResultCard } from "./ShortResultCard";
-import { searchHref, type SearchState } from "./searchUrl";
+import { SEARCH_MAX_PAGES, searchHref, type SearchState } from "./searchUrl";
 
 /**
  * 검색 결과 본문
@@ -38,6 +40,8 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
       />
     );
   }
+
+  const current = state.tab === "all" ? null : result[state.tab];
 
   return (
     <div className="flex flex-col gap-10 md:gap-14">
@@ -116,6 +120,17 @@ export function SearchResults({ state, result }: { state: SearchState; result: S
             ))}
           </ul>
         </SearchSection>
+      ) : null}
+
+      {current?.hasNext && state.pages < SEARCH_MAX_PAGES ? (
+        <Link
+          href={searchHref({ ...state, pages: state.pages + 1 })}
+          scroll={false}
+          className="mx-auto w-full max-w-md rounded-full bg-primary py-4 text-center text-base font-semibold text-white hover:bg-primary-800"
+        >
+          더보기 ({current.items.length.toLocaleString("ko-KR")} /{" "}
+          {current.totalCount.toLocaleString("ko-KR")})
+        </Link>
       ) : null}
     </div>
   );

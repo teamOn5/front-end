@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
 import {

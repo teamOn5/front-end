@@ -222,7 +222,8 @@ export async function requestReturnAction(
   if (!input.reasonDetail.trim() || input.reasonDetail.length > 500) {
     return { ok: false, message: "상세 사유를 500자 이내로 입력해 주세요." };
   }
-  if (reason.sellerFault && input.attachmentNames.length === 0) {
+  // 진짜 백엔드는 증빙 첨부를 받지 않아 요구하지 않는다
+  if (apiMode() === "mock" && reason.sellerFault && input.attachmentNames.length === 0) {
     return { ok: false, message: "불량·오배송 반품은 증빙 사진을 1장 이상 올려 주세요." };
   }
   if (input.attachmentNames.length > 5)

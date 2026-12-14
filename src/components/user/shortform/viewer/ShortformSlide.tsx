@@ -54,10 +54,6 @@ export function ShortformSlide({
           startAt={startAt}
           onActiveVideo={onActiveVideo}
         />
-        <span className="absolute top-4 left-4 z-10 grid size-9 place-items-center rounded-full bg-black/60 text-white">
-          <ShortformIcon name="music" size={17} />
-        </span>
-
         <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black via-black/75 to-transparent px-4 pt-20 pb-4 text-white sm:px-5 sm:pb-5">
           <div className="flex items-center gap-2.5 pr-14 sm:pr-0">
             {short.shop.shopUuid ? (

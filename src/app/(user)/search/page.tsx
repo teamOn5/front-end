@@ -41,7 +41,7 @@ async function SearchContent({ searchParams }: Pick<PageProps<"/search">, "searc
     );
   }
 
-  const result = await getSearchResult(state.keyword, state.sort, state.tab);
+  const result = await getSearchResult(state.keyword, state.sort, state.tab, state.pages);
   // 라이브 카드의 D-day 가 "지금 시각"을 쓰므로 요청 때 그린다
   await connection();
 

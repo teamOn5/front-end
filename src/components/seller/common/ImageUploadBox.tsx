@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";

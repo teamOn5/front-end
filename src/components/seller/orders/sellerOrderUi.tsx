@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 
 import { studioInputClass } from "@/components/seller/common/studioUi";
 import { cn } from "@/lib/cn";

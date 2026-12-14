@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
+import { LoginGate } from "@/components/shared/feedback/LoginGate";
 import { ProductDetailContent } from "@/components/user/product/ProductDetailContent";
 import { ProductGallery } from "@/components/user/product/ProductGallery";
 import { ProductPurchasePanel } from "@/components/user/product/ProductPurchasePanel";
@@ -59,6 +60,10 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
   await connection();
   const response = await productDetailService().getProduct(productId);
   if (response.status === 404) notFound();
+  // 상품 상세는 로그인이 필요하다 (백엔드 정책). 비회원 · 만료된 토큰은 같은 창
+  if (response.status === 401) {
+    return <LoginGate feature="상품 상세" callbackPath={`/products/${productId}`} />;
+  }
   const product = response.data;
   if (!product) {
     return (

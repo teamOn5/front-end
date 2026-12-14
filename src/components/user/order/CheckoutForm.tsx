@@ -16,6 +16,7 @@ import { cartTotals } from "@/service/cart/cartRules";
 import { MAX_ADDRESS_COUNT, type DeliveryAddress } from "@/service/profile/address/addressPort";
 
 import { AmountRow, OrderCard, Pill, Price, ProductThumb, signed } from "./orderUi";
+import { TossPaymentPanel, type TossPayment } from "./TossPaymentPanel";
 
 const REQUESTS = [
   "부재 시 경비실에 맡겨주세요",
@@ -63,12 +64,15 @@ export function CheckoutForm({
   cartItemIds,
   addresses,
   gatewayPending = false,
+  tossClientKey = null,
 }: {
   shops: CartShop[];
   cartItemIds: string[];
   addresses: DeliveryAddress[];
-  /** 토스 결제창(SDK·클라이언트 키)이 아직 연결되지 않음 */
+  /** 결제위젯 클라이언트 키가 없어 결제창을 열 수 없음 */
   gatewayPending?: boolean;
+  /** 토스 결제위젯 클라이언트 키 (진짜 결제). 가짜 모드면 null */
+  tossClientKey?: string | null;
 }) {
   const router = useRouter();
   const [idempotencyKey] = useState(() => crypto.randomUUID());
@@ -88,7 +92,7 @@ export function CheckoutForm({
   const [agreed, setAgreed] = useState<boolean[]>(TERMS.map(() => false));
   const [error, setError] = useState<string | null>(null);
   /** 접수됐지만 결제하지 못한 주문 (같은 주문서를 다시 보내지 않는다) */
-  const [placed, setPlaced] = useState<{ orderId: string; amount: number } | null>(null);
+  const [placed, setPlaced] = useState<(TossPayment & { orderId: string }) | null>(null);
   const [pending, startTransition] = useTransition();
 
   const picked = new Set(cartItemIds);
@@ -120,8 +124,8 @@ export function CheckoutForm({
         router.push(done.data.redirectTo);
         return;
       }
-      // 토스 결제위젯은 SDK·클라이언트 키 설정 후 이 자리에서 연다 (successUrl=/checkout/success, failUrl=/checkout/payment-fail)
-      setPlaced({ orderId: done.data.orderId, amount: done.data.amount });
+      // 클라이언트 키가 있으면 아래 결제위젯(TossPaymentPanel)이 열린다
+      setPlaced(done.data);
     });
   };
 
@@ -382,6 +386,11 @@ export function CheckoutForm({
               결제창이 아직 연결되지 않아 지금은 결제할 수 없어요. 주문만 접수되며, 15분 안에
               결제되지 않으면 자동으로 취소돼요.
             </p>
+          ) : tossClientKey ? (
+            // 실제 결제 수단(카드 · 간편결제)은 토스 결제위젯이 보여 준다. 예시 카드 · 계좌는 그리지 않는다
+            <p className="mt-5 rounded-xl bg-surface px-4 py-4 text-xs leading-5 text-neutral-700">
+              결제하기를 누르면 주문이 접수되고, 토스페이먼츠 결제창에서 결제 수단을 고를 수 있어요.
+            </p>
           ) : (
             <>
               <div className="mt-5 flex w-40 flex-col gap-3 rounded-xl bg-primary p-4 text-white">
@@ -574,7 +583,8 @@ export function CheckoutForm({
             {error}
           </p>
         )}
-        {placed && (
+        {placed && tossClientKey && <TossPaymentPanel clientKey={tossClientKey} payment={placed} />}
+        {placed && !tossClientKey && (
           <p role="status" className="mt-4 rounded-lg bg-surface px-3 py-2.5 text-xs leading-5">
             주문이 접수되었어요 (결제 예정 {formatPrice(placed.amount)}). 결제는 완료되지 않았어요.{" "}
             <Link href={orderRoutes.detail(placed.orderId)} className="text-secondary underline">

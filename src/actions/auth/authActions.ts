@@ -114,6 +114,11 @@ export async function startSocialLoginAction(
   if (!url) return fail(`${name} 간편 로그인은 준비 중이에요. 아이디로 진행해 주세요.`);
   // 백엔드는 간편 가입을 일반 회원으로만 만든다
   if (signUpAs === "SELLER") return fail("판매자 가입은 아이디로 진행해 주세요.");
+  // 서버에 앱 키가 아직 없으면 503 이 온다. 그 화면으로 보내지 않는다 (키를 넣으면 그대로 동작)
+  const reachable = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000) })
+    .then((response) => response.status < 500)
+    .catch(() => false);
+  if (!reachable) return fail(`${name} 간편 로그인은 준비 중이에요. 아이디로 진행해 주세요.`);
   (await cookies()).set(OAUTH_STATE_COOKIE, `${provider}:${state}`, {
     httpOnly: true,
     sameSite: "lax",

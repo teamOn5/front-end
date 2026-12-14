@@ -17,7 +17,16 @@ function duration(seconds: number) {
 }
 
 /** 대시보드: 최근 본 콘텐츠 (숏폼 & 상품) */
-export function RecentViews({ items, now }: { items: RecentView[]; now: number }) {
+export function RecentViews({
+  items,
+  now,
+  preparing = false,
+}: {
+  items: RecentView[];
+  now: number;
+  /** 시청 기록 API 가 아직 없을 때 */
+  preparing?: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -61,7 +70,9 @@ export function RecentViews({ items, now }: { items: RecentView[]; now: number }
       )}
       {items.length === 0 ? (
         <div className="mt-5">
-          <MypageEmpty>최근 본 콘텐츠가 없어요.</MypageEmpty>
+          <MypageEmpty>
+            {preparing ? "최근 본 콘텐츠는 준비 중이에요." : "최근 본 콘텐츠가 없어요."}
+          </MypageEmpty>
         </div>
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">

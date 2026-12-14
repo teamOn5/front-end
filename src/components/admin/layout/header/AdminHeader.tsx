@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AdminIcon } from "@/components/admin/common/AdminIcon";
+import { AccountMenu } from "@/components/shared/account/AccountMenu";
 import { Logo } from "@/components/shared/logo/Logo";
 import { SidebarToggleButton } from "@/components/shared/sidebar/SidebarToggleButton";
 import { adminLinks } from "@/config/admin/navigation";
@@ -65,19 +66,25 @@ export function AdminHeader({ console: data }: { console: AdminConsole | null })
               </Link>
             )}
             <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
-            <div className="flex items-center gap-2 rounded-full border border-line-soft bg-page py-1 pr-1 pl-1 sm:pr-4">
-              <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
-                <AdminIcon name="user" size={16} />
-              </span>
-              <span className="hidden flex-col leading-tight sm:flex">
-                <span className="text-[13px] font-semibold text-neutral">
-                  {data.operator.department}
-                </span>
-                <span className="font-mono text-[10px] text-neutral-500">
-                  {data.operator.loginId}
-                </span>
-              </span>
-            </div>
+            <AccountMenu
+              callbackUrl="/admin/login"
+              triggerClassName="flex items-center gap-2 rounded-full border border-line-soft bg-page py-1 pr-1 pl-1 text-left sm:pr-4"
+              trigger={
+                <>
+                  <span className="flex size-8 items-center justify-center rounded-full bg-primary text-white">
+                    <AdminIcon name="user" size={16} />
+                  </span>
+                  <span className="hidden flex-col leading-tight sm:flex">
+                    <span className="text-[13px] font-semibold text-neutral">
+                      {data.operator.department}
+                    </span>
+                    <span className="font-mono text-[10px] text-neutral-500">
+                      {data.operator.loginId}
+                    </span>
+                  </span>
+                </>
+              }
+            />
             <AdminLogoutButton />
           </div>
         )}

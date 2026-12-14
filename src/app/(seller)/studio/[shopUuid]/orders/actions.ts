@@ -8,6 +8,7 @@ import type {
   SellerOrderDetail,
   SellerOrderQuery,
   SellerOrderRow,
+  SellerReturn,
 } from "@/service/order/seller/sellerOrderPort";
 import { isValidTracking } from "@/service/order/seller/sellerOrderRules";
 import type { PageResult } from "@/types/response/pageResult";
@@ -166,4 +167,40 @@ export async function cancelSellerOrdersAction(
   }
   if (done === 0) return { ok: false, message: failure || "취소 접수에 실패했어요." };
   return { ok: true, data: { done } };
+}
+
+/** 반품 접수 내용 (GET …/return) */
+export async function loadSellerReturnAction(
+  shopUuid: string,
+  orderShopId: string
+): Promise<ActionResult<SellerReturn>> {
+  const member = await requireShopMember(shopUuid);
+  if (!member.ok) return member;
+  const response = await sellerOrderService().getReturn(
+    { shopUuid, accessToken: member.accessToken },
+    orderShopId
+  );
+  if (!response.data)
+    return { ok: false, message: response.message || "반품 내용을 불러오지 못했어요." };
+  return { ok: true, data: response.data };
+}
+
+/** 반품 승인(rejectReason=null) · 거절 */
+export async function decideSellerReturnAction(
+  shopUuid: string,
+  orderShopId: string,
+  rejectReason: string | null
+): Promise<ActionResult<null>> {
+  const reason = rejectReason?.trim() ?? null;
+  if (reason === "") return { ok: false, message: "거절 사유를 입력해 주세요." };
+  const member = await requireShopMember(shopUuid);
+  if (!member.ok) return member;
+  const response = await sellerOrderService().decideReturn(
+    { shopUuid, accessToken: member.accessToken },
+    orderShopId,
+    reason && reason.slice(0, 255)
+  );
+  if (response.status >= 400)
+    return { ok: false, message: response.message || "반품을 처리하지 못했어요." };
+  return { ok: true, data: null };
 }

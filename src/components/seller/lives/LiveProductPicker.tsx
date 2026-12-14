@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 import { useMemo, useState } from "react";
 
 import { studioInputClass } from "@/components/seller/common/studioUi";

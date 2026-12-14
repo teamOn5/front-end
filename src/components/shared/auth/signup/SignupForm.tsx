@@ -35,6 +35,8 @@ import {
   sideButtonClass,
 } from "../form/authFormUi";
 import { SocialLoginButtons } from "../form/SocialLoginButtons";
+import { avatarTone, randomNickname } from "@/lib/user/randomProfile";
+
 import { AccountTypeCards } from "./AccountTypeCards";
 import { EmailVerifyField } from "./EmailVerifyField";
 import { SignupCompleteModal, type SignupCompleteInfo } from "./SignupCompleteModal";
@@ -429,19 +431,37 @@ export function SignupForm({ role }: { role: SignUpRole }) {
             <FieldLabel htmlFor="signup-nickname" required>
               닉네임
             </FieldLabel>
-            <input
-              id="signup-nickname"
-              autoComplete="nickname"
-              value={nickname}
-              maxLength={AUTH_LIMITS.nicknameMax}
-              onChange={(event) => {
-                setNickname(event.target.value);
-                clearError("nickname");
-              }}
-              placeholder={role === "SELLER" ? "셀러01" : "라이브러버"}
-              aria-invalid={Boolean(errors.nickname)}
-              className={inputClass}
-            />
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={`grid size-11 shrink-0 place-items-center rounded-full text-base font-bold ${avatarTone(nickname)}`}
+              >
+                {nickname.slice(0, 1) || "?"}
+              </span>
+              <input
+                id="signup-nickname"
+                autoComplete="nickname"
+                value={nickname}
+                maxLength={AUTH_LIMITS.nicknameMax}
+                onChange={(event) => {
+                  setNickname(event.target.value);
+                  clearError("nickname");
+                }}
+                placeholder={role === "SELLER" ? "셀러01" : "라이브러버"}
+                aria-invalid={Boolean(errors.nickname)}
+                className={inputClass}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setNickname(randomNickname());
+                  clearError("nickname");
+                }}
+                className="shrink-0 rounded-lg border border-secondary px-3 py-2.5 text-xs font-semibold text-primary hover:bg-surface"
+              >
+                랜덤 생성
+              </button>
+            </div>
             <FieldMessage tone={errors.nickname ? "error" : "hint"}>
               {errors.nickname ?? "한글·영문·숫자·_ 2~20자. 라이브 채팅과 리뷰에 표시돼요."}
             </FieldMessage>

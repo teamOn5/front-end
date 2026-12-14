@@ -31,6 +31,7 @@ import type {
 import { maskName, maskSellerPhone, sellerStageOf } from "@/service/order/seller/sellerOrderRules";
 
 import { SellerProductCell, StageBadge, shortTime, fieldClass } from "./sellerOrderUi";
+import { SellerReturnPanel } from "./SellerReturnPanel";
 import { TrackingModal } from "./TrackingModal";
 
 const TABS: { stage: SellerOrderQuery["stage"]; label: string; count: keyof SellerOrderCounts }[] =
@@ -348,6 +349,13 @@ export function SellerOrderManage({ shopUuid, initial, initialQuery, now }: Prop
                         <tr className="bg-page">
                           <td />
                           <td colSpan={7} className="px-3 py-4">
+                            {row.deliveryStatus === "RETURN_REQUESTED" && (
+                              <SellerReturnPanel
+                                shopUuid={shopUuid}
+                                orderShopId={row.orderShopId}
+                                onDecided={(message) => load(query, message)}
+                              />
+                            )}
                             <dl className="grid gap-3 text-[11px] sm:grid-cols-4">
                               <div>
                                 <dt className="text-neutral-500">수령인 / 연락처</dt>

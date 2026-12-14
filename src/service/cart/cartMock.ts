@@ -66,7 +66,8 @@ export const cartMock: CartPort = {
       same.regularUnitPrice = input.regularUnitPrice;
       same.saleUnitPrice = input.saleUnitPrice;
     } else {
-      const cartItemId = `cart-item-${crypto.randomUUID().slice(0, 8)}`;
+      // 주문 API 가 cartItemId 를 UUID 로만 받는다
+      const cartItemId = crypto.randomUUID();
       shop.items.unshift({
         cartItemId,
         productId: input.productId,

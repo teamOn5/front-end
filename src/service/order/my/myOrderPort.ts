@@ -236,7 +236,7 @@ export type MyDeliveryTracking = {
   shops?: { orderShopId: string; shopName: string }[];
 };
 
-// ───────── 반품 (백엔드 없음: 임시 경로) ─────────
+// ───────── 반품 (POST · GET /api/v1/orders/{orderId}/returns) ─────────
 
 export type ReturnReasonCode =
   "CHANGE_OF_MIND" | "SIZE_COLOR" | "DEFECT_SELLER" | "WRONG_DELIVERY" | "DAMAGED";
@@ -313,7 +313,7 @@ export type MyReturnClaim = {
     receiverPhone: string;
     address: string;
     message: string;
-  };
+  } | null;
   refund: {
     productAmount: number;
     couponReclaim: number;
@@ -359,7 +359,7 @@ export interface MyOrderPort {
     orderId: string,
     request: CreateReturnRequest
   ): Promise<ApiResponse<MyReturnClaim>>;
-  /** 반품 접수 내역 (백엔드 없음) */
+  /** GET /api/v1/orders/{orderId}/returns/{returnId} */
   getReturn(
     viewer: UserViewer,
     orderId: string,

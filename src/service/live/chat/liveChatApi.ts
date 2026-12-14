@@ -1,6 +1,5 @@
 import type { LiveViewer } from "@/service/live/detail/liveDetailPort";
 import { gatewayClient } from "@/service/gatewayClient";
-import { unsupported } from "@/service/unsupported";
 
 import type { ChatSenderRole, LiveChatMessage, LiveChatPort } from "./liveChatPort";
 
@@ -50,7 +49,30 @@ export const liveChatApi: LiveChatPort = {
     }));
     return { ...response, data };
   },
-  async send() {
-    return unsupported("채팅 보내기는 아직 지원하지 않아요.");
+  // 응답에는 ID 와 시각만 있다. 내 화면에 바로 보일 값은 여기서 채우고, 다음 조회 때 서버 값으로 바뀐다
+  async send(viewer, liveId, message, sender) {
+    const response = await gatewayClient.post<{ messageId: string; createdAt: string }>(
+      `/api/v1/lives/${encodeURIComponent(liveId)}/chat-messages`,
+      { content: message.content },
+      { ...auth(viewer), timeout: 8000 }
+    );
+    if (!response.data) return { ...response, data: null };
+    return {
+      ...response,
+      data: {
+        messageUuid: response.data.messageId,
+        clientMessageId: message.clientMessageId,
+        liveUuid: liveId,
+        type: "TEXT",
+        sender: {
+          userUuid: null,
+          nickname: sender?.nickname ?? "나",
+          profileImageUrl: null,
+          role: sender?.role ?? "VIEWER",
+        },
+        content: message.content,
+        createdAt: response.data.createdAt,
+      },
+    };
   },
 };

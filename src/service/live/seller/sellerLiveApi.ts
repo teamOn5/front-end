@@ -20,7 +20,6 @@ function auth({ accessToken }: SellerLiveRequest) {
 const id = (value: string) => encodeURIComponent(value);
 const shopLives = (shopUuid: string) => `/api/v1/seller/shops/${id(shopUuid)}/lives`;
 
-const CHAT_SETTING_UNSUPPORTED = "채팅 켜기·끄기는 아직 지원하지 않아요.";
 const NOTICE_UNSUPPORTED = "라이브 공지는 아직 지원하지 않아요.";
 
 /** LIVE-10 송출 점검 응답 그대로 (미리보기 중계 라우트도 쓴다) */
@@ -108,8 +107,12 @@ export const sellerLiveApi: SellerLivePort = {
     );
   },
 
-  async updateChatSetting() {
-    return unsupported(CHAT_SETTING_UNSUPPORTED);
+  updateChatSetting(request, liveId, chatEnabled) {
+    return gatewayClient.patch<null>(
+      `/api/v1/seller/shops/${id(request.shopUuid)}/lives/${id(liveId)}/chat-setting`,
+      { chatEnabled },
+      auth(request)
+    );
   },
 
   async updateNotice() {

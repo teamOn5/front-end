@@ -1,4 +1,5 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { RETURN_REASONS } from "@/service/order/my/myOrderPort";
 import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
@@ -8,6 +9,7 @@ import type {
   SellerOrderQuery,
   SellerOrderRow,
   SellerRequest,
+  SellerReturn,
 } from "./sellerOrderPort";
 import { sellerChannelOf } from "./sellerOrderRules";
 
@@ -55,18 +57,61 @@ async function total({ shopUuid, accessToken }: SellerRequest, params: Record<st
   return response.data?.totalElements ?? 0;
 }
 
-export const sellerOrderApi: SellerOrderPort = {
-  async getOrders({ shopUuid, accessToken }, query) {
-    const response = await gatewayClient.get<PageResult<SellerOrderRow>>(base(shopUuid), {
-      params: {
-        ...filterOf(query.stage),
-        from: query.from,
-        to: query.to,
-        page: query.page,
-        size: query.size,
-      },
+/** 취소 요청과 반품 요청은 백엔드 검색 조건이 달라 두 번 읽어 합친다 */
+async function search({ shopUuid, accessToken }: SellerRequest, query: SellerOrderQuery) {
+  const get = (filter: Record<string, string | undefined>) =>
+    gatewayClient.get<PageResult<SellerOrderRow>>(base(shopUuid), {
+      params: { ...filter, from: query.from, to: query.to, page: query.page, size: query.size },
       headers: auth(accessToken),
     });
+  if (query.stage !== "CLAIM") return get(filterOf(query.stage));
+  const [cancels, returns] = await Promise.all([
+    get(filterOf("CLAIM")),
+    get({ deliveryStatus: "RETURN_REQUESTED" }),
+  ]);
+  if (!cancels.data || !returns.data) return cancels.data ? returns : cancels;
+  const content = [...cancels.data.content, ...returns.data.content].sort((a, b) =>
+    b.orderedAt.localeCompare(a.orderedAt)
+  );
+  const totalPages = Math.max(cancels.data.totalPages, returns.data.totalPages);
+  return {
+    ...cancels,
+    data: {
+      ...cancels.data,
+      content,
+      totalElements: cancels.data.totalElements + returns.data.totalElements,
+      totalPages,
+      hasNext: query.page < totalPages - 1,
+    },
+  };
+}
+
+function returnPath(shopUuid: string, orderShopId: string) {
+  return `${base(shopUuid)}/${encodeURIComponent(orderShopId)}/return`;
+}
+
+export const sellerOrderApi: SellerOrderPort = {
+  async getReturn({ shopUuid, accessToken }, orderShopId) {
+    const response = await gatewayClient.get<
+      Omit<SellerReturn, "reasonLabel"> & { reasonCode: string }
+    >(returnPath(shopUuid, orderShopId), { headers: auth(accessToken) });
+    if (!response.data) return { ...response, data: null };
+    const { reasonCode, ...claim } = response.data;
+    const reasonLabel = RETURN_REASONS.find((item) => item.code === reasonCode)?.label ?? "기타";
+    return { ...response, data: { ...claim, reasonLabel } };
+  },
+
+  async decideReturn({ shopUuid, accessToken }, orderShopId, rejectReason) {
+    const response = await gatewayClient.post(
+      `${returnPath(shopUuid, orderShopId)}/${rejectReason === null ? "approve" : "reject"}`,
+      rejectReason === null ? {} : { rejectReason },
+      { headers: auth(accessToken) }
+    );
+    return { ...response, data: null };
+  },
+
+  async getOrders(request, query) {
+    const response = await search(request, query);
     if (!response.data) return response;
     // 채널·검색어는 백엔드 조건에 없어 받은 쪽 안에서만 거른다
     const keyword = query.keyword.trim().toLowerCase();

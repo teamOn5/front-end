@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   title: "주문서 작성 및 결제 | LIVE PICK",
 };
 
+/** 결제위젯 클라이언트 키 (공개 키). 두 이름 중 있는 것을 쓴다 */
+const tossKey = () =>
+  process.env.TOSS_CLIENT_KEY || process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY || null;
+
 /**
  * 주문서 작성 및 결제 (/checkout?items=cartItemId,…)
  * 결제하기 → POST /api/v1/orders → GET /api/v1/payments/orders/{orderId} → 토스 결제위젯
@@ -71,7 +75,8 @@ async function CheckoutContent({ searchParams }: Pick<PageProps<"/checkout">, "s
         shops={shops}
         cartItemIds={ids.filter((id) => picked.has(id))}
         addresses={addresses.data ?? []}
-        gatewayPending={apiMode() === "api"}
+        gatewayPending={apiMode() === "api" && !tossKey()}
+        tossClientKey={apiMode() === "api" ? tossKey() : null}
       />
       {live && (
         <LiveReturnCard

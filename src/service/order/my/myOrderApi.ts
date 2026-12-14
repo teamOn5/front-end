@@ -1,7 +1,7 @@
 import type { UserViewer } from "@/lib/user/userViewer";
+import type { ApiResponse } from "@/types/response/apiResponse";
 import { gatewayClient } from "@/service/gatewayClient";
 import { paymentApi } from "@/service/payment/paymentApi";
-import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type {
@@ -9,8 +9,11 @@ import type {
   MyOrderDetail,
   MyOrderListItem,
   MyOrderPort,
+  MyReturnClaim,
   OrderCancelResult,
+  ReturnReasonCode,
 } from "./myOrderPort";
+import { RETURN_REASONS } from "./myOrderPort";
 import { deliveryOf, toOrderList } from "./myOrderRules";
 
 const PATH = "/api/v1/orders";
@@ -27,6 +30,76 @@ const id = (value: string) => encodeURIComponent(value);
 function iso(value: string | null | undefined) {
   if (!value) return null;
   return /([zZ]|[+-]\d{2}:?\d{2})$/.test(value) ? value : `${value}+09:00`;
+}
+
+/** order-service OrderReturnResponse */
+type OrderReturnResponse = {
+  returnId: string;
+  orderId: string;
+  orderShopId: string;
+  reasonCode: ReturnReasonCode;
+  buyerFault: boolean;
+  reasonDetail: string | null;
+  returnFee: number;
+  requestedAt: string;
+};
+
+/** 반품 응답에는 상품 정보가 없어 주문 상세를 같이 읽어 접수 내역을 만든다 */
+async function claimOf(
+  viewer: UserViewer,
+  response: ApiResponse<OrderReturnResponse>
+): Promise<ApiResponse<MyReturnClaim>> {
+  const claim = response.data;
+  if (!claim) return { ...response, data: null };
+  const order = await gatewayClient.get<Omit<MyOrderDetail, "payment">>(
+    `${PATH}/${id(claim.orderId)}`,
+    { headers: auth(viewer) }
+  );
+  const shop = order.data?.shops.find((entry) => entry.orderShopId === claim.orderShopId);
+  if (!order.data || !shop) return { ...order, data: null };
+  const items = shop.items;
+  const [first, ...rest] = items;
+  const sum = (pick: (item: (typeof items)[number]) => number) =>
+    items.reduce((total, item) => total + pick(item), 0);
+  const productAmount = sum((item) => item.lineAmount);
+  const couponReclaim = sum((item) => item.couponDiscountAmount);
+  return {
+    ...response,
+    data: {
+      claimId: claim.returnId,
+      claimNumber: order.data.orderNumber,
+      orderId: claim.orderId,
+      orderNumber: order.data.orderNumber,
+      requestedAt: iso(claim.requestedAt) ?? claim.requestedAt,
+      typeLabel: "반품",
+      shopName: shop.shopName,
+      courierBundle: shop.shopName,
+      item: {
+        productName: rest.length ? `${first.productName} 외 ${rest.length}건` : first.productName,
+        brand: shop.shopName,
+        optionName: first.optionName ?? "-",
+        imageUrl: first.imageUrl,
+        quantity: sum((item) => item.quantity),
+        paidAmount: productAmount - couponReclaim,
+        sizeLabel: null,
+      },
+      reasonLabel: RETURN_REASONS.find((r) => r.code === claim.reasonCode)?.label ?? "기타",
+      buyerFault: claim.buyerFault,
+      reasonDetail: claim.reasonDetail ?? "",
+      returnFee: claim.returnFee,
+      pickup: null,
+      refund: {
+        productAmount,
+        couponReclaim,
+        pointReclaim: 0,
+        returnFee: claim.returnFee,
+        finalAmount: Math.max(0, productAmount - couponReclaim - claim.returnFee),
+        method: "원 결제수단 취소",
+        methodDetail: "결제하신 수단",
+        timing: "판매자 검수·승인 후",
+      },
+    },
+  };
 }
 
 export const myOrderApi: MyOrderPort = {
@@ -112,8 +185,13 @@ export const myOrderApi: MyOrderPort = {
     );
   },
 
-  async confirmPurchase() {
-    return unsupported("구매 확정은 아직 지원하지 않아요.");
+  async confirmPurchase(viewer, orderId) {
+    const response = await gatewayClient.post(
+      `${PATH}/${id(orderId)}/confirm`,
+      {},
+      { headers: auth(viewer) }
+    );
+    return { ...response, data: null };
   },
 
   async getDelivery(viewer, orderId, orderShopId) {
@@ -129,11 +207,27 @@ export const myOrderApi: MyOrderPort = {
     };
   },
 
-  async requestReturn() {
-    return unsupported("반품 신청은 아직 지원하지 않아요.");
+  // 반품은 쇼핑몰 묶음 단위다. 상품을 골라 보내는 값과 사진 첨부는 백엔드에 없다
+  async requestReturn(viewer, orderId, request) {
+    const created = await gatewayClient.post<OrderReturnResponse>(
+      `${PATH}/${id(orderId)}/returns`,
+      {
+        orderShopId: request.orderShopId,
+        reasonCode: request.reasonCode,
+        reasonDetail: request.reasonDetail || null,
+        pickupMethod: request.pickupMethod,
+        driverMessage: request.driverMessage || null,
+      },
+      { headers: auth(viewer) }
+    );
+    return claimOf(viewer, created);
   },
 
-  async getReturn() {
-    return unsupported("반품 접수 내역은 아직 지원하지 않아요.");
+  async getReturn(viewer, orderId, claimId) {
+    const found = await gatewayClient.get<OrderReturnResponse>(
+      `${PATH}/${id(orderId)}/returns/${id(claimId)}`,
+      { headers: auth(viewer) }
+    );
+    return claimOf(viewer, found);
   },
 };

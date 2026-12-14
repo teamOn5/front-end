@@ -116,7 +116,7 @@ export async function LiveResultCard({ live }: { live: LiveSearchItem }) {
                 key={tag}
                 className={index === 0 ? "font-bold text-secondary" : "text-neutral-500"}
               >
-                {index > 0 ? <span aria-hidden="true">· </span> : null}#{tag}
+                {index > 0 ? <span aria-hidden="true">· </span> : null}#{tag.replace(/^#+/, "")}
               </span>
             ))}
           </p>

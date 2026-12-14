@@ -240,7 +240,7 @@ export function LiveListCard({
             <p className="mt-2 flex h-[1lh] flex-wrap gap-x-3 overflow-hidden text-xs text-secondary">
               {live.hashtags.map((tag) => (
                 <span key={tag} className="max-w-full truncate">
-                  #{tag}
+                  #{tag.replace(/^#+/, "")}
                 </span>
               ))}
             </p>

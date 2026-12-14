@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 
 import { MediaImage } from "@/components/shared/media/MediaImage";
 import { Icon } from "@/components/shared/ui/Icon";

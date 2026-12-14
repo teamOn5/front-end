@@ -65,7 +65,7 @@ export interface MeProfilePort {
     viewer: UserViewer,
     request: UpdateMyProfileRequest
   ): Promise<ApiResponse<MyAccountProfile>>;
-  /** (임시) 닉네임 중복 확인 */
+  /** GET /api/v1/profiles/nicknames/availability */
   checkNickname(viewer: UserViewer, nickname: string): Promise<ApiResponse<NicknameAvailability>>;
   /** (임시) 휴대폰 변경 인증번호 */
   requestContactCode(viewer: UserViewer, contact: string): Promise<ApiResponse<VerificationIssued>>;
