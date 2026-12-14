@@ -1,5 +1,7 @@
+import { apiMode } from "@/lib/apiMode";
 import type { LiveSlot } from "@/lib/seller/sellerLiveRules";
 import { couponManageService } from "@/service/coupon/manage";
+import { couponManageApi } from "@/service/coupon/manage/couponManageApi";
 import { liveSellableProducts } from "@/service/live/products";
 import { sellerLiveService } from "@/service/live/seller";
 import type { SellerLiveRequest } from "@/service/live/seller/sellerLivePort";
@@ -8,7 +10,8 @@ import type { SellerLiveRequest } from "@/service/live/seller/sellerLivePort";
 export async function loadLiveFormData(request: SellerLiveRequest) {
   const [products, coupons, taken] = await Promise.all([
     liveSellableProducts(request),
-    couponManageService().getCoupons(request, 0, 100),
+    // 진짜 모드에서는 가짜 쿠폰을 섞지 않는다 (가짜 ID 로는 라이브가 만들어지지 않는다)
+    (apiMode() === "api" ? couponManageApi : couponManageService()).getCoupons(request, 0, 100),
     takenSlots(request),
   ]);
   return {
