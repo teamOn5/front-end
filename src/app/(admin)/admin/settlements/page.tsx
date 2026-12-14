@@ -12,8 +12,6 @@ import {
 import { SettlementAudit } from "@/components/admin/settlements/SettlementAudit";
 import { adminSettlementService } from "@/service/admin/settlement";
 
-export const metadata = { title: "주문 및 정산 감사 | LIVE PICK ADMIN" };
-
 /** 주문 및 정산 감사 (디자인 없음: 팀 화면 톤. 정산은 화면만 만든다) */
 export default function Page() {
   return (

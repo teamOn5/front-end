@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -8,10 +7,6 @@ import { NotificationBoard } from "@/components/user/mypage/notification/Notific
 import { loginRequiredHref } from "@/config/auth/loginRequired";
 import { sellerLinks } from "@/config/seller/navigation";
 import { readUserViewer } from "@/lib/user/userViewer";
-
-export const metadata: Metadata = {
-  title: "판매자 알림 | LIVE PICK",
-};
 
 /** /notifications — 판매자 헤더 🔔. 판매자 전용 API 가 없어 로그인 계정의 알림을 보여 준다 */
 export default function SellerNotificationsPage({ searchParams }: PageProps<"/notifications">) {

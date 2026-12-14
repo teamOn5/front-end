@@ -10,8 +10,6 @@ import { getStudioHubContext } from "@/lib/seller/studioHubContext";
 import { shopApplyService } from "@/service/shop/apply";
 import { SHOP_LIMITS } from "@/service/shop/shopPort";
 
-export const metadata = { title: "새 쇼핑몰 생성하기 | LIVE PICK" };
-
 /** /seller/apply — 새 쇼핑몰 개설 신청 + 초대코드로 직원 참여 */
 export default function ShopApplyPage() {
   return (

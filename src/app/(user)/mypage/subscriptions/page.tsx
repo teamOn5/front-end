@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -23,10 +22,6 @@ import type {
   SubscribedShop,
   SubscriptionCategory,
 } from "@/service/shop/mySubscription/mySubscriptionPort";
-
-export const metadata: Metadata = {
-  title: "쇼핑몰 구독 관리 | LIVE PICK",
-};
 
 type Sort = "recent" | "name" | "live";
 type View = "grid" | "list";

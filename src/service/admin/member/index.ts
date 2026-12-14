@@ -1,3 +1,4 @@
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 
@@ -10,5 +11,5 @@ const adminMemberApi: AdminMemberPort = {
 };
 
 export function adminMemberService(): AdminMemberPort {
-  return apiMode() === "api" ? adminMemberApi : adminMemberMock;
+  return apiMode() === "api" && !API_FALLBACK ? adminMemberApi : adminMemberMock;
 }

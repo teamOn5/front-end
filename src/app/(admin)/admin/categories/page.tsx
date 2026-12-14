@@ -7,8 +7,6 @@ import { AdminPage, AdminPageTitle, AdminSkeleton } from "@/components/admin/com
 import { readSession } from "@/lib/session";
 import { adminCategoryService } from "@/service/category/admin";
 
-export const metadata = { title: "카테고리 관리 | LIVE PICK ADMIN" };
-
 /** 카테고리 관리 (디자인 없음: 관리자 화면 톤). category-service 관리자 API */
 export default function Page() {
   return (

@@ -3,7 +3,6 @@
 import Image from "@/components/shared/media/AppImage";
 
 import { StudioPagination, studioCardClass } from "@/components/seller/common/studioUi";
-import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
 import { kstDateTime } from "@/components/seller/settings/settingsFormat";
 import { cn } from "@/lib/cn";
 import {
@@ -188,17 +187,13 @@ export function InquiryListPanel({
                   {inquiry.product ? (
                     <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-line-soft bg-white px-3 py-2.5">
                       <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md bg-surface text-neutral-500">
-                        {inquiry.product.thumbnailUrl ? (
-                          <Image
-                            src={inquiry.product.thumbnailUrl}
-                            alt=""
-                            fill
-                            sizes="40px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <DashboardIcon name="bag" size={16} />
-                        )}
+                        <Image
+                          src={inquiry.product.thumbnailUrl}
+                          alt=""
+                          fill
+                          sizes="40px"
+                          className="object-cover"
+                        />
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold text-neutral">

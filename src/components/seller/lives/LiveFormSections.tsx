@@ -467,15 +467,13 @@ export function LiveProductSection({
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-page">
-                  {found?.thumbnailUrl ? (
-                    <Image
-                      src={found.thumbnailUrl}
-                      alt=""
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  ) : null}
+                  <Image
+                    src={found?.thumbnailUrl}
+                    alt=""
+                    fill
+                    sizes="48px"
+                    className="object-cover"
+                  />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold text-neutral">

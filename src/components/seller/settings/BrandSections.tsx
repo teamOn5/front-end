@@ -22,8 +22,8 @@ import {
 } from "./settingsUi";
 import { fieldId, monogram, type SettingsSectionProps } from "./settingsTypes";
 
-/** 배너 규칙 (디자인: 1920×600, 최대 15MB, PNG·JPG·WEBP) */
-const BANNER_RULE: MediaRule = { accept: ["image/png", "image/jpeg", "image/webp"], maxMb: 15 };
+/** 배너 규칙: shop-service 가 받는 형식·크기 (PNG·JPG, 10MB) */
+const BANNER_RULE: MediaRule = SHOP_MEDIA_RULES.banner;
 
 /** 내 컴퓨터에서 고른 파일 미리보기 주소. 바뀌거나 화면을 떠나면 정리한다 */
 function useObjectUrl() {
@@ -542,7 +542,7 @@ export function BannerSection({ draft, setField, setExtras }: SettingsSectionPro
                   ? "올리는 중…"
                   : banner.state.status === "done"
                     ? `${banner.state.fileName} 업로드 완료 · 저장하면 반영돼요`
-                    : "권장 규격: 1920 x 600px, 최대 15MB (PNG, JPG, WEBP 지원)"}
+                    : "권장 규격: 1920 x 600px, 최대 10MB (PNG, JPG 지원)"}
             </p>
           </div>
         </div>

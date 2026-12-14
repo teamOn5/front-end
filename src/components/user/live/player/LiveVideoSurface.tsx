@@ -266,7 +266,7 @@ function TopBadges({ mode, detail }: { mode: LivePlayerMode; detail: LiveDetailB
           </span>
         ) : null}
       </div>
-      {detail.notice?.content ? (
+      {detail.notice?.content && !ended ? (
         <p
           className={cn(
             "flex min-w-0 items-center gap-2 self-start rounded-full bg-black/45 backdrop-blur",

@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 
 import { myNotificationApi } from "./myNotificationApi";
@@ -9,5 +10,7 @@ import type { MyNotificationPort } from "./myNotificationPort";
  * API_MODE=mock 은 로그인 없이 화면만 확인할 때 쓴다.
  */
 export function myNotificationService(): MyNotificationPort {
-  return apiMode() === "api" ? myNotificationApi : myNotificationMock;
+  return apiMode() === "api"
+    ? readsFallback(myNotificationApi, myNotificationMock)
+    : myNotificationMock;
 }

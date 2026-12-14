@@ -8,8 +8,6 @@ import { isCanceled, type LiveDetailBody } from "@/service/live/detail/liveDetai
 import { sellerLiveService } from "@/service/live/seller";
 import type { SellerLiveQuery } from "@/service/live/seller/sellerLivePort";
 
-export const metadata = { title: "라이브 관리 | LIVE PICK" };
-
 const FIRST_QUERY: SellerLiveQuery = {
   status: [],
   category: null,

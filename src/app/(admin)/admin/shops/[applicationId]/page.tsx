@@ -6,8 +6,6 @@ import { ShopReviewDetail } from "@/components/admin/shops/detail/ShopReviewDeta
 import { currentTime, formatElapsed } from "@/lib/admin/adminFormat";
 import { shopReviewService } from "@/service/admin/review";
 
-export const metadata = { title: "입점 심사 상세 | LIVE PICK ADMIN" };
-
 /** 입점 및 판매자 적격성 심사 상세 */
 export default function Page({ params }: PageProps<"/admin/shops/[applicationId]">) {
   return (

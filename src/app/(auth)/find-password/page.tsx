@@ -2,8 +2,6 @@ import { Suspense } from "react";
 
 import { PasswordResetView } from "@/components/shared/auth/find/PasswordResetView";
 
-export const metadata = { title: "비밀번호 재설정 | LIVE PICK" };
-
 type Props = { searchParams: Promise<{ type?: string }> };
 
 /** /find-password — 비밀번호 재설정 */

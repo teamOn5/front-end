@@ -16,7 +16,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="ko">
       <body className="flex min-h-dvh items-center justify-center bg-page px-4 text-neutral">
-        <title>오류가 발생했어요 | LIVE PICK</title>
+        <title>Live Pick</title>
         <section role="alert" className="w-full max-w-[460px] text-center">
           <p className="font-mono text-xs tracking-[0.2em] text-secondary">ERROR</p>
           <h1 className="mt-4 text-xl font-bold break-keep text-primary sm:text-2xl">

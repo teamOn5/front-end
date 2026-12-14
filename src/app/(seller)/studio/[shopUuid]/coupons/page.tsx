@@ -6,8 +6,6 @@ import { DashboardSkeleton } from "@/components/seller/dashboard/DashboardSkelet
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { couponManageService } from "@/service/coupon/manage";
 
-export const metadata = { title: "쿠폰 등록 및 관리 | LIVE PICK" };
-
 /** 쿠폰 등록 및 관리 (오너·직원 공통) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/coupons">) {
   return (

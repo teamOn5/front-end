@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { shopApiMode } from "@/lib/apiMode";
 
 import { shopMemberApi } from "./shopMemberApi";
@@ -8,5 +9,7 @@ import type { ShopMemberPort } from "./shopMemberPort";
 const SHOP_MEMBER_API_READY = true;
 
 export function shopMemberService(): ShopMemberPort {
-  return shopApiMode() === "api" && SHOP_MEMBER_API_READY ? shopMemberApi : shopMemberMock;
+  return shopApiMode() === "api" && SHOP_MEMBER_API_READY
+    ? readsFallback(shopMemberApi, shopMemberMock)
+    : shopMemberMock;
 }

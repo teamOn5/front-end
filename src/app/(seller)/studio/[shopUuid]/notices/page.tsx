@@ -6,8 +6,6 @@ import { NoticeManagement } from "@/components/seller/notices/NoticeManagement";
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { shopNoticeService } from "@/service/shop/notice";
 
-export const metadata = { title: "스토어 공지사항 등록 및 관리 | LIVE PICK" };
-
 /** 스토어 공지사항 등록 및 관리 (오너·직원 공통) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/notices">) {
   return (

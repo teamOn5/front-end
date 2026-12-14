@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -6,10 +5,6 @@ import { SearchMessage, SearchResults } from "@/components/user/search/SearchRes
 import { SearchSummary } from "@/components/user/search/SearchSummary";
 import { parseSearchParams } from "@/components/user/search/searchUrl";
 import { getSearchResult } from "@/service/search";
-
-export const metadata: Metadata = {
-  title: "검색 | LIVE PICK",
-};
 
 /**
  * 통합 검색 결과 (/search?q=검색어&tab=lives|shorts|products|shops&sort=latest)

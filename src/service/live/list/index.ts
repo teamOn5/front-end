@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 
@@ -10,7 +11,9 @@ export function liveListService(): LiveListPort {
   if (apiMode() !== "api") return liveListMock;
   return {
     async getLives(viewer, query) {
-      if (query.scope !== "RECENT") return liveListApi.getLives(viewer, query);
+      if (query.scope !== "RECENT") {
+        return readsFallback(liveListApi, liveListMock).getLives(viewer, query);
+      }
       return mockOk({
         page: {
           content: [],

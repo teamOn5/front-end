@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,8 +6,6 @@ import { ShopTabSkeleton } from "@/components/user/shop/common/ShopTabSkeleton";
 import { UpcomingLiveCard } from "@/components/user/shop/home/UpcomingLiveCard";
 import { loadStorefrontViewer } from "@/lib/shop/storefrontLoader";
 import { shopLiveService } from "@/service/live/shop";
-
-export const metadata: Metadata = { title: "라이브 | LIVE PICK" };
 
 /** 스토어 라이브 일정 (/shops/{shopUuid}/lives) — (임시) 가짜 라이브 목록 */
 export default function ShopLivesPage({ params }: PageProps<"/shops/[shopUuid]/lives">) {

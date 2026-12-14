@@ -1,3 +1,4 @@
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 import { unsupported } from "@/service/unsupported";
@@ -12,5 +13,5 @@ const shopReviewApi: ShopReviewPort = {
 };
 
 export function shopReviewService(): ShopReviewPort {
-  return apiMode() === "api" ? shopReviewApi : shopReviewMock;
+  return apiMode() === "api" && !API_FALLBACK ? shopReviewApi : shopReviewMock;
 }

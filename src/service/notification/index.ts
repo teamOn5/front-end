@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 
 import { myNotificationApi } from "./my/myNotificationApi";
@@ -12,5 +13,5 @@ const notificationApi: NotificationPort = {
 
 /** API_MODE 에 맞는 구현 */
 export function notificationService(): NotificationPort {
-  return apiMode() === "api" ? notificationApi : notificationMock;
+  return apiMode() === "api" ? readsFallback(notificationApi, notificationMock) : notificationMock;
 }

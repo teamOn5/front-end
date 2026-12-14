@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,10 +14,6 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { currentTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { liveListService } from "@/service/live/list";
-
-export const metadata: Metadata = {
-  title: "라이브 관리 | LIVE PICK",
-};
 
 /**
  * 구독 관리 > 라이브 예약 (/mypage/subscriptions/lives)

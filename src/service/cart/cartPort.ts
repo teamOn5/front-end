@@ -80,6 +80,9 @@ export type AddCartItemInput = {
   /** 같은 상품·옵션을 다시 담을 때 합친 수량의 최대 (재고 · 1회 최대 구매 수) */
   maxQuantity: number;
   purchaseChannel: PurchaseChannel;
+  /** 라이브 · 숏폼에서 담았으면 그 콘텐츠. 주문 API 가 LIVE · SHORTFORM 에는 반드시 요구한다 */
+  contentId?: string | null;
+  contentTitle?: string | null;
   /** true 면 같은 줄이 있어도 수량을 더하지 않고 이 수량으로 맞춘다 (바로 구매하기) */
   replaceQuantity?: boolean;
 };

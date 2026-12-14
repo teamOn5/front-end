@@ -70,9 +70,7 @@ function MonitorCard({
         <>
           <div className="mt-4 flex gap-3">
             <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-primary">
-              {onAir.thumbnailUrl ? (
-                <Image src={onAir.thumbnailUrl} alt="" fill sizes="64px" className="object-cover" />
-              ) : null}
+              <Image src={onAir.thumbnailUrl} alt="" fill sizes="64px" className="object-cover" />
             </div>
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold text-neutral">{onAir.title}</p>

@@ -61,7 +61,7 @@ export function EquipmentTestMenu({
         />
       </button>
       {open ? (
-        <div className="absolute top-full right-0 z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line-soft bg-white p-2 shadow-[0_16px_40px_-16px_rgba(19,56,38,0.35)]">
+        <div className="absolute top-full left-0 z-30 mt-2 sm:right-0 sm:left-auto w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line-soft bg-white p-2 shadow-[0_16px_40px_-16px_rgba(19,56,38,0.35)]">
           <p className="px-2.5 pt-1.5 pb-2 text-[11px] leading-relaxed text-neutral-500">
             장비 테스트는 예약한 라이브의 스트림 키로 해요. 테스트할 라이브를 골라 주세요.
           </p>

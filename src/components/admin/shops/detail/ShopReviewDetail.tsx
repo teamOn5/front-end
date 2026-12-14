@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
+import { decideShopApplicationAction } from "@/actions/admin/shopReviewActions";
 import { AdminIcon } from "@/components/admin/common/AdminIcon";
 import {
-  ADMIN_MOCK_NOTICE,
   AdminBreadcrumb,
   AdminChip,
   AdminNoticeBar,
@@ -30,6 +30,10 @@ import { NtsResultCard } from "./NtsResultCard";
 import { ReviewHeaderCard } from "./ReviewHeaderCard";
 import { VerificationCards } from "./VerificationCards";
 
+/** 백엔드 심사 API 가 없어 프론트 임시 심사함에 남긴다 */
+const REVIEW_NOTICE =
+  "판매자 화면에도 반영돼요. 백엔드 심사 API 연동 전이라 서버를 다시 켜면 처음으로 돌아가요.";
+
 type ShopReviewDetailProps = {
   application: ShopApplicationDetail;
   /** 서버에서 구한 "2시간 15분 전" */
@@ -48,15 +52,15 @@ const DECISION_LOG: Record<
 > = {
   APPROVED: {
     title: "최종 승인 처리 (Approved)",
-    detail: "쇼핑몰 ACTIVE 전환 요청 (연동 전: 화면에서만 표시)",
+    detail: "쇼핑몰 ACTIVE 전환 요청 (임시 심사함)",
   },
   REJECTED: {
     title: "반려 처리 (Rejected)",
-    detail: "판매자에게 반려 사유 안내 (연동 전: 화면에서만 표시)",
+    detail: "판매자에게 반려 사유 안내 (임시 심사함)",
   },
   SUPPLEMENT_REQUESTED: {
     title: "서류 보완 요청 (Supplement Requested)",
-    detail: "판매자에게 보완 서류 요청 (연동 전: 화면에서만 표시)",
+    detail: "판매자에게 보완 서류 요청 (임시 심사함)",
   },
   ON_HOLD: { title: "임시 보류 (On Hold)", detail: "심사관 판단으로 심사 일시 중단" },
 };
@@ -95,9 +99,12 @@ export function ShopReviewDetail({ application, elapsedLabel }: ShopReviewDetail
   function record(next: Exclude<ShopReviewStatus, "SUBMITTED" | "UNDER_REVIEW">, extra?: string) {
     const entry = DECISION_LOG[next];
     setStatus(next);
+    void decideShopApplicationAction(application.applicationId, next).then((done) => {
+      if (!done.ok) setNotice({ tone: "error", text: done.message });
+    });
     addLog(entry.title, extra ? `${entry.detail} · ${extra}` : entry.detail);
     if (next === "APPROVED") setSteps((prev) => prev.map((step) => ({ ...step, state: "DONE" })));
-    setNotice({ tone: "info", text: `${SHOP_REVIEW_STATUS_LABEL[next]}: ${ADMIN_MOCK_NOTICE}` });
+    setNotice({ tone: "info", text: `${SHOP_REVIEW_STATUS_LABEL[next]}: ${REVIEW_NOTICE}` });
   }
 
   function reasonText() {
@@ -149,7 +156,7 @@ export function ShopReviewDetail({ application, elapsedLabel }: ShopReviewDetail
           if (status === "ON_HOLD") {
             setStatus("UNDER_REVIEW");
             addLog("보류 해제 (Review Resumed)", "심사관 판단으로 심사 재개");
-            setNotice({ tone: "info", text: `보류 해제: ${ADMIN_MOCK_NOTICE}` });
+            setNotice({ tone: "info", text: `보류 해제: ${REVIEW_NOTICE}` });
           } else {
             record("ON_HOLD");
           }
@@ -251,7 +258,7 @@ export function ShopReviewDetail({ application, elapsedLabel }: ShopReviewDetail
             {dialog.decision === "REJECTED" && (
               <p className="rounded-lg bg-page px-3.5 py-2.5 text-xs">반려 사유: {reasonText()}</p>
             )}
-            <p className="text-xs text-neutral-500">{ADMIN_MOCK_NOTICE}</p>
+            <p className="text-xs text-neutral-500">{REVIEW_NOTICE}</p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -273,7 +280,7 @@ export function ShopReviewDetail({ application, elapsedLabel }: ShopReviewDetail
                   setDialog(null);
                 }}
               >
-                {dialog.decision === "APPROVED" ? "승인 (화면만)" : "반려 (화면만)"}
+                {dialog.decision === "APPROVED" ? "승인 " : "반려 "}
               </button>
             </div>
           </div>

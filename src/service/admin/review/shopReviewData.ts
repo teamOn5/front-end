@@ -1,3 +1,4 @@
+import { applicationStore } from "./applicationStore";
 import { minutesAgo } from "@/service/admin/mockTime";
 
 import type { NtsCheck, ShopApplicationSummary, ShopReviewStatus } from "./shopReviewPort";
@@ -423,6 +424,33 @@ function fullId(id: string, year: string) {
 
 export function shopApplicationRows(): ShopApplicationSummary[] {
   const year = String(new Date().getFullYear());
+  // 판매자가 방금 신청한 것을 맨 위에, 관리자가 내린 결정은 모든 줄에 반영한다
+  return [...submittedRows(), ...seedRows(year)].map((row) => ({
+    ...row,
+    status: applicationStore.decisions.get(row.applicationId) ?? row.status,
+  }));
+}
+
+function submittedRows(): ShopApplicationSummary[] {
+  return applicationStore.submitted.map((item) => ({
+    applicationId: item.applicationId,
+    submittedAt: item.submittedAt,
+    shopName: item.shopName,
+    storeId: item.shopUrl,
+    thumbnailUrl: null,
+    businessNumber: item.businessNumber,
+    ntsCheck: "NORMAL",
+    representative: item.representative,
+    contact: item.contact,
+    address: item.address,
+    postalCode: item.postalCode,
+    category: item.category,
+    status: "SUBMITTED",
+    priority: false,
+  }));
+}
+
+function seedRows(year: string): ShopApplicationSummary[] {
   return ROWS.map(
     ([
       id,

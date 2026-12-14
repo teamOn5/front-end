@@ -70,10 +70,11 @@ export async function saveShopSettingsAction(
     profile
   );
   // 로고·배너: 바뀌었으면 새 mediaId(UUID), 지웠으면 빈 문자열
-  if (draft.logo.mediaId !== profile.logoMediaId) {
+  // 백엔드 응답에는 mediaId 가 없고 URL 만 있다 → 저장돼 있던 URL 을 지웠는지도 본다
+  if (draft.logo.mediaId !== profile.logoMediaId || (profile.logoUrl && !draft.logo.url)) {
     shopBody.logoMediaId = draft.logo.mediaId ?? CLEAR_MEDIA_ID;
   }
-  if (draft.banner.mediaId !== profile.bannerMediaId) {
+  if (draft.banner.mediaId !== profile.bannerMediaId || (profile.bannerUrl && !draft.banner.url)) {
     shopBody.bannerMediaId = draft.banner.mediaId ?? CLEAR_MEDIA_ID;
   }
   if (Object.keys(shopBody).length > 0) {

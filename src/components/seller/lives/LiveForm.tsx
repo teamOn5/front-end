@@ -55,6 +55,8 @@ export type LiveFormProps = {
       liveId: string;
       /** 수정할 수 없는 이유 (방송 직전·방송 중 등). null 이면 수정 가능 */
       lock: string | null;
+      /** 방송 전인지. 시작했거나 끝난 라이브는 대기 표시 · 취소 버튼이 없다 */
+      scheduled: boolean;
       /** 지금 연결된 상품 (수정 화면 콘솔의 대표 상품) */
       pinned: LiveProduct | null;
     }
@@ -235,24 +237,26 @@ export function LiveForm(props: LiveFormProps) {
         }
         actions={
           editing ? (
-            <>
-              <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-tertiary px-3 text-xs font-semibold text-secondary">
-                <span className="size-1.5 rounded-full bg-secondary" aria-hidden="true" />
-                편성 대기중
-              </span>
-              <button
-                type="button"
-                onClick={cancelLive}
-                disabled={saving}
-                className={cn(
-                  studioOutlineButtonClass,
-                  "h-9 text-xs hover:border-danger hover:text-danger"
-                )}
-              >
-                <DashboardIcon name="trash" size={14} />
-                라이브 취소하기
-              </button>
-            </>
+            props.scheduled && (
+              <>
+                <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-tertiary px-3 text-xs font-semibold text-secondary">
+                  <span className="size-1.5 rounded-full bg-secondary" aria-hidden="true" />
+                  편성 대기중
+                </span>
+                <button
+                  type="button"
+                  onClick={cancelLive}
+                  disabled={saving}
+                  className={cn(
+                    studioOutlineButtonClass,
+                    "h-9 text-xs hover:border-danger hover:text-danger"
+                  )}
+                >
+                  <DashboardIcon name="trash" size={14} />
+                  라이브 취소하기
+                </button>
+              </>
+            )
           ) : (
             <ol
               className="flex flex-wrap items-center gap-1.5 text-[11px]"

@@ -7,8 +7,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { inquiryManageService } from "@/service/inquiry/manage";
 import type { InquiryListQuery } from "@/service/inquiry/manage/inquiryManagePort";
 
-export const metadata = { title: "1:1 고객 문의 및 답변 관리 | LIVE PICK" };
-
 /** 처음에는 전체 탭 (미답변이 먼저 보인다). 한 쪽에 4건 */
 const FIRST_QUERY: InquiryListQuery = { status: "ALL", type: "ALL", page: 0, size: 4 };
 

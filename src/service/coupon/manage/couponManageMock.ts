@@ -26,6 +26,19 @@ const shared = globalThis as typeof globalThis & {
 shared.__livepickShopCouponStoreV2 ??= new Map();
 const store = shared.__livepickShopCouponStoreV2;
 
+/** 화면에서 새로 만든 쿠폰 id (예시 데이터와 구분) */
+const made = globalThis as typeof globalThis & { __livepickMadeCouponV1?: Set<string> };
+const madeIds = (made.__livepickMadeCouponV1 ??= new Set<string>());
+
+/** 판매자가 방금 만든 쿠폰 중 지금 받을 수 있는 것 (회원 화면용) */
+export function madeCouponsOf(shopUuid: string) {
+  const now = Date.now();
+  return couponsOf(shopUuid)
+    .filter((coupon) => madeIds.has(coupon.shopCouponId) && coupon.couponType === "GENERAL")
+    .map((coupon) => ({ ...withStatus(coupon, now), endAtTime: kstTime(coupon.endAt) }))
+    .filter((coupon) => coupon.status === "ISSUING");
+}
+
 const DAY = 86_400_000;
 
 /** 한국 시각 LocalDateTime 문자열 (시간대 없음) */
@@ -158,6 +171,7 @@ export const couponManageMock: CouponManagePort = {
       isActive: body.isActive,
     };
     couponsOf(shopUuid).unshift(stored);
+    madeIds.add(stored.shopCouponId);
     return { ...mockOk(withStatus(stored, now)), status: 201 };
   },
 

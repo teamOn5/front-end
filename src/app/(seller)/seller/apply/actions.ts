@@ -16,6 +16,8 @@ import {
   SHOP_APPLY_LIMITS,
   shopUrlProblem,
 } from "@/lib/seller/shopApplyRules";
+import { API_FALLBACK } from "@/lib/apiFallback";
+import { addApplication } from "@/service/admin/review/applicationStore";
 import { shopApplyService } from "@/service/shop/apply";
 import type {
   InvitationAcceptResult,
@@ -123,6 +125,30 @@ function requestProblem(request: ShopApplyRequest): string | null {
   return null;
 }
 
+/** 관리자 심사 API 가 없어 신청서를 프론트 심사함에 넣는다 */
+async function handToAdmin(request: ShopApplyRequest, shopUuid: string) {
+  const session = await readSession();
+  const accountUuid = session?.accountUuid;
+  if (!accountUuid) return;
+  const categories = (await shopApplyService().getCategoryOptions()).data ?? [];
+  addApplication({
+    ownerAccountUuid: accountUuid,
+    shopUuid,
+    shopName: request.shopName,
+    shopUrl: request.shopUrl,
+    businessNumber: request.businessNumber,
+    representative: request.representativeName,
+    contact: request.customerServicePhone || "-",
+    address: request.businessAddress,
+    postalCode: "-",
+    category:
+      categories
+        .filter((item) => request.categoryIds.includes(item.categoryId))
+        .map((item) => item.name)
+        .join(" / ") || "-",
+  });
+}
+
 /** SHOP-02 새 쇼핑몰 개설 신청 */
 export async function applyShopAction(
   request: ShopApplyRequest
@@ -132,5 +158,6 @@ export async function applyShopAction(
   const auth = await token();
   if (!auth.ok) return auth;
   const response = await shopApplyService().applyShop(request, auth.value);
+  if (API_FALLBACK && response.data) await handToAdmin(request, response.data.shopUuid);
   return toResult(response, "개설 신청에 실패했어요. 잠시 후 다시 시도해 주세요.");
 }

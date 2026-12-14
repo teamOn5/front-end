@@ -30,7 +30,7 @@ export function AdminHeader({ console: data }: { console: AdminConsole | null })
             <SidebarToggleButton />
           </div>
           <Logo href={adminLinks.home} />
-          <span className="rounded-sm bg-primary px-1.5 py-0.5 text-[11px] leading-4 font-bold tracking-wide text-white">
+          <span className="hidden rounded-sm bg-primary px-1.5 py-0.5 text-[11px] leading-4 font-bold tracking-wide text-white sm:inline">
             PROD
           </span>
           <span className="hidden h-5 w-px bg-line lg:block" aria-hidden="true" />

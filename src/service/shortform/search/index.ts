@@ -1,3 +1,4 @@
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { emptySearchPage, type SearchPage, type SearchRequest } from "@/service/search/searchTypes";
@@ -14,8 +15,8 @@ import type { ShortformSearchItem, ShortformSearchPort } from "./shortformSearch
  * (service/live/search/index.ts 와 같은 방식).
  */
 export function shortformSearchService(): ShortformSearchPort {
-  // 숏폼 검색 API 가 없다 → 진짜 모드는 결과 없음
-  return apiMode() === "api"
+  // 숏폼 검색 API 가 없다 → 대체 데이터를 켠 동안은 예시 숏폼에서 찾고, 끄면 결과 없음
+  return apiMode() === "api" && !API_FALLBACK
     ? { search: async () => mockOk(emptySearchPage<ShortformSearchItem>()) }
     : shortformSearchMock;
 }

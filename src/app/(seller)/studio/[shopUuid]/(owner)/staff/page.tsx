@@ -5,8 +5,6 @@ import { StaffManagement } from "@/components/seller/staff/StaffManagement";
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { shopMemberService } from "@/service/shop/member";
 
-export const metadata = { title: "직원 초대 & 권한 관리 | LIVE PICK" };
-
 /** 직원 초대코드 & 권한 관리 (오너 전용. 직원은 (owner)/layout 에서 대시보드로 보낸다) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/staff">) {
   return (

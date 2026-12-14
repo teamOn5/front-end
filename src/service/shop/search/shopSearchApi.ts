@@ -1,3 +1,5 @@
+import { rememberShops } from "@/service/shop/seenShops";
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { readSession } from "@/lib/session";
 import { mockOk } from "@/service/mockOk";
 import { searchShops } from "@/service/search/searchServiceApi";
@@ -12,7 +14,17 @@ async function searchShopService(
   size: number,
   accessToken: string | null
 ) {
-  if (!accessToken) return mockOk({ items: [], totalCount: 0, hasNext: false });
+  if (!accessToken) {
+    if (!API_FALLBACK) return mockOk({ items: [], totalCount: 0, hasNext: false });
+    // 검색 서버도 없고 비회원이라 shop-service 를 못 읽는다 → 실패로 알려 예시 쇼핑몰로 대신하게 한다
+    return {
+      status: 503,
+      code: "SEARCH503",
+      message: "검색 서버에 연결할 수 없어요.",
+      data: null,
+      errors: null,
+    };
+  }
 
   const response = await shopListApi.getShops({ keyword, page, size, accessToken });
   if (!response.data) return { ...response, data: null };
@@ -47,6 +59,7 @@ export const shopSearchApi: ShopSearchPort = {
       searchShopService(keyword, page, size, accessToken),
     ]);
     if (!found) return details;
+    rememberShops(found.content);
 
     const byUuid = new Map((details.data?.items ?? []).map((item) => [item.shopUuid, item]));
     return mockOk({

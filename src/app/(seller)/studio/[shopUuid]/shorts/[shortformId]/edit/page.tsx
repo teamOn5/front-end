@@ -9,8 +9,6 @@ import { sellerShortformService } from "@/service/shortform/seller";
 
 import { loadShortformFormData } from "../../shortformFormData";
 
-export const metadata = { title: "숏폼 수정 | LIVE PICK" };
-
 type Params = PageProps<"/studio/[shopUuid]/shorts/[shortformId]/edit">["params"];
 
 /** 숏폼 수정 (제목·설명만 실제 API) */

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { mockOk } from "@/service/mockOk";
+import { receiveCustomerInquiry, sellerReplyOf } from "@/service/inquiry/manage/inquiryManageMock";
 import { hasMockSamples } from "@/service/mockSampleAccount";
 
 import {
@@ -23,10 +24,37 @@ function list(accountUuid: string) {
   const { inquiries } = store();
   if (!inquiries.has(accountUuid))
     inquiries.set(accountUuid, hasMockSamples(accountUuid) ? mockMyInquiries(Date.now()) : []);
-  return inquiries.get(accountUuid)!;
+  return inquiries.get(accountUuid)!.map(withSellerReply);
+}
+
+/** 판매자가 답변했으면 회원 문의도 답변 완료로 보인다 */
+function withSellerReply(inquiry: MyInquiry): MyInquiry {
+  if (!inquiry.shopUuid || inquiry.answer) return inquiry;
+  const reply = sellerReplyOf(inquiry.shopUuid, inquiry.inquiryId);
+  if (!reply) return inquiry;
+  return {
+    ...inquiry,
+    status: "ANSWERED",
+    answer: {
+      responderName: reply.answeredBy,
+      answeredAt: reply.answeredAt,
+      content: reply.content,
+      ticketStatusLabel: "답변 완료",
+      shipping: null,
+    },
+  };
 }
 
 const pendingUploads = new Map<string, Omit<MyInquiryAttachment, "mediaId" | "fileUrl">>();
+
+const SELLER_TYPE = {
+  DELIVERY: "DELIVERY",
+  ORDER: "COUPON",
+  CANCEL: "EXCHANGE",
+  LIVE: "COUPON",
+  ACCOUNT: "SIZE",
+  ETC: "SIZE",
+} as const;
 
 export const myInquiryMock: MyInquiryPort = {
   async getInquiries(viewer, { status, type, months, keyword, sort, page, size }) {
@@ -96,6 +124,14 @@ export const myInquiryMock: MyInquiryPort = {
       answer: null,
     };
     store().inquiries.set(viewer.accountUuid, [created, ...list(viewer.accountUuid)]);
+    if (created.shopUuid) {
+      receiveCustomerInquiry(created.shopUuid, {
+        inquiryId: created.inquiryId,
+        inquiryNo: created.inquiryNumber,
+        type: SELLER_TYPE[created.type],
+        content: `${created.title}\n${created.content}`,
+      });
+    }
     return mockOk(created);
   },
   async getShopOptions() {

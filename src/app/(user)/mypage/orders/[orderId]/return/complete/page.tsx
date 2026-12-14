@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -13,10 +12,6 @@ import { formatPrice } from "@/lib/money";
 import { formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
-
-export const metadata: Metadata = {
-  title: "반품 접수 완료 | LIVE PICK",
-};
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 

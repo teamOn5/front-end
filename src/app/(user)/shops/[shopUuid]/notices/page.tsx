@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -8,8 +7,6 @@ import { NoticeBoard } from "@/components/user/shop/notices/NoticeBoard";
 import { SupportCard } from "@/components/user/shop/notices/SupportCard";
 import { loadStorefrontShop } from "@/lib/shop/storefrontLoader";
 import { storefrontService } from "@/service/shop/storefront";
-
-export const metadata: Metadata = { title: "공지사항 | LIVE PICK" };
 
 /** 한 번에 가져올 공지 수 (분류·검색·페이지는 화면에서) */
 const NOTICE_FETCH_SIZE = 100;

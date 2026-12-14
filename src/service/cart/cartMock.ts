@@ -65,6 +65,10 @@ export const cartMock: CartPort = {
       same.quantity = Math.min(input.maxQuantity, 99, wanted);
       same.regularUnitPrice = input.regularUnitPrice;
       same.saleUnitPrice = input.saleUnitPrice;
+      // 마지막으로 담은 경로를 따른다 (채널과 콘텐츠 ID 는 늘 짝이 맞아야 한다)
+      same.purchaseChannel = input.purchaseChannel;
+      same.contentId = input.contentId ?? null;
+      same.contentTitle = input.contentTitle ?? null;
     } else {
       // 주문 API 가 cartItemId 를 UUID 로만 받는다
       const cartItemId = crypto.randomUUID();
@@ -82,8 +86,8 @@ export const cartMock: CartPort = {
         soldOut: false,
         exclusive: false,
         purchaseChannel: input.purchaseChannel,
-        contentId: null,
-        contentTitle: null,
+        contentId: input.contentId ?? null,
+        contentTitle: input.contentTitle ?? null,
         itemCode: `#${cartItemId.toUpperCase()}`,
         productCode: input.productCode,
         optionCode: input.optionCombinationId.slice(0, 12).toUpperCase(),

@@ -1,5 +1,5 @@
 import { readSession } from "@/lib/session";
-import { categoryApi } from "@/service/category/categoryApi";
+import { categoryService } from "@/service/category";
 import { gatewayClient } from "@/service/gatewayClient";
 import { mockOk } from "@/service/mockOk";
 
@@ -46,7 +46,7 @@ function toCreateRequest(request: ShopApplyRequest) {
 export const shopApplyApi: ShopApplyPort = {
   async getCategoryOptions() {
     const accessToken = (await readSession())?.accessToken || null;
-    const response = await categoryApi.getCategories(accessToken);
+    const response = await categoryService().getCategories(accessToken);
     return mockOk(
       (response.data ?? []).map((item) => ({ categoryId: item.categoryId, name: item.name }))
     );

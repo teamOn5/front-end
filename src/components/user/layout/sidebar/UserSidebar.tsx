@@ -11,6 +11,8 @@ import { categoryHref, userMenu } from "@/config/user/navigation";
 import type { Category } from "@/service/category/categoryPort";
 
 type UserSidebarProps = {
+  /** 카테고리가 비었을 때 보여 줄 안내 (읽는 중에는 없음) */
+  emptyText?: string;
   categories: Category[];
 };
 
@@ -19,7 +21,7 @@ type UserSidebarProps = {
  * 데스크톱: 헤더 아래 왼쪽에 붙어 있다. 모바일: 화면 위에 덮이는 서랍.
  * PARTNER(입점 셀러 센터) 카드는 나중에 추가.
  */
-export function UserSidebar({ categories }: UserSidebarProps) {
+export function UserSidebar({ categories, emptyText }: UserSidebarProps) {
   const { desktopOpen, mobileOpen, closeMobile } = useSidebar();
   // 마이페이지(/mypage/**)에서는 마이페이지 전용 메뉴로 바꾼다
   const isMypage = usePathname().startsWith("/mypage");
@@ -48,6 +50,9 @@ export function UserSidebar({ categories }: UserSidebarProps) {
       </NavSection>
 
       <NavSection title="CATEGORIES">
+        {categories.length === 0 && emptyText && (
+          <li className="px-3 py-1.5 text-xs text-neutral-500">{emptyText}</li>
+        )}
         {categories.map((category) => (
           <li key={category.categoryId}>
             <NavItem

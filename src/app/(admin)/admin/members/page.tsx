@@ -12,8 +12,6 @@ import {
 import { MemberManagement } from "@/components/admin/members/MemberManagement";
 import { adminMemberService } from "@/service/admin/member";
 
-export const metadata = { title: "회원 및 권한 관리 | LIVE PICK ADMIN" };
-
 /** 회원 및 권한 관리 (디자인 없음: 팀 화면 톤). 헤더 통합 검색(?q=)도 여기로 온다. */
 export default function Page({ searchParams }: PageProps<"/admin/members">) {
   return (

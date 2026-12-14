@@ -1,3 +1,4 @@
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 
@@ -10,5 +11,5 @@ const adminSettlementApi: AdminSettlementPort = {
 };
 
 export function adminSettlementService(): AdminSettlementPort {
-  return apiMode() === "api" ? adminSettlementApi : adminSettlementMock;
+  return apiMode() === "api" && !API_FALLBACK ? adminSettlementApi : adminSettlementMock;
 }

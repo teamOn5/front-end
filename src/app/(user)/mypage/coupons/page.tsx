@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
@@ -22,10 +21,6 @@ import { daysUntil, formatDotTime, currentTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myCouponService } from "@/service/coupon/my";
 import type { MyCoupon } from "@/service/coupon/my/myCouponPort";
-
-export const metadata: Metadata = {
-  title: "쿠폰함 및 혜택 관리 | LIVE PICK",
-};
 
 type Tab = "owned" | "past";
 type TypeFilter = "all" | "live" | "general";

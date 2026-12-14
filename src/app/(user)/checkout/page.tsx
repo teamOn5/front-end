@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -10,10 +9,6 @@ import { apiMode } from "@/lib/apiMode";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { cartService } from "@/service/cart";
 import { addressService } from "@/service/profile/address";
-
-export const metadata: Metadata = {
-  title: "주문서 작성 및 결제 | LIVE PICK",
-};
 
 /** 결제위젯 클라이언트 키 (공개 키). 두 이름 중 있는 것을 쓴다 */
 const tossKey = () =>

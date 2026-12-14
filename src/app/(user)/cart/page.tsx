@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { MypageMain, MypageSkeleton } from "@/components/user/mypage/common/mypageUi";
@@ -7,10 +6,6 @@ import { CheckoutStepsPill } from "@/components/user/order/orderUi";
 import { orderRoutes } from "@/config/user/orderNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { cartService } from "@/service/cart";
-
-export const metadata: Metadata = {
-  title: "장바구니 | LIVE PICK",
-};
 
 /** 장바구니 (/cart). 장바구니 백엔드가 없어 가짜 데이터 (service/cart) */
 export default function CartPage() {

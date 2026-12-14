@@ -8,7 +8,11 @@ const OPTIMIZABLE = [
   /^https:\/\/app-media-storage-spharos\.s3\.ap-northeast-2\.amazonaws\.com\//,
 ];
 
-export function MypageImage({ src, alt, ...rest }: Omit<ImageProps, "src"> & { src: string }) {
-  const optimizable = OPTIMIZABLE.some((pattern) => pattern.test(src));
+export function MypageImage({
+  src,
+  alt,
+  ...rest
+}: Omit<ImageProps, "src"> & { src: string | null | undefined }) {
+  const optimizable = OPTIMIZABLE.some((pattern) => pattern.test(src ?? ""));
   return <Image src={src} alt={alt} unoptimized={!optimizable} {...rest} />;
 }

@@ -9,8 +9,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { isCanceled } from "@/service/live/detail/liveDetailPort";
 import { sellerLiveService } from "@/service/live/seller";
 
-export const metadata = { title: "방송 장비 테스트 | LIVE PICK" };
-
 /** STEP 02 방송 장비 테스트 (예약한 라이브의 스트림 키로 OBS 송출 확인 → 통과해야 생성 완료) */
 export default function Page({
   params,

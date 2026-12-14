@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { mockOk } from "@/service/mockOk";
 
@@ -14,5 +15,5 @@ const shopProductMock: ShopProductPort = {
 };
 
 export function shopProductService(): ShopProductPort {
-  return apiMode() === "api" ? shopProductApi : shopProductMock;
+  return apiMode() === "api" ? readsFallback(shopProductApi, shopProductMock) : shopProductMock;
 }

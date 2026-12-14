@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -13,10 +12,6 @@ import { orderRoutes } from "@/config/user/orderNavigation";
 import { formatWon } from "@/lib/money";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
-
-export const metadata: Metadata = {
-  title: "주문 상세 | LIVE PICK",
-};
 
 /** 주문 상세 (/mypage/orders/{orderId}). GET /api/v1/orders/{orderId} + 결제 조회 */
 export default function OrderDetailPage({ params }: PageProps<"/mypage/orders/[orderId]">) {

@@ -2,8 +2,6 @@ import { Suspense } from "react";
 
 import { FindIdView } from "@/components/shared/auth/find/FindIdView";
 
-export const metadata = { title: "아이디 찾기 | LIVE PICK" };
-
 type Props = { searchParams: Promise<{ type?: string }> };
 
 /** /find-id — 아이디 찾기 (?type=seller 면 판매자 계정 탭) */

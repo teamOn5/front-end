@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,8 +6,6 @@ import { ShortformViewer } from "@/components/user/shortform/viewer/ShortformVie
 import { readShortformAudience } from "@/lib/shortform/shortformViewer";
 import { feedCursorAfter, shortformViewerService } from "@/service/shortform/viewer";
 import { SHORTFORM_FEED_SIZE } from "@/service/shortform/viewer/shortformViewerPort";
-
-export const metadata: Metadata = { title: "숏폼 | LIVE PICK" };
 
 /**
  * 숏폼 뷰어 (/shorts/{shortformId}?cat=&sort=)

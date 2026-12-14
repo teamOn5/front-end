@@ -11,6 +11,7 @@ function at(now: number, daysAgo: number, hour: number, minute = 0) {
 export const MOCK_INQUIRY_DESK_STATS = { averageWaitHours: 1.8, sameDayResolvedRate: 98.4 };
 
 export const MOCK_INQUIRY_SHOPS: InquiryShopOption[] = [
+  { shopUuid: "mono-archive", shopName: "모노 아카이브" },
   { shopUuid: "shop-2001", shopName: "아크네르 테크놀로지 스튜디오" },
   { shopUuid: "shop-2003", shopName: "네오기어 테크몰" },
   { shopUuid: "shop-2004", shopName: "노드 리빙랩" },

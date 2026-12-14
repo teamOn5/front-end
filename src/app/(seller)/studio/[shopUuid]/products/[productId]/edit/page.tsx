@@ -9,8 +9,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { productManageService } from "@/service/product/manage";
 import { shopSettingsService } from "@/service/shop/settings";
 
-export const metadata = { title: "상품 정보 수정 | LIVE PICK" };
-
 type EditPageProps = PageProps<"/studio/[shopUuid]/products/[productId]/edit">;
 
 /** 상품 정보 수정 (오너·직원 공통) */

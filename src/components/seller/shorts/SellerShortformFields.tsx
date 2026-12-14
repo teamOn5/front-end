@@ -42,7 +42,8 @@ export function checkShortformInfo(
   const errors: ShortformInfoErrors = {};
   if (!draft.title.trim()) errors.title = "제목을 입력해 주세요.";
   if (!draft.description.trim()) errors.description = "설명을 입력해 주세요.";
-  if (!categoryComplete(draft.categoryPath, categories)) {
+  // 카테고리 API 가 없으면(빈 목록) 고를 수 없으니 검사하지 않는다
+  if (categories.length > 0 && !categoryComplete(draft.categoryPath, categories)) {
     errors.categoryPath = "카테고리를 끝까지 골라 주세요.";
   }
   if (draft.products.length === 0) errors.products = "연결 상품을 1개 이상 골라 주세요.";

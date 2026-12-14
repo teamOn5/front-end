@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { MypageIcon } from "@/components/user/mypage/common/MypageIcon";
@@ -12,10 +11,6 @@ import { NotificationSettingsForm } from "@/components/user/mypage/notification/
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myNotificationService } from "@/service/notification/my";
-
-export const metadata: Metadata = {
-  title: "알림 환경설정 | LIVE PICK",
-};
 
 /**
  * 알림 환경설정 (/mypage/notifications/settings)

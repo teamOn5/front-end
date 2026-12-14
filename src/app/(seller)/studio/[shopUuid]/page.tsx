@@ -6,8 +6,6 @@ import { SellerDashboardView } from "@/components/seller/dashboard/SellerDashboa
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { getSellerDashboard } from "@/service/sellerDashboard";
 
-export const metadata = { title: "대시보드 | LIVE PICK" };
-
 /** 판매자 대시보드 홈. 같은 API 를 쓰고, 응답의 sellerRole(OWNER/STAFF)로 화면을 나눈다 */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]">) {
   return (
