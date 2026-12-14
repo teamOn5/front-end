@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { MypagePageHeader } from "@/components/user/mypage/common/mypageUi";
 import { ShortformGrid } from "@/components/user/shortform/list/ShortformGrid";
 import { ShortformListFilters } from "@/components/user/shortform/list/ShortformListFilters";
 import { parseShortformParams } from "@/components/user/shortform/shortformUrl";
@@ -15,12 +16,16 @@ import { SHORTFORM_LIST_SIZE } from "@/service/shortform/viewer/shortformViewerP
 export default function ShortformListPage({ searchParams }: PageProps<"/shorts">) {
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 pt-8 pb-16 sm:px-6 lg:px-10">
-      <header className="mb-6">
-        <h1 className="text-[28px] font-light tracking-tight text-neutral sm:text-[32px]">숏폼</h1>
-        <p className="mt-1.5 text-sm text-neutral-700">
-          쇼핑몰이 올린 짧은 영상으로 상품을 둘러보세요.
-        </p>
-      </header>
+      <MypagePageHeader
+        title="숏폼"
+        titleClassName="text-[26px] font-extrabold tracking-[-0.035em] text-primary sm:text-[30px] lg:text-[34px]"
+        titleBadge={
+          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-secondary">
+            SHORT FORM
+          </span>
+        }
+        description="쇼핑몰이 올린 짧은 영상으로 상품을 둘러보세요."
+      />
       <Suspense fallback={<ListSkeleton />}>
         <ShortformListContent searchParams={searchParams} />
       </Suspense>
