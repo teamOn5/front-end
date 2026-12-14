@@ -78,9 +78,9 @@ function stageOf(
   if (isCanceled(detail)) return "canceled";
   if (isWaiting(detail.status)) return "waiting";
   if (detail.status === "TERMINATED") return replaying ? "live" : "ended";
-  if (detail.status === "PAUSED") return "disconnected";
   if (video === "playing") return "live";
-  if (video === "error") return "disconnected";
+  // PAUSED 여도 영상이 들어오면 위에서 보여 준다. 안 들어올 때만 끊김 화면
+  if (detail.status === "PAUSED" || video === "error") return "disconnected";
   return "connecting";
 }
 
@@ -113,7 +113,8 @@ export function LivePlayerProvider({ children }: { children: ReactNode }) {
   const playbackSrc = useMemo(() => {
     if (!detail || isCanceled(detail)) return null;
     if (detail.status === "TERMINATED") return replaying ? (detail.replay?.videoUrl ?? null) : null;
-    return detail.status === "RUNNING" ? detail.playbackUrl : null;
+    // 송출이 다시 들어와도 상태가 PAUSED 로 남는 방송이 있어, 방송 중이면 영상을 붙여 본다
+    return isOnAir(detail.status) ? detail.playbackUrl : null;
   }, [detail, replaying]);
 
   const hls = useHlsVideo(playbackSrc);

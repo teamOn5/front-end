@@ -10,7 +10,7 @@ export type VideoState = "idle" | "loading" | "playing" | "error";
 const RETRY_MS = 4000;
 
 /**
- * HLS(.m3u8) 재생. 사파리는 기본 플레이어, 나머지는 hls.js (필요할 때만 불러온다).
+ * HLS(.m3u8) 재생. hls.js (필요할 때만 불러온다), 못 쓰는 브라우저는 기본 플레이어.
  * src 가 바뀌면 이전 연결을 끊고 새로 붙는다. src 가 null 이면 멈춘다.
  * 자동 재생이 소리 때문에 막히면 음소거로 다시 틀고 needsUnmute 를 켠다.
  */
@@ -59,40 +59,43 @@ export function useHlsVideo(src: string | null) {
       }, RETRY_MS);
     };
 
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    const playNative = () => {
       video.src = src;
       video.addEventListener("error", scheduleRetry, { once: true });
       void play();
-    } else {
-      void import("hls.js").then(({ default: HlsClass }) => {
-        if (cancelled) return;
-        if (!HlsClass.isSupported()) {
-          setState("error");
+    };
+
+    // hls.js 를 먼저 쓴다. 크롬의 기본 HLS 재생은 우리 영상 서버(nginx-rtmp) 조각을 못 여는 경우가 있다.
+    // hls.js 를 못 쓰는 곳(iOS 사파리 등)만 기본 플레이어로 튼다
+    void import("hls.js").then(({ default: HlsClass }) => {
+      if (cancelled) return;
+      if (!HlsClass.isSupported()) {
+        if (video.canPlayType("application/vnd.apple.mpegurl")) playNative();
+        else setState("error");
+        return;
+      }
+      const hls = new HlsClass({ lowLatencyMode: true, backBufferLength: 30 });
+      hlsRef.current = hls;
+      hls.on(HlsClass.Events.MANIFEST_PARSED, () => void play());
+      hls.on(HlsClass.Events.LEVEL_SWITCHED, (_, data) => {
+        const level = hls.levels[data.level];
+        if (!level?.height) return setQuality(null);
+        const fps = Math.round(Number(level.frameRate || level.attrs?.["FRAME-RATE"] || 0));
+        setQuality(`${level.height}p${fps ? ` ${fps}fps` : ""}`);
+      });
+      hls.on(HlsClass.Events.ERROR, (_, data) => {
+        if (!data.fatal) return;
+        if (data.type === HlsClass.ErrorTypes.MEDIA_ERROR) {
+          hls.recoverMediaError();
           return;
         }
-        const hls = new HlsClass({ lowLatencyMode: true, backBufferLength: 30 });
-        hlsRef.current = hls;
-        hls.on(HlsClass.Events.MANIFEST_PARSED, () => void play());
-        hls.on(HlsClass.Events.LEVEL_SWITCHED, (_, data) => {
-          const level = hls.levels[data.level];
-          if (!level?.height) return setQuality(null);
-          const fps = Math.round(Number(level.frameRate || level.attrs?.["FRAME-RATE"] || 0));
-          setQuality(`${level.height}p${fps ? ` ${fps}fps` : ""}`);
-        });
-        hls.on(HlsClass.Events.ERROR, (_, data) => {
-          if (!data.fatal) return;
-          if (data.type === HlsClass.ErrorTypes.MEDIA_ERROR) {
-            hls.recoverMediaError();
-            return;
-          }
-          hls.destroy();
-          hlsRef.current = null;
-          scheduleRetry();
-        });
-        hls.loadSource(src);
-        hls.attachMedia(video);
+        hls.destroy();
+        hlsRef.current = null;
+        scheduleRetry();
       });
-    }
+      hls.loadSource(src);
+      hls.attachMedia(video);
+    });
 
     return () => {
       cancelled = true;
