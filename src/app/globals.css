@@ -1,26 +1,137 @@
+/* 기본 글꼴 Pretendard: 설치하지 않고 CDN에서 불러온다 (md 7-5) */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * 색 토큰 (md 7-4)
+ * - 팔레트 4색은 기준 색 + 흰색 쪽으로 옅어지는 단계 (50 ~ 900, 900 이 기준 색)
+ * - 화면 PNG에서 잰 색은 이름을 붙여 그대로 쓴다. PNG 색이 우선이다.
+ */
+@theme {
+  /* Primary 진초록 */
+  --color-primary: #133826;
+  --color-primary-900: #133826;
+  --color-primary-800: color-mix(in oklab, #133826 88%, white);
+  --color-primary-700: color-mix(in oklab, #133826 76%, white);
+  --color-primary-600: color-mix(in oklab, #133826 64%, white);
+  --color-primary-500: color-mix(in oklab, #133826 52%, white);
+  --color-primary-400: color-mix(in oklab, #133826 40%, white);
+  --color-primary-300: color-mix(in oklab, #133826 28%, white);
+  --color-primary-200: color-mix(in oklab, #133826 18%, white);
+  --color-primary-100: color-mix(in oklab, #133826 10%, white);
+  --color-primary-50: color-mix(in oklab, #133826 5%, white);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Secondary 중간 초록 */
+  --color-secondary: #40916c;
+  --color-secondary-900: #40916c;
+  --color-secondary-700: color-mix(in oklab, #40916c 76%, white);
+  --color-secondary-500: color-mix(in oklab, #40916c 52%, white);
+  --color-secondary-300: color-mix(in oklab, #40916c 28%, white);
+  --color-secondary-100: color-mix(in oklab, #40916c 10%, white);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Tertiary 연한 초록 */
+  --color-tertiary: #d8f3dc;
+
+  /* Neutral 거의 검정 (기본 글자) */
+  --color-neutral: #1b2420;
+  --color-neutral-900: #1b2420;
+  --color-neutral-700: color-mix(in oklab, #1b2420 76%, white);
+  --color-neutral-500: color-mix(in oklab, #1b2420 52%, white);
+  --color-neutral-400: color-mix(in oklab, #1b2420 40%, white);
+  --color-neutral-300: color-mix(in oklab, #1b2420 28%, white);
+  --color-neutral-200: color-mix(in oklab, #1b2420 15%, white);
+  --color-neutral-100: color-mix(in oklab, #1b2420 8%, white);
+
+  /* 화면 PNG에서 잰 색 */
+  --color-page: #f2fcf5; /* 페이지 배경, 검색창·아이콘 버튼 배경 */
+  --color-surface: #ecf6ef; /* 사이드바·푸터 배경 */
+  --color-card-muted: #dbe5de; /* 고객센터 카드 */
+  --color-line: #d2dcd6; /* 구분선 */
+  --color-line-soft: #dbe5de;
+  --color-accent: #10b981; /* 로고 점, 선택 점, LIVE 점, 알림 점 */
+  --color-accent-soft: #d1fae5; /* LIVE 배지 배경 */
+
+  /* 판매자(STUDIO) 화면 PNG에서 잰 색 */
+  --color-primary-deep: #002213; /* 쇼핑몰 아이콘 네모 */
+  --color-shop-card: #e8f2ea; /* 사이드바 쇼핑몰 선택 카드 */
+  --color-danger: #ba1a1a; /* 빨간 LIVE 배지, 경고 */
+  --color-owner: #a1f4c8; /* OWNER ONLY, 헤더 "오너" 배지 */
+  --color-owner-tag: #cee9d3; /* 메뉴 옆 OWNER 표시 */
+  --color-owner-tag-text: #526b5a;
+  --color-hub: #e5efe9; /* BROADCAST HUB 카드 */
+  --color-hub-dot: #116c4a;
+  --color-studio-footer: #eaf3ed; /* 판매자 푸터 배경 */
+  --color-studio-footer-card: #e2eae5; /* 파트너 고객센터 카드 */
+
+  /* 글꼴 (md 7-5) — 영문 글꼴 뒤에 항상 Pretendard */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-epilogue), "Pretendard Variable", Pretendard, sans-serif;
+  --font-mono: var(--font-jetbrains), "Pretendard Variable", Pretendard, monospace;
+
+  /* 아주 큰 화면 (2000px 이상) */
+  --breakpoint-3xl: 125rem;
+
+  /* 부드럽게 나타나기 (인기 상품 펼치기). 완전히 사라졌다 나타나면 깜빡여 보여서 반투명에서 시작 */
+  --animate-fade-in: fade-in 0.6s ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in {
+    animation: none;
+  }
+}
+
+html {
+  background: var(--color-page);
+  color: var(--color-neutral);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+.site-logo {
+  height: 42px;
+  width: auto;
+}
+@media (min-width: 640px) {
+  .site-logo {
+    height: 60px;
+  }
+}
+
+/*
+ * 누를 수 있는 것은 손가락 커서 (Tailwind 4 는 button 기본 커서를 화살표로 둔다).
+ * 못 누르는(disabled) 버튼은 금지 커서. 개별 class(cursor-*)가 있으면 그쪽이 이긴다 (@layer base).
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  summary,
+  select:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
