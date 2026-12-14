@@ -19,19 +19,31 @@ export function searchServiceUrl() {
   return configured ? configured.replace(/\/$/, "") : gatewayOrigin();
 }
 
+/** 영상 서버가 HTTPS 로 바뀌기 전 주소. 저장된 예전 라이브와 옛 환경변수에 남아 있을 수 있다 */
+const LEGACY_HLS_ORIGIN = "http://15.164.172.146:8088";
+/** 영상 서버(nginx-rtmp). 인증서가 도메인 것이라 IP 로는 부를 수 없다 */
+const DEFAULT_HLS_ORIGIN = "https://stream.livepick.site:8088";
+
 /**
- * 영상 서버(nginx-rtmp) 주소. http 만 열려 있어서 https 사이트에서는 브라우저가 직접 못 부른다.
- * 화면에는 /hls/… 를 주고 next.config 의 rewrite 가 이 주소로 넘긴다.
+ * 영상 서버 주소. 화면에는 /hls/… 를 주고 next.config 의 rewrite 가 이 주소로 넘긴다.
  */
 export function hlsOrigin() {
-  const configured = process.env.HLS_ORIGIN?.trim();
-  return (configured || "http://15.164.172.146:8088").replace(/\/$/, "");
+  const configured = process.env.HLS_ORIGIN?.trim().replace(/\/$/, "");
+  return !configured || configured === LEGACY_HLS_ORIGIN ? DEFAULT_HLS_ORIGIN : configured;
 }
 
-/** 영상 서버의 HLS 주소 → 우리 사이트 주소(/hls/…). 다른 주소는 그대로 둔다 */
+/**
+ * 영상 서버의 HLS 주소 → 우리 사이트 주소(/hls/…). 다른 주소는 그대로 둔다.
+ * 서버가 주는 주소는 설정에 따라 http·https, IP·도메인이 섞여 올 수 있어 호스트로 알아본다.
+ */
 export function sameOriginHls(url: string | null) {
-  const prefix = `${hlsOrigin()}/hls/`;
-  return url?.startsWith(prefix) ? `/hls/${url.slice(prefix.length)}` : url;
+  const hosts = [hlsOrigin(), LEGACY_HLS_ORIGIN, DEFAULT_HLS_ORIGIN].map(
+    (origin) => new URL(origin).host
+  );
+  const parsed = url && URL.canParse(url) ? new URL(url) : null;
+  return parsed && hosts.includes(parsed.host) && parsed.pathname.startsWith("/hls/")
+    ? parsed.pathname
+    : url;
 }
 
 export function gatewayOrigin() {
