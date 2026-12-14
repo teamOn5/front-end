@@ -5,7 +5,7 @@ import { sessionSecret } from "@/lib/auth/sessionSecret";
 import { fetchSellerPreflight } from "@/service/live/seller/sellerLiveApi";
 
 /**
- * (임시 · 로컬 개발 전용) 방송 전 미리보기 HLS 중계.
+ * (임시) 방송 전 미리보기 HLS 중계. 로컬과 배포 환경 모두에서 쓴다.
  * 미리보기 주소(/preview/hls/…)는 영상 서버가 X-User-Id 로 쇼핑몰 관리자를 확인하는데
  * 게이트웨이에 이 경로가 아직 없어 브라우저가 바로 열면 401 이다.
  * 게이트웨이의 송출 점검(LIVE-10)으로 권한을 먼저 확인한 뒤, 로그인한 본인 ID 로 받아 온다.
@@ -16,7 +16,7 @@ export async function GET(
   context: { params: Promise<{ shopUuid: string; liveId: string; file: string }> }
 ) {
   const secret = sessionSecret();
-  if (process.env.NODE_ENV === "production" || !secret) return new Response(null, { status: 404 });
+  if (!secret) return new Response(null, { status: 404 });
 
   const { shopUuid, liveId, file } = await context.params;
   // 이 라이브의 재생 목록(.m3u8)과 조각(.ts)만
@@ -31,7 +31,8 @@ export async function GET(
   const token = await getToken({
     req: request,
     secret,
-    secureCookie: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
+    // proxy.ts 와 같은 기준이어야 배포(https)에서 세션 쿠키를 찾는다
+    secureCookie: process.env.NEXTAUTH_URL?.startsWith("https://") ?? Boolean(process.env.VERCEL),
   });
   if (!token?.accessToken || !token.accountUuid) return new Response(null, { status: 401 });
 
@@ -45,7 +46,8 @@ export async function GET(
   const upstream = await fetch(new URL(file, source), {
     headers: { "X-User-Id": token.accountUuid },
     cache: "no-store",
-    signal: AbortSignal.timeout(8000),
+    // 조각 하나가 몇 MB 라 본문을 다 받을 때까지의 시간을 넉넉히 둔다
+    signal: AbortSignal.timeout(30_000),
   }).catch(() => null);
   if (!upstream) return new Response(null, { status: 502 });
 

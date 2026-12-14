@@ -31,11 +31,11 @@ export function fetchSellerPreflight(request: SellerLiveRequest, liveId: string)
 }
 
 /**
- * (임시 · 로컬 개발 전용) 로그인이 필요한 미리보기 주소는 프론트 서버 중계 주소로 바꾼다.
+ * (임시) 로그인이 필요한 미리보기 주소는 프론트 서버 중계 주소로 바꾼다.
  * studio/[shopUuid]/lives/[liveId]/preview/[file]/route.ts 참고
  */
 function localPreviewUrl(shopUuid: string, liveId: string, source: string | null) {
-  if (process.env.NODE_ENV === "production" || !source?.includes("/preview/hls/")) return source;
+  if (!source?.includes("/preview/hls/")) return source;
   const file = source.slice(source.lastIndexOf("/") + 1);
   return `/studio/${id(shopUuid)}/lives/${id(liveId)}/preview/${file}`;
 }
