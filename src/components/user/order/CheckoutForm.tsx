@@ -11,6 +11,7 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { orderRoutes } from "@/config/user/orderNavigation";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/money";
+import { randomId } from "@/lib/randomId";
 import type { CartShop } from "@/service/cart/cartPort";
 import { cartTotals } from "@/service/cart/cartRules";
 import { MAX_ADDRESS_COUNT, type DeliveryAddress } from "@/service/profile/address/addressPort";
@@ -75,7 +76,7 @@ export function CheckoutForm({
   tossClientKey?: string | null;
 }) {
   const router = useRouter();
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey] = useState(() => randomId());
   /** 화면이 잠기기 전의 연속 클릭도 한 번만 보낸다 */
   const sending = useRef(false);
   const [addressId, setAddressId] = useState(

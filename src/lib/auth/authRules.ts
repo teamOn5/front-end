@@ -124,6 +124,11 @@ export function isAdminRole(role: AccountRole | null | undefined) {
   return role === "MANAGER";
 }
 
+/** 판매자 화면(/studio · 입점 신청)에 들어갈 수 있는 계정인지. 게이트웨이의 셀러 API 기준과 같다 */
+export function canUseStudio(role: AccountRole | null | undefined) {
+  return role === "SELLER" || role === "MANAGER";
+}
+
 export function isSignUpRole(value: unknown): value is SignUpRole {
   return value === "MEMBER" || value === "SELLER";
 }

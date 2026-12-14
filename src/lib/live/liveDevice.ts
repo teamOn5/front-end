@@ -1,3 +1,5 @@
+import { randomId } from "@/lib/randomId";
+
 const KEY = "livepick-device-id";
 
 let fallback: string | null = null;
@@ -7,11 +9,11 @@ export function liveDeviceId() {
   try {
     const saved = window.localStorage.getItem(KEY);
     if (saved) return saved;
-    const created = crypto.randomUUID();
+    const created = randomId();
     window.localStorage.setItem(KEY, created);
     return created;
   } catch {
-    fallback ??= crypto.randomUUID();
+    fallback ??= randomId();
     return fallback;
   }
 }

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import {
@@ -52,7 +53,11 @@ async function MembersContent({
   return (
     <div className="flex flex-col gap-5">
       {apiMode() === "api" && (
-        <AdminApiNotice>회원 목록 · 이용 정지 API 가 아직 없어 0 명으로 보여요.</AdminApiNotice>
+        <AdminApiNotice>
+          {API_FALLBACK
+            ? "회원 API 가 아직 없어 임시 데이터예요. 조치는 이 브라우저에만 저장돼요."
+            : "회원 목록 · 이용 정지 API 가 아직 없어 0 명으로 보여요."}
+        </AdminApiNotice>
       )}
       <MemberManagement key={keyword} initial={response.data} initialKeyword={keyword} />
     </div>

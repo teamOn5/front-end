@@ -46,6 +46,12 @@ export function loginHref(callbackPath: string) {
   return `/login?${new URLSearchParams({ callbackUrl: callbackPath }).toString()}`;
 }
 
+/** 일반 회원이 판매자 화면에 들어왔을 때 보내는 곳. 로그인 화면(판매자 탭)에 안내가 뜬다 */
+export function sellerOnlyHref(callbackPath: string) {
+  const params = new URLSearchParams({ callbackUrl: callbackPath, type: "seller", denied: "1" });
+  return `/login?${params.toString()}`;
+}
+
 /**
  * 로그인이 필요한 곳에서 보내는 로그인 주소.
  * 로그인하면 callbackPath 로 돌아오고, 로그인 화면에는 "로그인이 필요합니다" 안내가 뜬다.

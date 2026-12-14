@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getSession, signIn } from "next-auth/react";
+import { getSession, signIn, signOut } from "next-auth/react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { LoginRequiredNotice } from "@/components/shared/feedback/LoginRequiredNotice";
@@ -11,6 +11,7 @@ import { Logo } from "@/components/shared/logo/Logo";
 import { authLinks, homeForRole, safeCallbackUrl, signupHref } from "@/config/auth/links";
 import { isServerTrouble } from "@/lib/api/apiErrors";
 import { loginErrorMessage, unpackAuthError } from "@/lib/auth/authErrors";
+import { canUseStudio } from "@/lib/auth/authRules";
 import { cn } from "@/lib/cn";
 import type { SignUpRole } from "@/service/auth/authPort";
 
@@ -26,6 +27,8 @@ import { SocialLoginButtons } from "../form/SocialLoginButtons";
 
 const SAVED_ID_KEY = "livepick:savedLoginId";
 const KEEP_KEY = "livepick:keepLogin";
+const SELLER_ONLY_MESSAGE =
+  "판매자 회원 계정이 아니에요. 판매자 스튜디오는 판매자 회원만 이용할 수 있어요.";
 
 const tabs: { role: SignUpRole; label: string; icon: "bag" | "video" }[] = [
   { role: "MEMBER", label: "일반 구매회원", icon: "bag" },
@@ -43,6 +46,8 @@ export function LoginForm() {
   const resetDone = searchParams.get("reset") === "done";
   // 비회원이 회원 전용 화면에서 왔으면 "로그인이 필요합니다" 창을 띄운다
   const loginRequired = searchParams.get("required") === "1";
+  // 일반 회원이 판매자 화면에 들어오려다 돌아온 경우
+  const sellerDenied = searchParams.get("denied") === "1";
 
   const [tab, setTab] = useState<SignUpRole>(
     searchParams.get("type") === "seller" ? "SELLER" : "MEMBER"
@@ -51,7 +56,7 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [keepLogin, setKeepLogin] = useState(false);
   const [saveId, setSaveId] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(sellerDenied ? SELLER_ONLY_MESSAGE : "");
   // 서버 · 연결 문제는 입력란 아래가 아니라 오류 창으로 알린다
   const [serverError, setServerError] = useState("");
   const [pending, setPending] = useState(false);
@@ -96,6 +101,14 @@ export function LoginForm() {
 
     const session = await getSession();
     const role = session?.role ?? "MEMBER";
+    // 판매자 탭에서는 일반 회원 계정으로 로그인할 수 없다 (방금 만든 로그인도 지운다)
+    if (tab === "SELLER" && !canUseStudio(role)) {
+      await signOut({ redirect: false });
+      setError(SELLER_ONLY_MESSAGE);
+      setPending(false);
+      router.refresh();
+      return;
+    }
     router.replace(callbackUrl ?? homeForRole(role));
     router.refresh();
   }

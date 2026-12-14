@@ -1,5 +1,5 @@
-import { API_FALLBACK, isDummyStreamUrl } from "@/lib/apiFallback";
 import { gatewayClient } from "@/service/gatewayClient";
+import { signedLogos } from "@/service/shop/shopImages";
 import { productDetailService } from "@/service/product/detail";
 import type { ApiResponse } from "@/types/response/apiResponse";
 import type { PageResult } from "@/types/response/pageResult";
@@ -72,12 +72,20 @@ export async function completeLiveDetail(
   // 쇼핑몰 이름은 읽기 모델에 아직 안 채워져 null 로 올 수 있다
   const data = {
     ...detail,
-    shop: detail.shop ? { ...detail.shop, name: detail.shop.name ?? "" } : null,
+    shop: detail.shop
+      ? {
+          ...detail.shop,
+          name: detail.shop.name ?? "",
+          logoUrl: (
+            await signedLogos(
+              [{ shopUuid: detail.shop.shopId, logoUrl: detail.shop.logoUrl }],
+              viewer.accessToken
+            )
+          )(detail.shop.shopId, detail.shop.logoUrl),
+        }
+      : null,
     products: await fillProducts(detail.products),
   };
-  // 더미 방송은 송출이 없어 일시중지에서 돌아오지 않는다 → 시험 영상을 틀 수 있게 방송 중으로 본다
-  if (API_FALLBACK && data.status === "PAUSED" && isDummyStreamUrl(data.playbackUrl))
-    data.status = "RUNNING";
   // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
   if (data.status === "RUNNING" || data.status === "PAUSED") {
     const count = await gatewayClient.get<ViewerCountResponse>(

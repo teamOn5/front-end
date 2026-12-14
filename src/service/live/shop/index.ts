@@ -1,4 +1,3 @@
-import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { liveListApi } from "@/service/live/list/liveListApi";
 import { mockOk } from "@/service/mockOk";
@@ -152,5 +151,5 @@ const shopLiveApi: ShopLivePort = {
 };
 
 export function shopLiveService(): ShopLivePort {
-  return apiMode() === "api" ? readsFallback(shopLiveApi, shopLiveMock) : shopLiveMock;
+  return apiMode() === "api" ? shopLiveApi : shopLiveMock;
 }

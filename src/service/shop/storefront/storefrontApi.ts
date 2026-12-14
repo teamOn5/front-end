@@ -1,6 +1,10 @@
 import { readShopViewer } from "@/lib/shop/shopViewer";
 import { gatewayClient } from "@/service/gatewayClient";
+import { publicShopLives } from "@/service/live/search/liveShopName";
+import { shopProductApi } from "@/service/product/shop/shopProductApi";
+import { mockOk } from "@/service/mockOk";
 import type { NoticeCategory } from "@/service/shop/notice/shopNoticePort";
+import { rememberShops, seenShop } from "@/service/shop/seenShops";
 import { readMockExtras } from "@/service/shop/settings/shopSettingsMock";
 import type { ShopBusinessInfo } from "@/service/shop/settings/shopSettingsPort";
 import type { ApiResponse } from "@/types/response/apiResponse";
@@ -42,12 +46,48 @@ function base(shopUuid: string) {
 }
 
 /**
- * 게이트웨이는 /api/v1/shop/** 를 로그인한 사람에게만 열어 준다 (백엔드 정책).
- * 로그인했으면 토큰을 붙이고, 비회원이면 401 → 화면에서 "로그인이 필요합니다" 를 띄운다.
+ * 게이트웨이는 /api/v1/shop/** 를 로그인한 사람에게만 열어 준다.
+ * 비회원은 누구나 볼 수 있는 라이브 · 상품 목록으로 스토어를 보여 준다 (guestShop).
  */
 async function auth() {
   const viewer = await readShopViewer();
   return viewer?.accessToken ? { Authorization: `Bearer ${viewer.accessToken}` } : undefined;
+}
+
+/** 비회원용 스토어 상단: 공개 목록에 있는 값만 채운다. 둘 다 없는 쇼핑몰은 404 */
+async function guestShop(shopUuid: string): Promise<ApiResponse<StorefrontShop>> {
+  const [lives, products] = await Promise.all([
+    publicShopLives((shop) => shop.shopId === shopUuid),
+    shopProductApi.getProducts(shopUuid),
+  ]);
+  const live = lives[0]?.shop;
+  const known = seenShop(shopUuid);
+  const productCount = products.data?.length ?? 0;
+  if (!live && !known && productCount === 0) {
+    return {
+      status: 404,
+      code: "SHOP404",
+      message: "쇼핑몰을 찾을 수 없어요.",
+      data: null,
+      errors: null,
+    };
+  }
+  return mockOk({
+    shopUuid,
+    shopName: live?.name ?? known?.shopName ?? "쇼핑몰",
+    shopDescription: known?.shopDescription ?? null,
+    shopUrl: null,
+    shopStatus: "ACTIVE",
+    customerServicePhone: null,
+    customerServiceEmail: null,
+    shopAddress: null,
+    logoUrl: live?.logoUrl ?? null,
+    bannerUrl: null,
+    createdAt: null,
+    subscriberCount: known?.subscriberCount ?? null,
+    productCount,
+    rating: null,
+  });
 }
 
 function toNotice(notice: NoticeResponse): StorefrontNotice {
@@ -67,6 +107,7 @@ function toNotice(notice: NoticeResponse): StorefrontNotice {
 export const storefrontApi: StorefrontPort = {
   async getShop(shopUuid) {
     const headers = await auth();
+    if (!headers) return guestShop(shopUuid);
     const [shop, listRead] = await Promise.all([
       gatewayClient.get<ShopResponse>(base(shopUuid), { headers }),
       gatewayClient.get<ShopListReadResponse>(`/api/v1/shop/list/${encodeURIComponent(shopUuid)}`, {
@@ -75,6 +116,7 @@ export const storefrontApi: StorefrontPort = {
     ]);
     if (!shop.data) return { ...shop, data: null };
     const counts = listRead.data;
+    rememberShops([{ ...shop.data, subscriberCount: counts?.subscriberCount }]);
     return {
       ...shop,
       data: {
@@ -87,9 +129,12 @@ export const storefrontApi: StorefrontPort = {
   },
 
   async getNotices(shopUuid, page, size) {
+    const headers = await auth();
+    if (!headers)
+      return mockOk({ content: [], page, size, totalElements: 0, totalPages: 0, hasNext: false });
     const response = await gatewayClient.get<PagedModel<NoticeResponse>>(
       `${base(shopUuid)}/notices?page=${page}&size=${size}`,
-      { headers: await auth() }
+      { headers }
     );
     const paged = response.data;
     const data: PageResult<StorefrontNotice> | null = paged

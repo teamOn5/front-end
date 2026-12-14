@@ -1,6 +1,7 @@
 "use server";
 
 import { apiMode } from "@/lib/apiMode";
+import { canUseStudio } from "@/lib/auth/authRules";
 import { mediaResult } from "@/lib/media/mediaErrors";
 import type {
   ActionResult,
@@ -43,6 +44,9 @@ async function token(): Promise<
   const session = await readSession();
   const value = session?.accessToken ?? null;
   if (apiMode() === "api" && !value) return { ok: false, message: "로그인이 필요해요." };
+  if (session && !canUseStudio(session.role)) {
+    return { ok: false, message: "판매자 회원만 할 수 있어요." };
+  }
   return { ok: true, value };
 }
 

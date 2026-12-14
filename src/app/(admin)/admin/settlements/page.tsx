@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { AdminApiNotice } from "@/components/admin/common/AdminApiNotice";
 import {
@@ -44,7 +45,11 @@ async function SettlementsContent() {
   return (
     <div className="flex flex-col gap-5">
       {apiMode() === "api" && (
-        <AdminApiNotice>정산 API 가 아직 없어 금액과 건수가 0 으로 보여요.</AdminApiNotice>
+        <AdminApiNotice>
+          {API_FALLBACK
+            ? "정산 API 가 아직 없어 임시 데이터예요. 조치는 이 브라우저에만 저장돼요."
+            : "정산 API 가 아직 없어 금액과 건수가 0 으로 보여요."}
+        </AdminApiNotice>
       )}
       <SettlementAudit initial={response.data} />
     </div>

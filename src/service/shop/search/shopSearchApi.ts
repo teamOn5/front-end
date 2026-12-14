@@ -1,11 +1,41 @@
 import { rememberShops } from "@/service/shop/seenShops";
-import { API_FALLBACK } from "@/lib/apiFallback";
 import { readSession } from "@/lib/session";
 import { mockOk } from "@/service/mockOk";
+import { livesByShopName } from "@/service/live/search/liveShopName";
+import { shopImage } from "@/service/shop/shopImages";
 import { searchShops } from "@/service/search/searchServiceApi";
 import { shopListApi } from "@/service/shop/list/shopListApi";
 
 import type { ShopSearchItem, ShopSearchPort } from "./shopSearchPort";
+
+/** 라이브를 연 적이 있는 쇼핑몰만 찾을 수 있다. 로고 · 소개는 로그인했을 때 shop-service 상세에서 채운다 */
+async function searchLiveShops(
+  keyword: string,
+  page: number,
+  size: number,
+  accessToken: string | null
+) {
+  const lives = await livesByShopName(keyword);
+  const shops = [...new Map(lives.map(({ shop }) => [shop!.shopId, shop!])).values()];
+  const shown = shops.slice(page * size, (page + 1) * size);
+  const images = await Promise.all(shown.map((shop) => shopImage(shop!.shopId, accessToken)));
+  return mockOk({
+    items: shown.map((shop, index): ShopSearchItem => ({
+      shopUuid: shop.shopId,
+      name: shop.name ?? "",
+      englishName: null,
+      logoUrl: images[index]?.logoUrl ?? null,
+      initials: (shop.name ?? "").slice(0, 2),
+      categories: "",
+      description: images[index]?.description ?? "",
+      productCount: null,
+      liveCount: null,
+      subscribed: false,
+    })),
+    totalCount: shops.length,
+    hasNext: shops.length > (page + 1) * size,
+  });
+}
 
 /** shop-service GET /api/v1/shop/list?keyword= (이름·설명 검색). 로그인해야 읽힌다 */
 async function searchShopService(
@@ -14,20 +44,11 @@ async function searchShopService(
   size: number,
   accessToken: string | null
 ) {
-  if (!accessToken) {
-    if (!API_FALLBACK) return mockOk({ items: [], totalCount: 0, hasNext: false });
-    // 검색 서버도 없고 비회원이라 shop-service 를 못 읽는다 → 실패로 알려 예시 쇼핑몰로 대신하게 한다
-    return {
-      status: 503,
-      code: "SEARCH503",
-      message: "검색 서버에 연결할 수 없어요.",
-      data: null,
-      errors: null,
-    };
-  }
+  // 비회원은 shop-service 를 못 읽고, 읽기에 실패할 수도 있다 → 공개 라이브의 쇼핑몰에서 찾는다
+  if (!accessToken) return searchLiveShops(keyword, page, size, null);
 
   const response = await shopListApi.getShops({ keyword, page, size, accessToken });
-  if (!response.data) return { ...response, data: null };
+  if (!response.data) return searchLiveShops(keyword, page, size, accessToken);
 
   return mockOk({
     items: response.data.content.map((shop): ShopSearchItem => ({

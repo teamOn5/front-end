@@ -1,5 +1,7 @@
 "use server";
 
+import { refresh } from "next/cache";
+
 import type { ActionResult } from "@/lib/media/mediaTypes";
 import { requireOwner } from "@/lib/seller/ownerAccess";
 import {
@@ -112,6 +114,7 @@ export async function saveShopSettingsAction(
     const response = await step.run();
     if (response.status < 200 || response.status >= 300) {
       const latest = await service.getSettings(request);
+      if (done.length > 0) refresh();
       const saved = done.length > 0 ? ` (${done.join(", ")}은 저장됐어요)` : "";
       return {
         ok: false,
@@ -122,6 +125,8 @@ export async function saveShopSettingsAction(
     done.push(step.label);
   }
 
+  // 헤더의 쇼핑몰 로고·이름도 새로 받게 한다
+  if (done.length > 0) refresh();
   const latest = await service.getSettings(request);
   if (!latest.data) return { ok: false, message: "저장 후 정보를 다시 불러오지 못했어요." };
   return { ok: true, data: latest.data };

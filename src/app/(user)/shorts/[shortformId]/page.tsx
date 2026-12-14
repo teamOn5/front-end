@@ -38,7 +38,7 @@ async function ViewerContent({
   if (!detail.data) {
     const message =
       detail.status === 401
-        ? "숏폼 상세는 아직 로그인해야 볼 수 있어요. (게이트웨이 공개 경로 미등록)"
+        ? detail.message
         : detail.message || "숏폼을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
     return (
       <p className="mx-auto my-16 max-w-xl rounded-2xl border border-dashed border-line bg-white/60 px-4 py-16 text-center text-sm text-neutral-500">

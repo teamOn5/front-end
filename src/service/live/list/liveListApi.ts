@@ -1,4 +1,5 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { signedLogos } from "@/service/shop/shopImages";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type { LiveListItem, LiveListPort, LiveListStatus, LiveStatusCounts } from "./liveListPort";
@@ -68,7 +69,15 @@ export const liveListApi: LiveListPort = {
       headers: viewer?.accessToken ? { Authorization: `Bearer ${viewer.accessToken}` } : undefined,
     });
     if (!response.data) return { ...response, data: null };
-    const content = response.data.page.content.map(toItem);
+    const items = response.data.page.content.map(toItem);
+    const logo = await signedLogos(
+      items.map((item) => ({ shopUuid: item.shopId ?? "", logoUrl: item.shopLogoUrl })),
+      viewer?.accessToken
+    );
+    const content = items.map((item) => ({
+      ...item,
+      shopLogoUrl: logo(item.shopId ?? "", item.shopLogoUrl),
+    }));
     if (sort === "POPULAR") {
       content.sort((a, b) => (b.viewerCount ?? 0) - (a.viewerCount ?? 0));
     }

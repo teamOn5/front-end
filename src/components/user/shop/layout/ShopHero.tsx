@@ -78,7 +78,9 @@ export function ShopHero({ shop, loggedIn, subscribed }: ShopHeroProps) {
                 <div className="flex gap-1">
                   <dt>구독자</dt>
                   <dd className="font-mono font-semibold text-neutral">
-                    {formatManCount(shop.subscriberCount)}
+                    {shop.subscriberCount === null
+                      ? "로그인 후 확인"
+                      : formatManCount(shop.subscriberCount)}
                   </dd>
                 </div>
                 <span aria-hidden="true">·</span>

@@ -1,3 +1,4 @@
+import { mockShortformPhoto } from "@/service/shortform/shortformPhotos";
 import { mockMyShops } from "@/service/shop/shopData";
 
 import type { ShortformCategory, ShortformComment, ShortformDetail } from "./shortformViewerPort";
@@ -354,7 +355,7 @@ export const mockShortforms: MockShortform[] = [...ROWS, ...extraRows()].map(
       shortformId,
       title,
       shopName: shop.name,
-      thumbnailUrl: null,
+      thumbnailUrl: mockShortformPhoto(index),
       videoUrl: MOCK_SHORTFORM_VIDEO_URLS[index % MOCK_SHORTFORM_VIDEO_URLS.length],
       durationSeconds: 40 + (index % 20),
       viewCount,
