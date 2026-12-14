@@ -87,30 +87,34 @@ export function InquiryDetailPanel({
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-neutral">
                 {detail.customerName} 님
-                {detail.customer.membershipLabel ? (
+                {detail.customer?.membershipLabel ? (
                   <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
                     {detail.customer.membershipLabel}
                   </span>
                 ) : null}
-                <span className="font-mono text-[11px] font-normal text-neutral-400">
-                  {detail.customer.phoneMasked}
-                </span>
+                {detail.customer ? (
+                  <span className="font-mono text-[11px] font-normal text-neutral-400">
+                    {detail.customer.phoneMasked}
+                  </span>
+                ) : null}
               </p>
-              <p className="mt-1 text-[11px] text-neutral-500">
-                최근 6개월 누적 구매{" "}
-                <b className="text-neutral">{detail.customer.recentPurchaseCount}회</b>
-                <span className="mx-1.5 text-line" aria-hidden="true">
-                  |
-                </span>
-                총 결제금액{" "}
-                <b className="text-neutral">
-                  ₩{detail.customer.totalPaidAmount.toLocaleString("ko-KR")}
-                </b>
-                <span className="mx-1.5 text-line" aria-hidden="true">
-                  |
-                </span>
-                반품 이력 <b className="text-neutral">{detail.customer.returnCount}건</b>
-              </p>
+              {detail.customer ? (
+                <p className="mt-1 text-[11px] text-neutral-500">
+                  최근 6개월 누적 구매{" "}
+                  <b className="text-neutral">{detail.customer.recentPurchaseCount}회</b>
+                  <span className="mx-1.5 text-line" aria-hidden="true">
+                    |
+                  </span>
+                  총 결제금액{" "}
+                  <b className="text-neutral">
+                    ₩{detail.customer.totalPaidAmount.toLocaleString("ko-KR")}
+                  </b>
+                  <span className="mx-1.5 text-line" aria-hidden="true">
+                    |
+                  </span>
+                  반품 이력 <b className="text-neutral">{detail.customer.returnCount}건</b>
+                </p>
+              ) : null}
             </div>
           </div>
           <Link
@@ -168,7 +172,10 @@ export function InquiryDetailPanel({
               {kstDateTime(detail.createdAt)}
             </span>
           </div>
-          <blockquote className="mt-2 rounded-xl border border-line-soft bg-page/60 px-4 py-4 text-[13px] leading-relaxed text-neutral-700">
+          {detail.title ? (
+            <p className="mt-2 text-sm font-semibold text-neutral">{detail.title}</p>
+          ) : null}
+          <blockquote className="mt-2 whitespace-pre-wrap rounded-xl border border-line-soft bg-page/60 px-4 py-4 text-[13px] leading-relaxed text-neutral-700">
             &ldquo;{detail.content}&rdquo;
           </blockquote>
         </div>

@@ -14,7 +14,7 @@ import { myInquiryService } from "@/service/inquiry/my";
 
 /**
  * 1:1 문의 작성 (/mypage/inquiries/new)
- * 사용자 1:1 문의·첨부 업로드 API 가 백엔드에 없어 가짜 (service/inquiry/my)
+ * API_MODE=api 면 utility-service 문의·첨부 업로드 API (service/inquiry/my)
  * 첨부는 공통 미디어 업로드 흐름(upload-url → S3 PUT → complete)을 그대로 쓴다.
  */
 export default function MypageInquiryNewPage() {

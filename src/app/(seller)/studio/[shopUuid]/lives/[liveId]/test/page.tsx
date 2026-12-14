@@ -31,7 +31,12 @@ async function TestContent({
   const context = await getStudioContext(shopUuid);
   const request = { shopUuid, accessToken: context.accessToken };
   const service = sellerLiveService();
-  const detail = await service.getLive(request, liveId);
+  let detail = await service.getLive(request, liveId);
+  // 방금 만든 라이브는 조회용 데이터에 반영되기까지 몇 초 걸려 404 가 온다 → 잠깐 기다렸다 다시 읽는다
+  for (let tried = 0; query.from === "create" && detail.status === 404 && tried < 8; tried += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    detail = await service.getLive(request, liveId);
+  }
   if (!detail.data || isCanceled(detail.data)) notFound();
   // 방송을 시작했거나 끝난 라이브는 장비 테스트가 필요 없다 → 대시보드로
   if (statusGroup(detail.data.status) !== "waiting")

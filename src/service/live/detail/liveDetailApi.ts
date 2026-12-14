@@ -1,6 +1,7 @@
 import { sameOriginHls } from "@/config/apiuri";
 import { gatewayClient } from "@/service/gatewayClient";
 import { signedLogos } from "@/service/shop/shopImages";
+import { storefrontApi } from "@/service/shop/storefront/storefrontApi";
 import { productDetailService } from "@/service/product/detail";
 import type { ApiResponse } from "@/types/response/apiResponse";
 import type { PageResult } from "@/types/response/pageResult";
@@ -61,6 +62,16 @@ async function fillProducts(products: LiveProduct[]) {
   );
 }
 
+/**
+ * 쇼핑몰 이름은 라이브 조회용 데이터에 아직 안 채워져 null 로 올 수 있다 → shop-service 에서 읽어 채운다.
+ * 못 읽으면 빈 이름으로 둔다.
+ */
+async function fillShop(shop: NonNullable<Extract<LiveDetail, { shop: unknown }>["shop"]>) {
+  if (shop.name) return shop;
+  const { data } = await storefrontApi.getShop(shop.shopId);
+  return { ...shop, name: data?.shopName ?? "", logoUrl: shop.logoUrl ?? data?.logoUrl ?? null };
+}
+
 /** 상세 응답을 화면에서 쓰게 다듬는다 (회원 상세 · 판매자 상세 공통) */
 export async function completeLiveDetail(
   viewer: LiveViewer,
@@ -70,19 +81,18 @@ export async function completeLiveDetail(
   const detail = response.data;
   if (!detail || isCanceled(detail)) return response;
 
-  // 쇼핑몰 이름은 읽기 모델에 아직 안 채워져 null 로 올 수 있다
+  const shop = detail.shop ? await fillShop(detail.shop) : null;
   const data = {
     ...detail,
-    shop: detail.shop
+    shop: shop
       ? {
-          ...detail.shop,
-          name: detail.shop.name ?? "",
+          ...shop,
           logoUrl: (
             await signedLogos(
-              [{ shopUuid: detail.shop.shopId, logoUrl: detail.shop.logoUrl }],
+              [{ shopUuid: shop.shopId, logoUrl: shop.logoUrl }],
               viewer.accessToken
             )
-          )(detail.shop.shopId, detail.shop.logoUrl),
+          )(shop.shopId, shop.logoUrl),
         }
       : null,
     products: await fillProducts(detail.products),

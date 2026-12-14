@@ -34,7 +34,7 @@ const TEMPLATES: Template[] = [
     id: "size",
     label: "[사이즈 안내] 상세 실측 및 체형 핏 추천",
     build: (detail) =>
-      `안녕하세요, ${detail.customerName} 고객님!\n모노 아카이브 고객지원팀입니다.\n\n문의주신 '${detail.product?.productName ?? "상품"}${detail.product?.optionLabel ? ` ${detail.product.optionLabel}` : ""}'의 경우, 평면 기준 허리 단면 실측은 41.5cm이며 후면 히든 밴딩 구조가 적용되어 최대 45cm까지 편안하게 늘어납니다. 평소 31-32인치를 착용하신다면 L 사이즈를 선택하시면 자연스럽고 여유 있는 와이드 실루엣으로 착용 가능하십니다.\n\n감사합니다.`,
+      `안녕하세요, ${detail.customerName} 고객님!\n문의주신 상품의 사이즈 안내드립니다.\n\n- 실측: \n- 추천 사이즈: \n\n감사합니다.`,
   },
   {
     id: "delivery",
@@ -90,7 +90,7 @@ export function InquiryReplyComposer({
     `livepick:inquiry-reply:${shopUuid}:${detail.inquiryId}`
   );
   const photo = useMediaUpload({
-    purpose: "INQUIRY_REPLY_IMAGE",
+    purpose: "INQUIRY_REPLY_ATTACHMENT",
     rule: PHOTO_RULE,
     requestUploadUrl: (request) => requestInquiryMediaUploadAction(shopUuid, request),
     completeUpload: (uploadId) => completeInquiryMediaUploadAction(shopUuid, uploadId),

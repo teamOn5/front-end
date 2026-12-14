@@ -12,7 +12,7 @@ import type { PageResult } from "@/types/response/pageResult";
  * 답변 사진은 공통 미디어 업로드(service/inquiry/media)로 올리고 attachmentMediaIds(UUID) 만 보낸다.
  */
 
-export type InquiryType = "DELIVERY" | "SIZE" | "EXCHANGE" | "COUPON";
+export type InquiryType = "DELIVERY" | "SIZE" | "EXCHANGE" | "COUPON" | "ETC";
 export type InquiryStatus = "WAITING" | "ANSWERED";
 
 /** 목록 위 거르기 칩 */
@@ -29,6 +29,7 @@ export const INQUIRY_TYPE_TAG: Record<InquiryType, string> = {
   SIZE: "사이즈 문의",
   EXCHANGE: "교환/반품",
   COUPON: "쿠폰 적용",
+  ETC: "기타 문의",
 };
 
 /** 상세 제목 */
@@ -37,6 +38,7 @@ export const INQUIRY_TYPE_TITLE: Record<InquiryType, string> = {
   SIZE: "사이즈/실측 문의",
   EXCHANGE: "교환/반품 문의",
   COUPON: "쿠폰/결제 문의",
+  ETC: "기타 문의",
 };
 
 export const INQUIRY_REPLY_LIMITS = { contentMax: 2000, attachmentMax: 3 } as const;
@@ -71,8 +73,10 @@ export type SellerInquiry = {
   customerName: string;
   /** 고객 꼬리표 (예: 단골 VIP). 없으면 null */
   customerTag: string | null;
-  /** 실구매 횟수. 0 이면 일반회원 */
-  purchaseCount: number;
+  /** 실구매 횟수. 0 이면 일반회원, 알 수 없으면 null */
+  purchaseCount: number | null;
+  /** 문의 제목. 없으면 본문만 보여 준다 */
+  title?: string | null;
   content: string;
   product: InquiryProduct | null;
   createdAt: string;
@@ -91,7 +95,8 @@ export type InquiryCustomer = {
 export type InquiryMemo = { memoId: string; author: string; content: string; createdAt: string };
 
 export type InquiryDetail = SellerInquiry & {
-  customer: InquiryCustomer;
+  /** 백엔드에 고객 정보가 없으면 null */
+  customer: InquiryCustomer | null;
   memos: InquiryMemo[];
   /** 같은 고객·같은 유형의 이전 답변 (이전 답변 불러오기) */
   previousReply: string | null;
