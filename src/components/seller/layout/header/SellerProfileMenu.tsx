@@ -75,6 +75,8 @@ export function SellerProfileMenu({
       className={cn("shrink-0 transition-transform", open && "rotate-180")}
     />
   );
+  // 스튜디오 안에서는 지금 쇼핑몰의 로고를 프로필 사진으로 쓴다 (로고가 없으면 사람 아이콘)
+  const currentLogo = shops.find((shop) => shop.shopUuid === currentShopUuid)?.logoUrl ?? null;
   const profileLink = (
     <Link
       href={sellerLinks.studioHome}
@@ -83,12 +85,18 @@ export function SellerProfileMenu({
     >
       <span
         className={cn(
-          "grid shrink-0 place-items-center rounded-full bg-primary text-white",
+          "relative grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-white",
           variant === "chip" ? "size-8 text-xs font-bold" : "size-10"
         )}
         aria-hidden="true"
       >
-        {variant === "chip" ? name.slice(0, 1) : <Icon name="user" size={19} />}
+        {variant === "chip" ? (
+          name.slice(0, 1)
+        ) : currentLogo ? (
+          <MediaImage src={currentLogo} alt="" sizes="40px" className="bg-white" />
+        ) : (
+          <Icon name="user" size={19} />
+        )}
       </span>
     </Link>
   );
