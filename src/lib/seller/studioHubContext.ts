@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { loginRequiredHref } from "@/config/auth/loginRequired";
+import { loginRequiredHref, sellerOnlyHref } from "@/config/auth/loginRequired";
 import { shopApiMode } from "@/lib/apiMode";
+import { canUseStudio } from "@/lib/auth/authRules";
 import { readSession } from "@/lib/session";
 import { notificationService } from "@/service/notification";
 import { MOCK_SELLER_ACCOUNT_UUID } from "@/service/profile/profileData";
@@ -23,6 +24,8 @@ export type StudioHubContext = {
  */
 export const getStudioHubContext = cache(async (): Promise<StudioHubContext> => {
   const session = await readSession();
+  // 일반 회원은 판매자 화면 · 판매자 기능(서버 액션)을 쓸 수 없다
+  if (session && !canUseStudio(session.role)) redirect(sellerOnlyHref("/studio"));
   const accountUuid =
     session?.accountUuid ?? (shopApiMode() === "mock" ? MOCK_SELLER_ACCOUNT_UUID : null);
   if (!accountUuid) redirect(loginRequiredHref("/studio", { seller: true }));

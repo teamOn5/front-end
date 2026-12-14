@@ -6,14 +6,6 @@ import type { ApiResponse } from "@/types/response/apiResponse";
  */
 export const API_FALLBACK = process.env.NEXT_PUBLIC_API_FALLBACK !== "off";
 
-/** 백엔드 주소가 가짜일 때 대신 트는 공개 HLS 시험 영상 */
-export const SAMPLE_STREAM_URL = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
-
-/** DB 더미데이터의 재생 주소. `.example` 은 예약 도메인이고 playback.livepick 은 기본 설정값이라 열리지 않는다 */
-export function isDummyStreamUrl(url: string | null | undefined) {
-  return /^https?:\/\/([^/]+\.example|playback\.livepick)(:\d+)?\//.test(url ?? "");
-}
-
 const ok = (response: ApiResponse<unknown>) => response.status >= 200 && response.status < 300;
 
 /**

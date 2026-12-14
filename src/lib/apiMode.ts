@@ -1,11 +1,14 @@
 /**
  * 가짜 데이터(mock)와 진짜 API(api) 중 무엇을 쓸지.
- * .env 의 API_MODE 로 정한다. 비어 있으면 mock.
+ * .env 의 API_MODE 로 정한다 ("api" 또는 "mock").
+ * 비어 있으면 api. 설정 파일 없이 받아서 켜도 누구에게나 같은 DB 데이터가 보이게 한다.
+ * (로그인까지 하려면 NEXTAUTH_SECRET 이 있어야 한다)
  */
 export type ApiMode = "mock" | "api";
 
 export function apiMode(): ApiMode {
-  return process.env.API_MODE === "api" ? "api" : "mock";
+  const configured = process.env.API_MODE?.trim();
+  return configured === "mock" ? "mock" : "api";
 }
 
 /**

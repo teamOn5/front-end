@@ -1,4 +1,5 @@
 import { mockOk } from "@/service/mockOk";
+import { mockShortformPhoto } from "@/service/shortform/shortformPhotos";
 import { MOCK_SHORTFORM_VIDEO_URLS } from "@/service/shortform/viewer/shortformViewerData";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -26,7 +27,7 @@ function rows(): SellerShortform[] {
   const list: SellerShortform[] = ROWS.map(([title, status, duration, views, likes, date], i) => ({
     shortformId: `seller-short-${i + 1}`,
     title,
-    thumbnailUrl: null,
+    thumbnailUrl: mockShortformPhoto(i),
     status,
     durationSeconds: duration,
     viewCount: views,
@@ -37,7 +38,7 @@ function rows(): SellerShortform[] {
     list.push({
       shortformId: `seller-short-${index + 1}`,
       title: `${EXTRA[index % EXTRA.length]} 꿀팁 ${Math.floor(index / EXTRA.length)}편`,
-      thumbnailUrl: null,
+      thumbnailUrl: mockShortformPhoto(index),
       // 숨김 3개 (위 1개 + 2개), 나머지 공개
       status: index === 9 || index === 17 ? "hidden" : "published",
       durationSeconds: 35 + ((index * 13) % 140),

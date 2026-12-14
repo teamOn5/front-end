@@ -31,8 +31,8 @@ export type StorefrontShop = {
   logoUrl: string | null;
   bannerUrl: string | null;
   createdAt: string | null;
-  /** shop/list 의 구독자 수 (없으면 0) */
-  subscriberCount: number;
+  /** shop/list 의 구독자 수 (없으면 0, 비회원은 알 수 없어 null) */
+  subscriberCount: number | null;
   productCount: number;
   /** (프론트 먼저) 별점. 백엔드에 없으면 null → 화면에서 숨긴다 */
   rating: number | null;

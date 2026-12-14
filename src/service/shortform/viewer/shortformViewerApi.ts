@@ -1,5 +1,6 @@
 import { gatewayClient } from "@/service/gatewayClient";
 import { mockOk } from "@/service/mockOk";
+import { shortformMediaUrls } from "@/service/shortform/shortformMedia";
 import { unsupported } from "@/service/unsupported";
 
 import { shortformReactionApi } from "./shortformReactionApi";
@@ -72,6 +73,7 @@ export const shortformViewerApi: ShortformViewerPort = {
         errors: null,
       };
     }
-    return { ...response, data: toDetail(response.data) };
+    const media = await shortformMediaUrls(shortformId, viewer?.accessToken ?? null);
+    return { ...response, data: { ...toDetail(response.data), ...media } };
   },
 };

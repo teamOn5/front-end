@@ -1,5 +1,6 @@
 import { gatewayClient } from "@/service/gatewayClient";
 import { mockOk } from "@/service/mockOk";
+import { shortformMediaUrls } from "@/service/shortform/shortformMedia";
 import { unsupported } from "@/service/unsupported";
 import type { ShortformResponse } from "@/service/shortform/viewer/shortformViewerPort";
 import type { ApiResponse } from "@/types/response/apiResponse";
@@ -39,7 +40,8 @@ export const sellerShortformApi: SellerShortformPort = {
     });
     if (!response.data) return { ...response, data: null };
     const body = response.data;
-    // 응답에 없는 값(해시태그·카테고리·연결 상품·영상 주소)은 비워 둔다
+    const media = await shortformMediaUrls(shortformId, request.accessToken);
+    // 응답에 없는 값(해시태그·카테고리·연결 상품)은 비워 둔다
     return {
       ...response,
       data: {
@@ -51,8 +53,7 @@ export const sellerShortformApi: SellerShortformPort = {
         hashtags: [],
         categoryPath: [],
         products: [],
-        videoUrl: null,
-        thumbnailUrl: null,
+        ...media,
       },
     };
   },

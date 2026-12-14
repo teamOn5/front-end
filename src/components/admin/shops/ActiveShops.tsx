@@ -1,20 +1,26 @@
 import Link from "next/link";
 
 import { adminCardClass } from "@/components/admin/common/adminUi";
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { cn } from "@/lib/cn";
 import { readSession } from "@/lib/session";
 import { shopListApi } from "@/service/shop/list/shopListApi";
+import { shopListMock } from "@/service/shop/list/shopListMock";
 
 /** 운영 중인 쇼핑몰 (shop-service 목록). 관리자 전용 API 가 아니라 조회만 한다 */
 export async function ActiveShops() {
   const accessToken = (await readSession())?.accessToken || null;
-  const response = await shopListApi.getShops({ page: 0, size: 20, accessToken });
+  const query = { page: 0, size: 20, accessToken };
+  const real = await shopListApi.getShops(query);
+  const standIn = !real.data && API_FALLBACK;
+  const response = standIn ? await shopListMock.getShops(query) : real;
   const rows = response.data?.content ?? [];
 
   return (
     <section className={cn(adminCardClass, "overflow-x-auto")}>
       <h2 className="px-5 pt-5 text-[15px] font-semibold text-neutral">
         운영 중 쇼핑몰 {(response.data?.totalElements ?? 0).toLocaleString("ko-KR")}개
+        {standIn && <span className="ml-2 text-xs text-danger">서버 오류 · 임시 데이터</span>}
         {rows.length > 0 && (
           <span className="ml-2 text-xs text-neutral-500">앞 {rows.length}개</span>
         )}

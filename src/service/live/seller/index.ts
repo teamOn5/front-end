@@ -1,4 +1,3 @@
-import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 
 import { sellerLiveApi } from "./sellerLiveApi";
@@ -10,7 +9,7 @@ import type { SellerLivePort, SellerLiveRequest } from "./sellerLivePort";
  * 백엔드에 없는 기능(채팅 설정·공지)은 진짜 모드에서 "지원하지 않음"으로 실패한다.
  */
 export function sellerLiveService(): SellerLivePort {
-  return apiMode() === "api" ? readsFallback(sellerLiveApi, sellerLiveMock) : sellerLiveMock;
+  return apiMode() === "api" ? sellerLiveApi : sellerLiveMock;
 }
 
 /**

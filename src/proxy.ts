@@ -12,16 +12,21 @@ const REFRESH_MARGIN_MS = 60_000;
 const CHUNK_SIZE = 3933;
 
 /**
- * 미디어 주소를 서버에서 대신 불러 S3 주소로 넘긴다. <img> 요청에는 토큰이 없어 게이트웨이가 401 을 준다.
+ * 미디어 주소를 서버에서 대신 불러 S3 주소로 넘긴다. 로그인 여부와 상관없이 모든 미디어 요청이 여기를 지난다.
+ * <img> 요청에는 토큰이 없어서, 로그인한 사람은 여기서 토큰을 붙인다.
  * next.config 의 rewrite 는 쓰지 않는다: rewrite 가 붙이는 IPv6 X-Forwarded-For(::1)를 백엔드가 400 으로 거절한다.
  */
-async function mediaRedirect(path: string, accessToken: string) {
-  const found = await fetch(`${gatewayOrigin()}${path}`, {
-    headers: { authorization: `Bearer ${accessToken}` },
-    redirect: "manual",
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
+async function mediaRedirect(path: string, accessToken?: string) {
+  const load = (token?: string) =>
+    fetch(`${gatewayOrigin()}${path}`, {
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+  let found = await load(accessToken);
+  // 만료된 토큰 때문에 거절되면 비회원으로 한 번 더 부른다
+  if (accessToken && found?.status === 401) found = await load();
   const location = found?.headers.get("location");
   if (location) return NextResponse.redirect(location, 302);
   return new NextResponse(null, { status: found?.status ?? 502 });
@@ -33,17 +38,18 @@ async function mediaRedirect(path: string, accessToken: string) {
  * 새 refresh 토큰이 사라지고 다음 갱신이 "재사용"으로 거절돼 로그아웃된다.
  */
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const media = request.method === "GET" && isAuthMedia(pathname);
+  const pass = (accessToken?: string) =>
+    media ? mediaRedirect(pathname, accessToken) : NextResponse.next();
+
   const secret = sessionSecret();
-  if (!secret) return NextResponse.next();
+  if (!secret) return pass();
 
   const secure = process.env.NEXTAUTH_URL?.startsWith("https://") ?? Boolean(process.env.VERCEL);
   const name = secure ? "__Secure-next-auth.session-token" : "next-auth.session-token";
   const token = await getToken({ req: request, secret, secureCookie: secure });
-  if (!token?.accessToken || !token.accessExpiresAt) return NextResponse.next();
-  const { pathname } = request.nextUrl;
-  const media = request.method === "GET" && isAuthMedia(pathname);
-  const pass = (accessToken: string) =>
-    media ? mediaRedirect(pathname, accessToken) : NextResponse.next();
+  if (!token?.accessToken || !token.accessExpiresAt) return pass();
   if (Date.now() < token.accessExpiresAt - REFRESH_MARGIN_MS) return pass(token.accessToken);
 
   const next = await refreshAccessToken(token);
