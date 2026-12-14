@@ -19,6 +19,21 @@ export function searchServiceUrl() {
   return configured ? configured.replace(/\/$/, "") : gatewayOrigin();
 }
 
+/**
+ * 영상 서버(nginx-rtmp) 주소. http 만 열려 있어서 https 사이트에서는 브라우저가 직접 못 부른다.
+ * 화면에는 /hls/… 를 주고 next.config 의 rewrite 가 이 주소로 넘긴다.
+ */
+export function hlsOrigin() {
+  const configured = process.env.HLS_ORIGIN?.trim();
+  return (configured || "http://15.164.172.146:8088").replace(/\/$/, "");
+}
+
+/** 영상 서버의 HLS 주소 → 우리 사이트 주소(/hls/…). 다른 주소는 그대로 둔다 */
+export function sameOriginHls(url: string | null) {
+  const prefix = `${hlsOrigin()}/hls/`;
+  return url?.startsWith(prefix) ? `/hls/${url.slice(prefix.length)}` : url;
+}
+
 export function gatewayOrigin() {
   const configured = process.env.GATEWAY_ORIGIN?.trim();
   return (configured || PRODUCTION_GATEWAY_ORIGIN).replace(/\/$/, "");
