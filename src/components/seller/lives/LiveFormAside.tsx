@@ -194,9 +194,7 @@ export function LiveEditAside({
         {pinned ? (
           <div className="mt-3.5 flex items-center gap-3 rounded-xl bg-white/10 p-2.5">
             <span className="relative size-11 shrink-0 overflow-hidden rounded-lg bg-white/10">
-              {pinned.imageUrl ? (
-                <Image src={pinned.imageUrl} alt="" fill sizes="44px" className="object-cover" />
-              ) : null}
+              <Image src={pinned.imageUrl} alt="" fill sizes="44px" className="object-cover" />
             </span>
             <span className="min-w-0">
               <span className="flex items-center gap-1 text-[10px] text-accent">

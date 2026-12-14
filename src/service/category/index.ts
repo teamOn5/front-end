@@ -1,3 +1,4 @@
+import { withFallback } from "@/lib/apiFallback";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { apiMode } from "@/lib/apiMode";
@@ -8,7 +9,7 @@ import type { Category, CategoryPort } from "./categoryPort";
 
 /** API_MODE 에 맞는 구현 (category-service, 게이트웨이 경유) */
 export function categoryService(): CategoryPort {
-  return apiMode() === "api" ? categoryApi : categoryMock;
+  return apiMode() === "api" ? withFallback(categoryApi, categoryMock) : categoryMock;
 }
 
 /** 카테고리는 자주 안 바뀌어서 캐시해 둔다. 바뀌면 updateTag("categories"). */

@@ -7,8 +7,6 @@ import { studioHref } from "@/config/seller/navigation";
 import { getStudioContext } from "@/lib/seller/studioContext";
 import { shopSubscriberService } from "@/service/shop/subscriber";
 
-export const metadata = { title: "구독자 관리 | LIVE PICK" };
-
 const PAGE_SIZE = 20;
 
 /** 쇼핑몰 구독자 목록 (오너·직원 공통) */

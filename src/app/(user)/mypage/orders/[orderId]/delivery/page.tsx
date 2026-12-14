@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -20,10 +19,6 @@ import { currentTime, formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
 import type { DeliveryStatus } from "@/service/order/my/myOrderPort";
-
-export const metadata: Metadata = {
-  title: "배송 상세 | LIVE PICK",
-};
 
 const STATUS_LABEL: Partial<Record<DeliveryStatus, string>> = {
   READY_FOR_SHIPPING: "배송 준비중 (PREPARING)",

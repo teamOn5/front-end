@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -16,10 +15,6 @@ import {
 import { readSession } from "@/lib/session";
 import { getCachedCategories } from "@/service/category";
 import { productListService } from "@/service/product/list";
-
-export const metadata: Metadata = {
-  title: "상품 전체 | LIVE PICK",
-};
 
 /**
  * 상품 전체 목록 (/products?sort=&page=)

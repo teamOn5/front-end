@@ -143,6 +143,8 @@ async function findLive(shopUuid: string, liveId: string) {
 
 /** 사용자 라이브 상세(가짜)가 판매자가 만든 라이브도 열 수 있게 쇼핑몰 상관없이 찾는다 */
 export async function findSellerMockLive(liveId: string): Promise<LiveDetail | null> {
+  // 판매자가 아직 목록을 열지 않았어도 예시 방송은 볼 수 있게 채워 둔다
+  await livesOf("mono-archive");
   for (const [shopUuid, list] of store) {
     const live = list.find((item) => item.liveId === liveId);
     if (live) {

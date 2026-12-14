@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -13,10 +12,6 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { addressService } from "@/service/profile/address";
 import { MAX_ADDRESS_COUNT } from "@/service/profile/address/addressPort";
-
-export const metadata: Metadata = {
-  title: "배송지 관리 | LIVE PICK",
-};
 
 /** 배송지 관리 (/mypage/addresses). 백엔드 API 가 없어 가짜 주소록을 쓴다 (service/profile/address) */
 export default function MypageAddressesPage() {

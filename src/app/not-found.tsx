@@ -2,8 +2,6 @@ import Link from "next/link";
 
 import { ErrorPanel, errorPanelButtonClass } from "@/components/shared/feedback/ErrorPanel";
 
-export const metadata = { title: "페이지를 찾을 수 없어요 | LIVE PICK" };
-
 /** 없는 주소 · notFound() — "화면이 없습니다" 안내 */
 export default function NotFound() {
   return (

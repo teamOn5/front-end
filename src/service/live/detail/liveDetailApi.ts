@@ -1,3 +1,4 @@
+import { API_FALLBACK, isDummyStreamUrl } from "@/lib/apiFallback";
 import { gatewayClient } from "@/service/gatewayClient";
 import { productDetailService } from "@/service/product/detail";
 import type { ApiResponse } from "@/types/response/apiResponse";
@@ -74,6 +75,9 @@ export async function completeLiveDetail(
     shop: detail.shop ? { ...detail.shop, name: detail.shop.name ?? "" } : null,
     products: await fillProducts(detail.products),
   };
+  // 더미 방송은 송출이 없어 일시중지에서 돌아오지 않는다 → 시험 영상을 틀 수 있게 방송 중으로 본다
+  if (API_FALLBACK && data.status === "PAUSED" && isDummyStreamUrl(data.playbackUrl))
+    data.status = "RUNNING";
   // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
   if (data.status === "RUNNING" || data.status === "PAUSED") {
     const count = await gatewayClient.get<ViewerCountResponse>(

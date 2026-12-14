@@ -7,8 +7,6 @@ import { LiveMonitoring } from "@/components/admin/lives/LiveMonitoring";
 import { currentTime } from "@/lib/admin/adminFormat";
 import { adminLiveService } from "@/service/admin/live";
 
-export const metadata = { title: "라이브 방송 모니터링 | LIVE PICK ADMIN" };
-
 /** 라이브 방송 모니터링 (디자인 없음: 팀 화면 톤) */
 export default function Page({ searchParams }: PageProps<"/admin/lives">) {
   return (

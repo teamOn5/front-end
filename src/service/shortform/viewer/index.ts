@@ -1,3 +1,4 @@
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 
 import { shortformViewerApi } from "./shortformViewerApi";
@@ -9,7 +10,7 @@ import type { ShortformSort, ShortformViewerPort } from "./shortformViewerPort";
  * 숏폼은 좋아요·댓글 수가 바뀌고 로그인마다 달라서 캐시하지 않는다.
  */
 export function shortformViewerService(): ShortformViewerPort {
-  return apiMode() === "api" ? shortformViewerApi : shortformViewerMock;
+  return apiMode() === "api" && !API_FALLBACK ? shortformViewerApi : shortformViewerMock;
 }
 
 /**
@@ -18,5 +19,7 @@ export function shortformViewerService(): ShortformViewerPort {
  */
 export function feedCursorAfter(shortformId: string, category: string | null, sort: ShortformSort) {
   // 진짜 모드는 피드 API 가 없어 다음 숏폼이 없다
-  return apiMode() === "api" ? null : mockFeedCursorAfter(shortformId, category, sort);
+  return apiMode() === "api" && !API_FALLBACK
+    ? null
+    : mockFeedCursorAfter(shortformId, category, sort);
 }

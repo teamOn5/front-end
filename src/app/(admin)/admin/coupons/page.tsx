@@ -17,8 +17,6 @@ import { adminCouponService } from "@/service/admin/coupon";
 import type { AdminCouponQuery } from "@/service/admin/coupon/adminCouponPort";
 import { COUPON_STATUS_LABEL } from "@/service/coupon/manage/couponManagePort";
 
-export const metadata = { title: "쿠폰 현황 | LIVE PICK ADMIN" };
-
 type Params = PageProps<"/admin/coupons">["searchParams"];
 
 const PAGE_SIZE = 20;

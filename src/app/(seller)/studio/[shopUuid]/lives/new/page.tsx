@@ -8,8 +8,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 
 import { loadLiveFormData } from "../liveFormData";
 
-export const metadata = { title: "라이브 생성 | LIVE PICK" };
-
 /** 라이브 생성 (STEP 01 라이브 정보 → STEP 02 방송 준비) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/lives/new">) {
   return (

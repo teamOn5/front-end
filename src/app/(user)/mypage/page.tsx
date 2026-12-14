@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -22,10 +21,6 @@ import { addressService } from "@/service/profile/address";
 import { getDashboardSummary } from "@/service/profile/dashboard";
 import { meProfileService } from "@/service/profile/me";
 import { mySubscriptionService } from "@/service/shop/mySubscription";
-
-export const metadata: Metadata = {
-  title: "마이페이지 | LIVE PICK",
-};
 
 /**
  * 마이페이지 대시보드 (/mypage)

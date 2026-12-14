@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -12,10 +11,6 @@ import {
 import { currentTime } from "@/lib/user/mypageFormat";
 import { readLiveViewer } from "@/lib/live/liveViewer";
 import { liveListService } from "@/service/live/list";
-
-export const metadata: Metadata = {
-  title: "라이브 목록 | LIVE PICK",
-};
 
 /**
  * 라이브 목록 (/lives?scope=&status=&category=&q=&sort=&view=&page=)

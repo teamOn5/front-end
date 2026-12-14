@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -12,10 +11,6 @@ import { orderRoutes } from "@/config/user/orderNavigation";
 import { apiMode } from "@/lib/apiMode";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
-
-export const metadata: Metadata = {
-  title: "취소·반품 신청 | LIVE PICK",
-};
 
 /**
  * 주문 상세 및 결제취소·반품 신청 (/mypage/orders/{orderId}/return)

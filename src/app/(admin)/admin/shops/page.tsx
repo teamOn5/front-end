@@ -16,8 +16,6 @@ import { apiMode } from "@/lib/apiMode";
 import { adminConsoleService } from "@/service/admin/console";
 import { shopReviewService } from "@/service/admin/review";
 
-export const metadata = { title: "입점 심사 관리 | LIVE PICK ADMIN" };
-
 /** 입점 심사 관리 목록 (디자인: 관리자 페이지 — 쇼핑몰 입점 관리) */
 export default function Page() {
   return (

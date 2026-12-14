@@ -127,9 +127,7 @@ export function ProductThumb({
       className={cn("relative block shrink-0 overflow-hidden rounded-xl bg-surface", className)}
       style={{ width: size, height: size }}
     >
-      {src ? (
-        <MypageImage src={src} alt={alt} fill sizes={`${size}px`} className="object-cover" />
-      ) : null}
+      <MypageImage src={src} alt={alt} fill sizes={`${size}px`} className="object-cover" />
       {children}
     </span>
   );

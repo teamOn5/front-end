@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -12,10 +11,6 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { orderRoutes } from "@/config/user/orderNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
-
-export const metadata: Metadata = {
-  title: "결제 취소·환불 신청 | LIVE PICK",
-};
 
 /** 주문 상세 및 결제취소·환불 신청 (/mypage/orders/{orderId}/cancel). POST /api/v1/orders/{orderId}/cancel */
 export default function OrderCancelPage({ params }: PageProps<"/mypage/orders/[orderId]/cancel">) {

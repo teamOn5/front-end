@@ -7,8 +7,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 
 import { loadShortformFormData } from "../shortformFormData";
 
-export const metadata = { title: "숏폼 업로드 | LIVE PICK" };
-
 /** 숏폼 직접 업로드 */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/shorts/new">) {
   return (

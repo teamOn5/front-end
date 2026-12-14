@@ -8,8 +8,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { shopApplyService } from "@/service/shop/apply";
 import { shopSettingsService } from "@/service/shop/settings";
 
-export const metadata = { title: "스토어 정보 수정 & 환경설정 | LIVE PICK" };
-
 /** 스토어 정보 수정 & 환경설정 (오너 전용. 직원은 (owner)/layout 에서 대시보드로 보낸다) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/settings">) {
   return (

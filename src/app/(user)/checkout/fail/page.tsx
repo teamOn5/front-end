@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -26,10 +25,6 @@ import { currentTime, formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
 import { paymentService } from "@/service/payment";
-
-export const metadata: Metadata = {
-  title: "결제 실패 | LIVE PICK",
-};
 
 /** 결제 대기 유지 시간 */
 const HOLD_MS = 24 * 60 * 60 * 1000;

@@ -125,17 +125,13 @@ export function InquiryDetailPanel({
           <div className="mt-3 flex flex-col gap-3 rounded-xl border border-line-soft bg-tertiary/20 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-white text-neutral-400">
-                {detail.product.thumbnailUrl ? (
-                  <Image
-                    src={detail.product.thumbnailUrl}
-                    alt=""
-                    fill
-                    sizes="56px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <DashboardIcon name="bag" size={18} />
-                )}
+                <Image
+                  src={detail.product.thumbnailUrl}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover"
+                />
               </span>
               <div className="min-w-0">
                 <span className="rounded border border-line bg-white px-1.5 py-0.5 text-[10px] font-semibold text-neutral-700">

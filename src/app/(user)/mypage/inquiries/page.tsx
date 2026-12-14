@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -27,10 +26,6 @@ import {
   type MyInquiryStatus,
   type MyInquiryType,
 } from "@/service/inquiry/my/myInquiryPort";
-
-export const metadata: Metadata = {
-  title: "문의 내역 | LIVE PICK",
-};
 
 type View = "list" | "compact";
 type State = Omit<MyInquiryQuery, "size"> & { size: 10 | 20; view: View };

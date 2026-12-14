@@ -76,6 +76,28 @@ function toListItem(order: MyOrderDetail): MyOrderListItem {
 
 let sequence = 984_210;
 
+/** 대신 만든 주문의 받는 사람을 실제 배송지로 바꾼다 */
+export function setMockReceiver(
+  accountUuid: string,
+  orderId: string,
+  receiver: MyOrderDetail["receiver"]
+) {
+  const order = find(accountUuid, orderId);
+  if (!order) return;
+  order.receiver = receiver;
+  order.ordererName = receiver?.name ?? order.ordererName;
+}
+
+/** 이 쇼핑몰에 들어온 결제 완료 주문 (판매자 주문 화면에 함께 보여 준다) */
+export function mockPaidOrdersOfShop(shopId: string) {
+  return [...(shared.__livepickMyOrderStoreV2?.values() ?? [])]
+    .flatMap((entry) => entry.orders.map(synced))
+    .filter((order) => order.status !== "CREATED")
+    .flatMap((order) =>
+      order.shops.filter((shop) => shop.shopId === shopId).map((shop) => ({ order, shop }))
+    );
+}
+
 export const myOrderMock: MyOrderPort = {
   async getSummary(viewer) {
     const orders = account(viewer.accountUuid)

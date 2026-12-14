@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,8 +6,6 @@ import { LiveLoginGate } from "@/components/user/live/detail/LiveLoginGate";
 import { readLiveViewer } from "@/lib/live/liveViewer";
 import { liveDetailService } from "@/service/live/detail";
 import { isCanceled } from "@/service/live/detail/liveDetailPort";
-
-export const metadata: Metadata = { title: "라이브 | LIVE PICK" };
 
 /**
  * 라이브 상세 (/lives/{liveId}) — live-service LIVE-19 GET /api/v1/lives/{liveId}

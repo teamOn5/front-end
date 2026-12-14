@@ -1,3 +1,4 @@
+import { readsFallback } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 
 import { liveMediaApi } from "./liveMediaApi";
@@ -11,5 +12,7 @@ import type { LiveMediaPort } from "./liveMediaPort";
 const LIVE_MEDIA_API_READY = true;
 
 export function liveMediaService(): LiveMediaPort {
-  return apiMode() === "api" && LIVE_MEDIA_API_READY ? liveMediaApi : liveMediaMock;
+  return apiMode() === "api" && LIVE_MEDIA_API_READY
+    ? readsFallback(liveMediaApi, liveMediaMock)
+    : liveMediaMock;
 }

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -11,8 +10,6 @@ import { ProductGallery } from "@/components/user/product/ProductGallery";
 import { ProductPurchasePanel } from "@/components/user/product/ProductPurchasePanel";
 import { productDetailService } from "@/service/product/detail";
 import type { ProductCategory } from "@/service/product/manage/productManagePort";
-
-export const metadata: Metadata = { title: "상품 상세 | LIVE PICK" };
 
 const CATEGORY_EN: Record<ProductCategory, string> = {
   OUTER: "OUTERWEAR",

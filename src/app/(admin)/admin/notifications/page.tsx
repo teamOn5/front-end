@@ -7,8 +7,6 @@ import { NotificationTemplates } from "@/components/admin/notifications/Notifica
 import { readSession } from "@/lib/session";
 import { adminNotificationApi } from "@/service/notification/admin/adminNotificationApi";
 
-export const metadata = { title: "알림 템플릿 | LIVE PICK ADMIN" };
-
 /** 알림 템플릿 관리. notification-service 관리자 API */
 export default function Page({ searchParams }: PageProps<"/admin/notifications">) {
   return (

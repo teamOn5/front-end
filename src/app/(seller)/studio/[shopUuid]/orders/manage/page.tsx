@@ -9,8 +9,6 @@ import { currentTime } from "@/lib/user/mypageFormat";
 import { sellerOrderService } from "@/service/order/seller";
 import type { SellerOrderQuery } from "@/service/order/seller/sellerOrderPort";
 
-export const metadata = { title: "주문 관리 현황 | LIVE PICK" };
-
 /** 주문 관리 현황 (오너·직원 공통) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/orders/manage">) {
   return (

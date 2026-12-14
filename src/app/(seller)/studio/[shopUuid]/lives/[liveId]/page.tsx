@@ -9,8 +9,6 @@ import { getStudioContext } from "@/lib/seller/studioContext";
 import { isCanceled } from "@/service/live/detail/liveDetailPort";
 import { sellerLiveChatEnabled, sellerLiveService } from "@/service/live/seller";
 
-export const metadata = { title: "라이브 대시보드 | LIVE PICK" };
-
 /** 라이브 준비하기(OBS 송출 점검 → 방송 시작) · 방송 중 대시보드 · 종료 결과 */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/lives/[liveId]">) {
   return (

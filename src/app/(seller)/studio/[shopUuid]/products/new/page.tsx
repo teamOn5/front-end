@@ -4,8 +4,6 @@ import { DashboardSkeleton } from "@/components/seller/dashboard/DashboardSkelet
 import { ProductRegisterForm } from "@/components/seller/products/ProductRegisterForm";
 import { getStudioContext } from "@/lib/seller/studioContext";
 
-export const metadata = { title: "신규 상품 등록 | LIVE PICK" };
-
 /** 신규 상품 등록 (오너·직원 공통) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/products/new">) {
   return (

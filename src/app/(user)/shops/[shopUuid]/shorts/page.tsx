@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -7,8 +6,6 @@ import { ShopSectionHeading } from "@/components/user/shop/common/ShopSectionHea
 import { ShopTabSkeleton } from "@/components/user/shop/common/ShopTabSkeleton";
 import { ShopShortsRow } from "@/components/user/shop/home/ShopShortsRow";
 import { shopShortService } from "@/service/shortform/shop";
-
-export const metadata: Metadata = { title: "숏폼 | LIVE PICK" };
 
 /** 스토어 숏폼 (/shops/{shopUuid}/shorts) — (임시) 가짜 숏폼 목록 */
 export default function ShopShortsPage({ params }: PageProps<"/shops/[shopUuid]/shorts">) {

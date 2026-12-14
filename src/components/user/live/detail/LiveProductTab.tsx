@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 
+import { addLiveToCartAction } from "@/actions/user/liveCartActions";
+import { LoginRequiredDialog } from "@/components/shared/feedback/LoginRequiredDialog";
 import { MediaImage } from "@/components/shared/media/MediaImage";
+import { orderRoutes } from "@/config/user/orderNavigation";
 import { cn } from "@/lib/cn";
 import { won } from "@/lib/live/liveRules";
 import type { LiveDetailBody, LiveProduct } from "@/service/live/detail/liveDetailPort";
@@ -18,12 +22,16 @@ const MAX_QUANTITY = 99;
  * 상품 탭: 라이브를 보면서 옵션을 담고 → 장바구니 / 바로 구매하기.
  * 라이브 상품은 옵션 단위라서 [+] 한 번이 그 옵션 하나를 담는다.
  * 상품을 누르면 상품 상세로 가고, 라이브는 오른쪽 아래(PIP)에서 계속된다.
- * (임시) 장바구니·주문 API 는 아직 없어 안내 문구만 보여 준다.
+ * 담기와 바로 구매는 상품 상세와 같은 장바구니를 쓴다.
  */
 export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
   const products = [...detail.products].sort((a, b) => a.displayOrder - b.displayOrder);
   const [picked, setPicked] = useState<Picked[]>([]);
   const [status, setStatus] = useState<string | null>(null);
+  const [loginRequired, setLoginRequired] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
 
   const byOption = new Map(products.map((product) => [product.productOptionId, product]));
   const lines = picked
@@ -31,6 +39,24 @@ export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
     .filter((item): item is Picked & { product: LiveProduct } => Boolean(item.product));
   const totalCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const totalPrice = lines.reduce((sum, line) => sum + line.product.salePrice * line.quantity, 0);
+
+  const submit = (buyNow: boolean) =>
+    startTransition(async () => {
+      setStatus(null);
+      const done = await addLiveToCartAction({ liveId: detail.liveId, lines: picked, buyNow });
+      if (!done.ok) {
+        if (done.loginRequired) setLoginRequired(true);
+        else setStatus(done.message);
+        return;
+      }
+      if (buyNow) {
+        const items = done.cartItemIds.join(",");
+        router.push(`${orderRoutes.checkout}?items=${encodeURIComponent(items)}`);
+        return;
+      }
+      setStatus(`장바구니에 ${totalCount}개 상품을 담았어요.`);
+      setPicked([]);
+    });
 
   const add = (product: LiveProduct) => {
     setStatus(null);
@@ -220,8 +246,8 @@ export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
         <div className="mt-3 grid grid-cols-[auto_1fr] gap-2">
           <button
             type="button"
-            disabled={lines.length === 0}
-            onClick={() => setStatus(`장바구니에 ${totalCount}개 상품을 담았어요.`)}
+            disabled={lines.length === 0 || pending}
+            onClick={() => submit(false)}
             className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-surface px-4 text-sm font-medium text-neutral hover:bg-tertiary disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LiveIcon name="bag" size={16} />
@@ -229,8 +255,8 @@ export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
           </button>
           <button
             type="button"
-            disabled={lines.length === 0}
-            onClick={() => setStatus("주문서 화면은 주문 서비스가 연결되면 열려요.")}
+            disabled={lines.length === 0 || pending}
+            onClick={() => submit(true)}
             className={cn(
               "inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(19,56,38,0.7)] hover:bg-primary-800",
               "disabled:cursor-not-allowed disabled:opacity-50"
@@ -244,6 +270,12 @@ export function LiveProductTab({ detail }: { detail: LiveDetailBody }) {
           {status}
         </p>
       </div>
+      <LoginRequiredDialog
+        open={loginRequired}
+        onClose={() => setLoginRequired(false)}
+        feature="장바구니"
+        callbackPath={pathname}
+      />
     </div>
   );
 }

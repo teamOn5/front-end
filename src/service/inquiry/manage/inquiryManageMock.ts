@@ -23,6 +23,36 @@ function inquiriesOf(shopUuid: string) {
   return list;
 }
 
+/** 회원이 쇼핑몰에 보낸 문의를 판매자 문의함에 넣는다 (id 는 회원 쪽과 같다) */
+export function receiveCustomerInquiry(
+  shopUuid: string,
+  entry: Pick<InquiryDetail, "inquiryId" | "inquiryNo" | "type" | "content">
+) {
+  inquiriesOf(shopUuid).unshift({
+    ...entry,
+    status: "WAITING",
+    customerName: "회*원",
+    customerTag: null,
+    purchaseCount: 0,
+    product: null,
+    createdAt: new Date().toISOString(),
+    reply: null,
+    customer: {
+      phoneMasked: "010-****-****",
+      membershipLabel: null,
+      recentPurchaseCount: 0,
+      totalPaidAmount: 0,
+      returnCount: 0,
+    },
+    memos: [],
+    previousReply: null,
+  });
+}
+
+export function sellerReplyOf(shopUuid: string, inquiryId: string) {
+  return inquiriesOf(shopUuid).find((item) => item.inquiryId === inquiryId)?.reply ?? null;
+}
+
 function notFound<T>(): ApiResponse<T> {
   return {
     status: 404,

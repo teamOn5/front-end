@@ -54,9 +54,7 @@ export function SellerProductCell({ row }: { row: SellerOrderRow }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-surface">
-        {first.imageUrl ? (
-          <Image src={first.imageUrl} alt="" fill sizes="48px" className="object-cover" />
-        ) : null}
+        <Image src={first.imageUrl} alt="" fill sizes="48px" className="object-cover" />
       </span>
       <span className="min-w-0">
         <span className="block truncate text-xs font-semibold text-neutral">

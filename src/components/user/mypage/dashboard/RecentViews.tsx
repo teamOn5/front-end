@@ -82,15 +82,13 @@ export function RecentViews({
               <li key={item.id}>
                 <Link href={item.href} className="group block">
                   <span className="relative block aspect-[13/23] overflow-hidden rounded-xl bg-surface">
-                    {item.thumbnailUrl && (
-                      <MypageImage
-                        src={item.thumbnailUrl}
-                        alt={item.title}
-                        fill
-                        sizes="(min-width: 1024px) 140px, 45vw"
-                        className="object-cover transition-transform group-hover:scale-105"
-                      />
-                    )}
+                    <MypageImage
+                      src={item.thumbnailUrl}
+                      alt={item.title}
+                      fill
+                      sizes="(min-width: 1024px) 140px, 45vw"
+                      className="object-cover transition-transform group-hover:scale-105"
+                    />
                     <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
                     <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-primary/85 px-2 py-0.5 text-[10px] text-white">
                       {short && <MypageIcon name="playCircle" size={11} />}

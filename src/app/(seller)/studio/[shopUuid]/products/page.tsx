@@ -10,8 +10,6 @@ import type {
   ProductListQuery,
 } from "@/service/product/manage/productManagePort";
 
-export const metadata = { title: "상품 및 가용 재고 관리 | LIVE PICK" };
-
 const FIRST_QUERY: ProductListQuery = {
   category: "ALL",
   keyword: "",

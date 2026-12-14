@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -24,10 +23,6 @@ import { formatDotTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
 import { meProfileService } from "@/service/profile/me";
-
-export const metadata: Metadata = {
-  title: "주문 완료 | LIVE PICK",
-};
 
 /** 주문 완료 (/checkout/complete?orderId=). GET /api/v1/orders/{orderId} + 결제 조회 */
 export default function CheckoutCompletePage({ searchParams }: PageProps<"/checkout/complete">) {

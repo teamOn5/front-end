@@ -8,5 +8,11 @@ import { UserSidebar } from "./UserSidebar";
 export async function UserSidebarData() {
   const session = apiMode() === "api" ? await readSession() : null;
   const categories = await getCachedCategories(session?.accessToken || null);
-  return <UserSidebar categories={categories} />;
+  return (
+    <UserSidebar
+      categories={categories}
+      // 카테고리 조회는 로그인해야 열린다
+      emptyText={session ? "카테고리를 불러오지 못했어요" : "로그인하면 볼 수 있어요"}
+    />
+  );
 }

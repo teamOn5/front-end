@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { MypageSkeleton } from "@/components/user/mypage/common/mypageUi";
 import { NotificationBoard } from "@/components/user/mypage/notification/NotificationBoard";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
-
-export const metadata: Metadata = {
-  title: "알림 관리 | LIVE PICK",
-};
 
 /** 알림 관리 (/mypage/notifications?tab=&page=) */
 export default function MypageNotificationsPage({

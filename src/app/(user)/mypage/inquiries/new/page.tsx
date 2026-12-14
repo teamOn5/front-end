@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -12,10 +11,6 @@ import { InquiryForm } from "@/components/user/mypage/inquiry/InquiryForm";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myInquiryService } from "@/service/inquiry/my";
-
-export const metadata: Metadata = {
-  title: "1:1 문의 작성하기 | LIVE PICK",
-};
 
 /**
  * 1:1 문의 작성 (/mypage/inquiries/new)

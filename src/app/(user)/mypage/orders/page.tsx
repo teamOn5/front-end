@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -22,10 +21,6 @@ import { requireUserViewer } from "@/lib/user/userViewer";
 import { myOrderService } from "@/service/order/my";
 import type { MyOrderCard, MyOrderTab } from "@/service/order/my/myOrderPort";
 import { MY_ORDER_TABS } from "@/service/order/my/myOrderRules";
-
-export const metadata: Metadata = {
-  title: "주문 내역 관리 | LIVE PICK",
-};
 
 const STEP = 10;
 type State = { tab: MyOrderTab; months: 1 | 3 | 6; keyword: string; limit: number };

@@ -11,8 +11,6 @@ import { sellerLiveChatEnabled, sellerLiveService } from "@/service/live/seller"
 
 import { loadLiveFormData } from "../../liveFormData";
 
-export const metadata = { title: "라이브 수정 | LIVE PICK" };
-
 /** 라이브 수정 (방송 전 라이브만) */
 export default function Page({ params }: PageProps<"/studio/[shopUuid]/lives/[liveId]/edit">) {
   return (
@@ -55,6 +53,7 @@ async function EditLiveContent({
       shopUuid={shopUuid}
       liveId={liveId}
       lock={lock}
+      scheduled={live.status === "CREATED" || live.status === "READY"}
       pinned={live.products[0] ?? null}
       products={data.products}
       coupons={data.coupons}

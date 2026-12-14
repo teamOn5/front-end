@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -10,8 +9,6 @@ import {
 } from "@/components/user/shop/info/StoreInfoSections";
 import { loadStorefrontShop } from "@/lib/shop/storefrontLoader";
 import { storefrontService } from "@/service/shop/storefront";
-
-export const metadata: Metadata = { title: "스토어 정보 | LIVE PICK" };
 
 /**
  * 스토어 정보 (/shops/{shopUuid}/info)

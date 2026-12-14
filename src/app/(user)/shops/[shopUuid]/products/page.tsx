@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -8,8 +7,6 @@ import { ProductCatalog } from "@/components/user/shop/products/ProductCatalog";
 import { loadStorefrontShop } from "@/lib/shop/storefrontLoader";
 import { shopProductService } from "@/service/product/shop";
 import { storefrontService } from "@/service/shop/storefront";
-
-export const metadata: Metadata = { title: "전체 상품 | LIVE PICK" };
 
 /** 스토어 전체 상품 (/shops/{shopUuid}/products) — (임시) 가짜 상품 목록 */
 export default function ShopProductsPage({ params }: PageProps<"/shops/[shopUuid]/products">) {

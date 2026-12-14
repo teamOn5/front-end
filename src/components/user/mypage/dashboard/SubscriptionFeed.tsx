@@ -37,15 +37,7 @@ export function ShopProductTile({
   return (
     <li className="flex items-center gap-3 rounded-lg bg-white p-2">
       <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-surface">
-        {product.thumbnailUrl && (
-          <MypageImage
-            src={product.thumbnailUrl}
-            alt=""
-            fill
-            sizes="56px"
-            className="object-cover"
-          />
-        )}
+        <MypageImage src={product.thumbnailUrl} alt="" fill sizes="56px" className="object-cover" />
       </span>
       <span className="min-w-0 text-xs">
         <span className="block truncate text-neutral">{product.name}</span>

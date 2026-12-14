@@ -125,15 +125,13 @@ export function LiveListCard({
         view === "grid" ? "aspect-[8/5]" : "aspect-[8/5] w-full sm:w-72 sm:shrink-0"
       )}
     >
-      {live.thumbnailUrl && (
-        <MypageImage
-          src={live.thumbnailUrl}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 320px, 90vw"
-          className={cn("object-cover", ended && "brightness-90")}
-        />
-      )}
+      <MypageImage
+        src={live.thumbnailUrl}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 320px, 90vw"
+        className={cn("object-cover", ended && "brightness-90")}
+      />
       <Link href={href} onClick={guardWatch} aria-label={live.title} className="absolute inset-0" />
 
       <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
@@ -181,15 +179,13 @@ export function LiveListCard({
           )}
         >
           <span className="relative size-7 overflow-hidden rounded-md bg-white">
-            {live.productThumbnails[0] && (
-              <MypageImage
-                src={live.productThumbnails[0]}
-                alt=""
-                fill
-                sizes="28px"
-                className="object-cover"
-              />
-            )}
+            <MypageImage
+              src={live.productThumbnails[0]}
+              alt=""
+              fill
+              sizes="28px"
+              className="object-cover"
+            />
           </span>
           연관 상품{" "}
           <b className={variant === "manage" ? "text-white" : "text-secondary"}>

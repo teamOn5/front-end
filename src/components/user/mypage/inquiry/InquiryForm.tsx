@@ -293,15 +293,13 @@ export function InquiryForm({
         {order ? (
           <div className="mt-3 flex items-center gap-4 rounded-xl bg-surface px-4 py-3">
             <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-white">
-              {order.thumbnailUrl && (
-                <MypageImage
-                  src={order.thumbnailUrl}
-                  alt=""
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                />
-              )}
+              <MypageImage
+                src={order.thumbnailUrl}
+                alt=""
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
               {order.fromLive && (
                 <span className="absolute bottom-1 left-1 rounded bg-primary px-1 text-[9px] font-bold text-white">
                   LIVE

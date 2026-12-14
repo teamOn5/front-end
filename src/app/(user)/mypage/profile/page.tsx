@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { authApiMode } from "@/lib/apiMode";
 import { connection } from "next/server";
@@ -17,10 +16,6 @@ import { mypageRoutes } from "@/config/user/mypageNavigation";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { meProfileService } from "@/service/profile/me";
 import { MOCK_MILEAGE_POINT } from "@/service/profile/me/meProfileData";
-
-export const metadata: Metadata = {
-  title: "개인정보 수정 | LIVE PICK",
-};
 
 /**
  * 개인정보 수정 (/mypage/profile)

@@ -15,8 +15,6 @@ import { adminConsoleService } from "@/service/admin/console";
 import { shopReviewService } from "@/service/admin/review";
 import { isWaitingReview } from "@/service/admin/review/shopReviewPort";
 
-export const metadata = { title: "대시보드 홈 | LIVE PICK ADMIN" };
-
 /** 관리자 대시보드 홈 (디자인 없음: 팀 화면 톤으로 구성) */
 export default function Page() {
   return (

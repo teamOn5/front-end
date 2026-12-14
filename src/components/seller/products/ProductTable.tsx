@@ -184,13 +184,7 @@ function ProductRow({ shopUuid, row, checked, onCheck, stocking, onStockIn }: Ro
       </td>
       <td className="px-3">
         <div className="relative mx-auto size-12 overflow-hidden rounded-lg border border-line-soft bg-surface">
-          {row.thumbnailUrl ? (
-            <Image src={row.thumbnailUrl} alt="" fill sizes="48px" className="object-cover" />
-          ) : (
-            <span className="grid size-full place-items-center text-neutral-400">
-              <DashboardIcon name="image" size={16} />
-            </span>
-          )}
+          <Image src={row.thumbnailUrl} alt="" fill sizes="48px" className="object-cover" />
         </div>
       </td>
       <td className="px-3">

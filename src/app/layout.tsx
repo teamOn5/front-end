@@ -21,8 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LIVE PICK",
+  title: "Live Pick",
   description: "라이브로 연결되는 취향과 쇼핑",
+  icons: { icon: "/images/favicon01.png" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

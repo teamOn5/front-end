@@ -1,4 +1,5 @@
 import { mockOk } from "@/service/mockOk";
+import { mockPaidOrdersOfShop } from "@/service/order/my/myOrderMock";
 import { pageOf } from "@/service/order/my/myOrderPort";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
@@ -18,6 +19,29 @@ function rows(shopUuid: string) {
   if (!found) {
     found = mockSellerOrders();
     store.set(shopUuid, found);
+  }
+  // 구매 화면에서 만든 임시 주문도 함께 보여 준다
+  for (const { order, shop } of mockPaidOrdersOfShop(shopUuid)) {
+    if (found.some((row) => row.orderShopId === shop.orderShopId)) continue;
+    found.unshift({
+      orderShopId: shop.orderShopId,
+      orderId: order.orderId,
+      orderNumber: order.orderNumber,
+      orderStatus: order.status,
+      deliveryStatus: shop.deliveryStatus,
+      orderedAt: order.orderedAt,
+      paidAt: order.paidAt,
+      receiverName: order.receiver?.name ?? "",
+      receiverPhone: order.receiver?.phone ?? null,
+      receiverAddress:
+        `${order.receiver?.address ?? ""} ${order.receiver?.addressDetail ?? ""}`.trim(),
+      ordererName: order.ordererName,
+      productAmount: shop.productAmount,
+      discountAmount: shop.discountAmount,
+      deliveryFee: shop.deliveryFee,
+      paymentAmount: shop.paymentAmount,
+      items: shop.items,
+    });
   }
   return found;
 }

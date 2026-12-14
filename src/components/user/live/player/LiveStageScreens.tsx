@@ -24,7 +24,7 @@ function StageFrame({
     <div
       className={cn(
         "absolute inset-0 z-10 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(29,77,52,0.88),rgba(10,32,21,0.96))] text-center text-white backdrop-blur-sm",
-        mode === "full" ? "gap-3 px-6 pt-10 sm:gap-4" : "gap-1.5 px-3",
+        mode === "full" ? "gap-2 px-4 pt-8 sm:gap-4 sm:px-6 sm:pt-10" : "gap-1.5 px-3",
         className
       )}
     >
@@ -48,7 +48,11 @@ function Title({ mode, children }: { mode: LivePlayerMode; children: React.React
 
 function Body({ mode, children }: { mode: LivePlayerMode; children: React.ReactNode }) {
   if (mode === "pip") return null;
-  return <p className="max-w-md text-xs leading-6 text-white/75 sm:text-sm">{children}</p>;
+  return (
+    <p className="hidden max-w-md text-xs leading-6 text-white/75 sm:block sm:text-sm">
+      {children}
+    </p>
+  );
 }
 
 function Spinner({ mode }: { mode: LivePlayerMode }) {
@@ -162,8 +166,8 @@ export function EndedScreen({
     <StageFrame mode={mode}>
       <span
         className={cn(
-          "grid place-items-center rounded-full bg-white/10 text-accent-soft",
-          mode === "full" ? "size-14" : "size-8"
+          "place-items-center rounded-full bg-white/10 text-accent-soft",
+          mode === "full" ? "hidden size-14 sm:grid" : "grid size-8"
         )}
       >
         <LiveIcon name="clapper" size={mode === "full" ? 26 : 16} />

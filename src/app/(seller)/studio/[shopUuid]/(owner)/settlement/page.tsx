@@ -1,5 +1,3 @@
-export const metadata = { title: "정산 관리 | LIVE PICK" };
-
 const STATS = ["이번 달 판매액", "플랫폼 수수료", "정산 예정 금액", "지급 완료 금액"];
 const COLUMNS = ["정산 기간", "주문 수", "판매액", "환불", "수수료", "지급액", "상태", "지급일"];
 const card = "rounded-2xl border border-line-soft bg-white";
