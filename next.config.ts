@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { gatewayOrigin } from "./src/config/apiuri";
+import { gatewayOrigin, hlsOrigin } from "./src/config/apiuri";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // 라이브 영상(HLS): https 화면에서 http 영상 서버를 직접 부르면 차단돼서 여기서 넘긴다
+      { source: "/hls/:file", destination: `${hlsOrigin()}/hls/:file` },
       {
         source: "/api/:path((?!auth).*)",
         destination: `${gatewayOrigin()}/api/:path`,

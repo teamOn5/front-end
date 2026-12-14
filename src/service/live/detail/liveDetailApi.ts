@@ -1,3 +1,4 @@
+import { sameOriginHls } from "@/config/apiuri";
 import { gatewayClient } from "@/service/gatewayClient";
 import { signedLogos } from "@/service/shop/shopImages";
 import { productDetailService } from "@/service/product/detail";
@@ -85,6 +86,7 @@ export async function completeLiveDetail(
         }
       : null,
     products: await fillProducts(detail.products),
+    playbackUrl: sameOriginHls(detail.playbackUrl),
   };
   // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
   if (data.status === "RUNNING" || data.status === "PAUSED") {
