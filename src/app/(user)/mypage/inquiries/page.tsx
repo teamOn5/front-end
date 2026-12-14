@@ -57,7 +57,7 @@ function hrefOf(state: State, patch: Partial<State>) {
 
 /**
  * 문의 내역 (/mypage/inquiries?status=&type=&months=&q=&sort=&size=&view=&page=)
- * 사용자 1:1 문의 API 가 백엔드에 없어 가짜 데이터 (service/inquiry/my)
+ * API_MODE=api 면 utility-service 문의 API (service/inquiry/my)
  */
 export default function MypageInquiriesPage({ searchParams }: PageProps<"/mypage/inquiries">) {
   return (

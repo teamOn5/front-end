@@ -141,8 +141,10 @@ function LiveRow({ shopUuid, row, now }: { shopUuid: string; row: SellerLiveItem
       </td>
       <td className="px-3 py-4">
         <p className="truncate text-neutral-700">
-          {row.productPreviewName ?? "상품 없음"}
-          {row.productCount > 1 ? (
+          {/* 상품 이름이 아직 반영되지 않은 라이브는 개수만 보여 준다 */}
+          {row.productPreviewName ??
+            (row.productCount > 0 ? `상품 ${row.productCount}개` : "상품 없음")}
+          {row.productPreviewName && row.productCount > 1 ? (
             <span className="text-neutral-400"> 외 {row.productCount - 1}개</span>
           ) : null}
         </p>

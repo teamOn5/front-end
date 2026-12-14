@@ -10,7 +10,7 @@ export type PendingInquiries = {
   /** 평균 응답 시간(분) */
   averageResponseMinutes: number;
   /** 문의 처리 만족도(%) */
-  satisfactionRate: number;
+  satisfactionRate: number | null;
   /** 최근 문의 (최신 순) */
   items: {
     inquiryId: string;

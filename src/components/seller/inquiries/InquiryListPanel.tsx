@@ -177,12 +177,14 @@ export function InquiryListPanel({
                   </div>
                   <p className="mt-2 text-sm font-semibold text-neutral">
                     {inquiry.customerName} 님
-                    <span className="ml-1.5 text-[11px] font-normal text-neutral-400">
-                      ·{" "}
-                      {inquiry.purchaseCount > 0
-                        ? `실구매 ${inquiry.purchaseCount}건 회원`
-                        : "일반회원"}
-                    </span>
+                    {inquiry.purchaseCount !== null ? (
+                      <span className="ml-1.5 text-[11px] font-normal text-neutral-400">
+                        ·{" "}
+                        {inquiry.purchaseCount > 0
+                          ? `실구매 ${inquiry.purchaseCount}건 회원`
+                          : "일반회원"}
+                      </span>
+                    ) : null}
                   </p>
                   {inquiry.product ? (
                     <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-line-soft bg-white px-3 py-2.5">
@@ -205,6 +207,11 @@ export function InquiryListPanel({
                         </span>
                       </span>
                     </div>
+                  ) : null}
+                  {inquiry.title ? (
+                    <p className="mt-2.5 truncate text-xs font-semibold text-neutral">
+                      {inquiry.title}
+                    </p>
                   ) : null}
                   <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-neutral-700">
                     {inquiry.content}

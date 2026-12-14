@@ -75,7 +75,9 @@ export function PendingInquiriesCard({
 
           {isOwner ? (
             <p className="mt-auto flex items-center justify-between gap-2 pt-4 text-[11px] text-neutral-500">
-              <span>문의 처리 만족도 {inquiries.satisfactionRate}%</span>
+              {inquiries.satisfactionRate !== null ? (
+                <span>문의 처리 만족도 {inquiries.satisfactionRate}%</span>
+              ) : null}
               <Link
                 href={inquiriesHref}
                 className="font-semibold text-secondary hover:text-primary"

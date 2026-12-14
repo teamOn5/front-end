@@ -109,6 +109,7 @@ const FILLER_CONTENT: Record<InquiryType, string> = {
   SIZE: "평소 M 사이즈 입는데 이 상품은 어떤 사이즈가 맞을까요?",
   EXCHANGE: "사이즈가 맞지 않아 한 치수 큰 것으로 교환하고 싶어요.",
   COUPON: "스토어 첫 방문 쿠폰은 어디서 받을 수 있나요?",
+  ETC: "문의드릴 것이 있어요.",
 };
 
 function iso(now: number, minutesAgo: number) {

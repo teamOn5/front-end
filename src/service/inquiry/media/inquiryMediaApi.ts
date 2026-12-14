@@ -3,8 +3,8 @@ import { gatewayClient } from "@/service/gatewayClient";
 
 import type { InquiryMediaPort } from "./inquiryMediaPort";
 
-/** 백엔드 명세가 나오면 이 경로만 바꾼다 */
-const MEDIA_PATH = "/api/v1/seller/inquiries/media";
+/** utility-service InquiryMediaController (구매자 · 판매자 공용) */
+const MEDIA_PATH = "/api/v1/inquiries/media";
 
 const auth = (accessToken: string | null) =>
   accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
