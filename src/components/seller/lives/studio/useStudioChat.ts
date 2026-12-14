@@ -7,6 +7,7 @@ import {
   sellerSendChatAction,
 } from "@/app/(seller)/studio/[shopUuid]/lives/actions";
 import { LIVE_CHAT_REFRESH_MS } from "@/lib/live/liveRules";
+import { randomId } from "@/lib/randomId";
 import type { LiveChatMessage } from "@/service/live/chat/liveChatPort";
 
 import type { StudioPhase } from "./LiveStage";
@@ -48,7 +49,7 @@ export function useStudioChat(shopUuid: string, liveId: string, phase: StudioPha
     async (content: string) => {
       const text = content.trim();
       if (!text) return "메시지를 입력해 주세요.";
-      const result = await sellerSendChatAction(shopUuid, liveId, crypto.randomUUID(), text);
+      const result = await sellerSendChatAction(shopUuid, liveId, randomId(), text);
       if (!result.ok) return result.message;
       setMessages((list) =>
         list.some((item) => item.messageUuid === result.data.messageUuid)

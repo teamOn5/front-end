@@ -17,6 +17,7 @@ import {
   type AdminNotice,
 } from "@/components/admin/common/adminUi";
 import { Modal } from "@/components/shared/ui/Modal";
+import { useStoredState } from "@/lib/admin/useStoredState";
 import { formatAdminDate, formatAdminDateTime } from "@/lib/admin/adminFormat";
 import { formatCount } from "@/lib/count";
 import { cn } from "@/lib/cn";
@@ -43,6 +44,8 @@ type StatusFilter = "ALL" | AdminMemberStatus;
 
 type Dialog = { kind: "suspend" | "release"; member: AdminMember } | null;
 
+const NO_PATCHES: Record<string, Partial<AdminMember>> = {};
+
 function periodLabel(days: number) {
   return days === 0 ? "영구 정지" : `${days}일`;
 }
@@ -55,7 +58,8 @@ export function MemberManagement({
   initial: AdminMember[];
   initialKeyword: string;
 }) {
-  const [members, setMembers] = useState(initial);
+  const [patches, savePatches] = useStoredState("livepick-admin-members", NO_PATCHES);
+  const members = initial.map((member) => ({ ...member, ...patches[member.memberId] }));
   const [type, setType] = useState<TypeFilter>("ALL");
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [keyword, setKeyword] = useState(initialKeyword);
@@ -110,7 +114,7 @@ export function MemberManagement({
   }
 
   function update(memberId: string, patch: Partial<AdminMember>) {
-    setMembers((prev) => prev.map((m) => (m.memberId === memberId ? { ...m, ...patch } : m)));
+    savePatches((prev) => ({ ...prev, [memberId]: { ...prev[memberId], ...patch } }));
   }
 
   function confirmSuspend(member: AdminMember) {

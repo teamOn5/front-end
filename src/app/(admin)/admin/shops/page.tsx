@@ -12,6 +12,7 @@ import {
 import { AdminHelpButtons } from "@/components/admin/shops/AdminHelpButtons";
 import { AdminKpiCards } from "@/components/admin/shops/AdminKpiCards";
 import { ShopReviewQueue } from "@/components/admin/shops/ShopReviewQueue";
+import { API_FALLBACK } from "@/lib/apiFallback";
 import { apiMode } from "@/lib/apiMode";
 import { adminConsoleService } from "@/service/admin/console";
 import { shopReviewService } from "@/service/admin/review";
@@ -54,8 +55,9 @@ async function ShopsContent() {
     <div className="flex flex-col gap-6">
       {apiMode() === "api" && (
         <AdminApiNotice>
-          입점 신청 · 승인 API 가 아직 게이트웨이에 없어 심사 목록은 0 건이에요. 아래 운영 중
-          쇼핑몰은 실제 데이터예요.
+          {API_FALLBACK
+            ? "입점 신청 · 승인 API 가 아직 없어 심사 목록은 임시 데이터예요."
+            : "입점 신청 · 승인 API 가 아직 게이트웨이에 없어 심사 목록은 0 건이에요."}
         </AdminApiNotice>
       )}
       {kpi.data && <AdminKpiCards kpi={kpi.data} />}

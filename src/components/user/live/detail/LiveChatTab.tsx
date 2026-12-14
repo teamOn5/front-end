@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { sendChatAction } from "@/actions/live/liveActions";
 import { cn } from "@/lib/cn";
 import { clock, isOnAir, LIVE_CHAT_MAX_LENGTH } from "@/lib/live/liveRules";
+import { randomId } from "@/lib/randomId";
 import type { ChatSenderRole, LiveChatMessage } from "@/service/live/chat/liveChatPort";
 import type { LiveDetailBody } from "@/service/live/detail/liveDetailPort";
 
@@ -57,7 +58,7 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
     if (!content || pending) return;
     setError(null);
     startTransition(async () => {
-      const result = await sendChatAction(liveId, crypto.randomUUID(), content);
+      const result = await sendChatAction(liveId, randomId(), content);
       if (!result.ok) {
         setError(result.message);
         return;

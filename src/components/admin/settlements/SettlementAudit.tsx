@@ -13,6 +13,7 @@ import {
   type AdminChipTone,
   type AdminNotice,
 } from "@/components/admin/common/adminUi";
+import { useStoredState } from "@/lib/admin/useStoredState";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/count";
 import { formatWon } from "@/lib/money";
@@ -34,8 +35,14 @@ type Filter = "ALL" | AdminSettlementStatus;
 const FILTERS: Filter[] = ["ALL", "FLAGGED", "HELD", "SCHEDULED", "PAID"];
 
 /** 주문 및 정산 감사: 쇼핑몰별 정산 · 이상 거래 · 지급 보류 / 해제 (화면 상태만) */
+const NO_DECISIONS: Record<string, AdminSettlementStatus> = {};
+
 export function SettlementAudit({ initial }: { initial: AdminSettlement[] }) {
-  const [rows, setRows] = useState(initial);
+  const [decided, saveDecided] = useStoredState("livepick-admin-settlements", NO_DECISIONS);
+  const rows = initial.map((row) => ({
+    ...row,
+    status: decided[row.settlementId] ?? row.status,
+  }));
   const [filter, setFilter] = useState<Filter>("ALL");
   const [notice, setNotice] = useState<AdminNotice>(null);
 
@@ -57,9 +64,7 @@ export function SettlementAudit({ initial }: { initial: AdminSettlement[] }) {
   ];
 
   function change(row: AdminSettlement, status: AdminSettlementStatus, label: string) {
-    setRows((prev) =>
-      prev.map((item) => (item.settlementId === row.settlementId ? { ...item, status } : item))
-    );
+    saveDecided((prev) => ({ ...prev, [row.settlementId]: status }));
     setNotice({ tone: "info", text: `${row.shopName} ${label}: ${ADMIN_MOCK_NOTICE}` });
   }
 

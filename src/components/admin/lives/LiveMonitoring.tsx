@@ -17,6 +17,7 @@ import {
 import { MediaImage } from "@/components/shared/media/MediaImage";
 import { Modal } from "@/components/shared/ui/Modal";
 import { formatAdminTime, formatElapsed } from "@/lib/admin/adminFormat";
+import { useStoredState } from "@/lib/admin/useStoredState";
 import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/count";
 import {
@@ -25,17 +26,24 @@ import {
   type AdminLiveStream,
 } from "@/service/admin/live/adminLivePort";
 
+/** 관리자 라이브 API 가 없어 조치는 이 브라우저에 남긴다 */
+type Moderation = { warned: string[]; ended: string[]; handled: string[] };
+const NO_MODERATION: Moderation = { warned: [], ended: [], handled: [] };
+
 type LiveMonitoringProps = {
   monitor: AdminLiveMonitor;
   /** 서버에서 구한 지금 시각 (경과 시간 표시) */
   now: number;
 };
 
-/** 라이브 방송 모니터링: 송출 중인 방송 · 신고 · 경고 / 강제 종료 (화면 상태만) */
+/** 라이브 방송 모니터링: 송출 중인 방송 · 신고 · 경고 / 강제 종료 (브라우저에 임시 저장) */
 export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
-  const [streams, setStreams] = useState(monitor.streams);
-  const [reports, setReports] = useState(monitor.reports);
-  const [warned, setWarned] = useState<Set<string>>(new Set());
+  const [saved, save] = useStoredState("livepick-admin-lives", NO_MODERATION);
+  const streams = monitor.streams.filter((stream) => !saved.ended.includes(stream.liveId));
+  const reports = monitor.reports.filter(
+    (report) => !saved.handled.includes(report.reportId) && !saved.ended.includes(report.liveId)
+  );
+  const warned = new Set(saved.warned);
   const [notice, setNotice] = useState<AdminNotice>(null);
   const [target, setTarget] = useState<AdminLiveStream | null>(null);
   const [reason, setReason] = useState<string>(FORCE_END_REASONS[0]);
@@ -49,7 +57,7 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
   const stats = [
     {
       label: "송출 중 방송",
-      value: `${paging?.totalElements ?? streams.length}개`,
+      value: `${(paging?.totalElements ?? monitor.streams.length) - (monitor.streams.length - streams.length)}개`,
       icon: "signal" as const,
     },
     {
@@ -71,7 +79,7 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
   ];
 
   function warn(stream: AdminLiveStream) {
-    setWarned((prev) => new Set(prev).add(stream.liveId));
+    save((prev) => ({ ...prev, warned: [...prev.warned, stream.liveId] }));
     setNotice({
       tone: "info",
       text: `${stream.liveId} 판매자에게 경고 표시: ${ADMIN_MOCK_NOTICE}`,
@@ -79,8 +87,7 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
   }
 
   function forceEnd(stream: AdminLiveStream) {
-    setStreams((prev) => prev.filter((item) => item.liveId !== stream.liveId));
-    setReports((prev) => prev.filter((item) => item.liveId !== stream.liveId));
+    save((prev) => ({ ...prev, ended: [...prev.ended, stream.liveId] }));
     setNotice({
       tone: "info",
       text: `${stream.liveId} 강제 종료 (ADMIN_FORCED · ${reason}): ${ADMIN_MOCK_NOTICE}`,
@@ -272,9 +279,10 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
                       type="button"
                       className="text-xs font-medium text-secondary hover:underline"
                       onClick={() => {
-                        setReports((prev) =>
-                          prev.filter((item) => item.reportId !== report.reportId)
-                        );
+                        save((prev) => ({
+                          ...prev,
+                          handled: [...prev.handled, report.reportId],
+                        }));
                         setNotice({
                           tone: "info",
                           text: `${report.reportId} 확인 처리: ${ADMIN_MOCK_NOTICE}`,
@@ -332,7 +340,7 @@ export function LiveMonitoring({ monitor, now }: LiveMonitoringProps) {
                 className={adminDangerButtonClass}
                 onClick={() => forceEnd(target)}
               >
-                강제 종료 (화면만)
+                강제 종료 (임시)
               </button>
             </div>
           </div>

@@ -35,7 +35,7 @@ export const adminIconButtonClass =
 
 /** 조치 버튼을 눌렀을 때 안내 (실제 저장된 것처럼 보이지 않게) */
 export const ADMIN_MOCK_NOTICE =
-  "관리자 API 연동 전이라 화면에서만 바뀌었어요. 실제로 저장되지 않으며 새로고침하면 원래대로 돌아가요.";
+  "관리자 API 연동 전이라 이 브라우저에만 임시 저장했어요. 실제 서비스에는 반영되지 않아요.";
 
 const chipTones = {
   /** 연녹색 (정상, 완료) */

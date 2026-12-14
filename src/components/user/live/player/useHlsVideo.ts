@@ -3,8 +3,6 @@
 import type Hls from "hls.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { API_FALLBACK, isDummyStreamUrl, SAMPLE_STREAM_URL } from "@/lib/apiFallback";
-
 /** 영상 연결 상태: 없음 / 불러오는 중 / 재생 중 / 끊김 */
 export type VideoState = "idle" | "loading" | "playing" | "error";
 
@@ -16,8 +14,7 @@ const RETRY_MS = 4000;
  * src 가 바뀌면 이전 연결을 끊고 새로 붙는다. src 가 null 이면 멈춘다.
  * 자동 재생이 소리 때문에 막히면 음소거로 다시 틀고 needsUnmute 를 켠다.
  */
-export function useHlsVideo(source: string | null) {
-  const src = API_FALLBACK && isDummyStreamUrl(source) ? SAMPLE_STREAM_URL : source;
+export function useHlsVideo(src: string | null) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const [state, setState] = useState<VideoState>("idle");

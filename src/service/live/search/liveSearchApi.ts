@@ -5,6 +5,7 @@ import type { SearchPage } from "@/service/search/searchTypes";
 import type { PageResult } from "@/types/response/pageResult";
 
 import type { LiveSearchItem, LiveSearchPort, LiveSearchStatus } from "./liveSearchPort";
+import { livesByShopName } from "./liveShopName";
 
 /** live-service 응답 (LiveController GET /api/v1/lives → LiveListResponse) */
 type LiveItemResponse = {
@@ -97,7 +98,16 @@ export const liveSearchApi: LiveSearchPort = {
       searchLives({ keyword, page, size }),
       searchLiveService(keyword, page, size),
     ]);
-    if (!found) return details;
+    if (!found) {
+      // 제목으로 하나도 없으면 쇼핑몰 이름으로 찾는다
+      if (details.data?.totalCount !== 0) return details;
+      const shops = await livesByShopName<LiveItemResponse>(keyword);
+      return mockOk({
+        items: shops.slice(page * size, (page + 1) * size).map(toItem),
+        totalCount: shops.length,
+        hasNext: shops.length > (page + 1) * size,
+      });
+    }
 
     const byId = new Map((details.data?.items ?? []).map((item) => [item.liveId, item]));
     return mockOk({
