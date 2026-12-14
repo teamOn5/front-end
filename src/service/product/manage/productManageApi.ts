@@ -93,7 +93,7 @@ const BACKEND_STATUS: Record<Exclude<ProductSaleStatus, "HIDDEN">, string> = {
 const usableUrl = (url: string | undefined) =>
   url && !/^https?:\/\/[^/]+\.example\//.test(url) ? url : null;
 
-function toProduct(item: SummaryBody): SellerProduct {
+export function toProduct(item: SummaryBody): SellerProduct {
   return {
     productId: item.productUuid,
     productName: item.productName,
