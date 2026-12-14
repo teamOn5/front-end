@@ -1,3 +1,4 @@
+import { obsIngestUrl } from "@/config/apiuri";
 import { gatewayClient } from "@/service/gatewayClient";
 import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
@@ -92,7 +93,8 @@ export const sellerLiveApi: SellerLivePort = {
       liveId,
       response.data.previewPlaybackUrl
     );
-    return { ...response, data: { ...response.data, previewPlaybackUrl } };
+    const ingestUrl = obsIngestUrl(response.data.ingestUrl);
+    return { ...response, data: { ...response.data, ingestUrl, previewPlaybackUrl } };
   },
 
   startLive(request, liveId) {

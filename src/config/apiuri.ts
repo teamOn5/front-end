@@ -46,6 +46,17 @@ export function sameOriginHls(url: string | null) {
     : url;
 }
 
+/**
+ * OBS 에 넣을 송출 주소. 새 도메인을 아직 못 찾는 통신사 DNS 가 있어 (OBS "알려진 호스트가 없습니다")
+ * 영상 서버 도메인은 IP 로 바꿔 보여 준다. RTMP 는 인증서를 쓰지 않아 IP 로 붙어도 된다.
+ */
+export function obsIngestUrl(url: string) {
+  return url.replace(
+    `//${new URL(DEFAULT_HLS_ORIGIN).hostname}`,
+    `//${new URL(LEGACY_HLS_ORIGIN).hostname}`
+  );
+}
+
 export function gatewayOrigin() {
   const configured = process.env.GATEWAY_ORIGIN?.trim();
   return (configured || PRODUCTION_GATEWAY_ORIGIN).replace(/\/$/, "");
