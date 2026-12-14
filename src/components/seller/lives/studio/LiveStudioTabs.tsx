@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 import { useState } from "react";
 
 import { studioCardClass, studioInputClass } from "@/components/seller/common/studioUi";
@@ -62,7 +62,7 @@ export function LiveInfoCard({ detail }: { detail: LiveDetailBody }) {
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {detail.hashtags.map((tag) => (
             <li key={tag} className="rounded-md bg-surface px-2 py-1 text-[11px] text-neutral-700">
-              #{tag}
+              #{tag.replace(/^#+/, "")}
             </li>
           ))}
         </ul>

@@ -57,7 +57,7 @@ export function ShortformGrid({
   if (items.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-line bg-white/70 px-4 py-16 text-center text-sm text-neutral-500">
-        이 카테고리에는 아직 숏폼이 없어요.
+        아직 올라온 숏폼이 없어요.
       </p>
     );
   }

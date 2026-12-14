@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 import Link from "next/link";
 
 import { studioCardClass } from "@/components/seller/common/studioUi";

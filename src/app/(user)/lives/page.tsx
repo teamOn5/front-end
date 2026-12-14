@@ -48,7 +48,7 @@ async function LiveListContent({ searchParams }: Pick<PageProps<"/lives">, "sear
             LIVE STREAM
           </span>
         }
-        description="지금 진행 중인 라이브를 만나보세요. 다양한 쇼핑 라이브를 둘러보고 마음에 드는 방송을 실시간으로 보시면서 쇼핑까지 해보세요!."
+        description="지금 진행 중인 라이브를 만나보세요. 다양한 쇼핑 라이브를 둘러보고 마음에 드는 방송을 실시간으로 보시면서 쇼핑까지 해보세요!"
       />
       <LiveListBrowser
         basePath="/lives"

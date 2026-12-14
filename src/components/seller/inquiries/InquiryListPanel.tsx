@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 
 import { StudioPagination, studioCardClass } from "@/components/seller/common/studioUi";
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";

@@ -159,7 +159,10 @@ export function ShopSettingsForm({
   };
 
   const submit = () => {
-    const found = validateShopSettings(draft);
+    const found = validateShopSettings(draft, {
+      shopUrl: saved.profile.shopUrl,
+      extras: saved.extras,
+    });
     const urlChanged = draft.shopUrl !== savedShopUrl;
     const urlChecked = urlCheck.status === "available" && urlCheck.value === draft.shopUrl;
     if (!found.shopUrl && urlChanged && !urlChecked) {

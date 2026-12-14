@@ -130,7 +130,7 @@ export function StaffManagement({ shopUuid, initialMembers, initialCode }: Staff
   };
 
   const cardClass =
-    "rounded-2xl border border-line-soft bg-white p-5 shadow-[0_6px_24px_-18px_rgba(19,56,38,0.35)] sm:p-6";
+    "min-w-0 rounded-2xl border border-line-soft bg-white p-5 shadow-[0_6px_24px_-18px_rgba(19,56,38,0.35)] sm:p-6";
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
@@ -176,7 +176,7 @@ export function StaffManagement({ shopUuid, initialMembers, initialCode }: Staff
       ) : null}
 
       {/* 인원 · 역할 요약 */}
-      <div className="grid gap-4 md:grid-cols-2 sm:gap-5">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 sm:gap-5">
         <section className={cardClass} aria-labelledby="staff-headcount">
           <div className="flex items-center justify-between gap-2">
             <h2
@@ -310,7 +310,7 @@ export function StaffManagement({ shopUuid, initialMembers, initialCode }: Staff
       </section>
 
       {/* 직원 목록 · 권한 표 */}
-      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <section className={cardClass} aria-labelledby="staff-members">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -337,7 +337,7 @@ export function StaffManagement({ shopUuid, initialMembers, initialCode }: Staff
             </button>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <div className="relative mt-4 overflow-x-auto">
             <table className="w-full min-w-[30rem] text-left text-xs">
               <caption className="sr-only">스토어 매니저와 직원 목록</caption>
               <thead>

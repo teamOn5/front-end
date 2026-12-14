@@ -55,8 +55,15 @@ function feeProblem(value: number, label: string): string | null {
   return null;
 }
 
-/** 틀린 칸만 담아서 돌려준다. 빈 객체면 통과 */
-export function validateShopSettings(draft: ShopSettingsDraft): ShopSettingsErrors {
+/**
+ * 틀린 칸만 담아서 돌려준다. 빈 객체면 통과.
+ * saved 를 주면 손대지 않은 값은 검사하지 않는다 (백엔드에 없는 설정이 비어 있거나
+ * 기존 쇼핑몰 URL 형식이 달라도 다른 항목은 저장할 수 있어야 한다).
+ */
+export function validateShopSettings(
+  draft: ShopSettingsDraft,
+  saved?: { shopUrl: string | null; extras: ShopSettingsExtras }
+): ShopSettingsErrors {
   const errors: ShopSettingsErrors = {};
   const set = (field: ShopSettingsField, message: string | null) => {
     if (message) errors[field] = message;
@@ -73,19 +80,26 @@ export function validateShopSettings(draft: ShopSettingsDraft): ShopSettingsErro
       `한 줄 소개는 ${SHOP_SETTINGS_LIMITS.shopDescription}자 이하로 입력해 주세요.`
     );
   }
-  set("shopUrl", shopUrlProblem(draft.shopUrl));
+  if (!saved || draft.shopUrl !== (saved.shopUrl ?? "")) {
+    set("shopUrl", shopUrlProblem(draft.shopUrl));
+  }
 
-  set("categoryId", draft.extras.categoryId === null ? "대표 카테고리를 골라 주세요." : null);
+  const extrasChanged = !saved || JSON.stringify(draft.extras) !== JSON.stringify(saved.extras);
+  if (extrasChanged) {
+    set("categoryId", draft.extras.categoryId === null ? "대표 카테고리를 골라 주세요." : null);
+  }
 
   const { shipping } = draft.extras;
-  set("baseFee", feeProblem(shipping.baseFee, "기본 배송비"));
-  set("freeThreshold", feeProblem(shipping.freeThreshold, "무료배송 조건 금액"));
-  set("remoteExtraFee", feeProblem(shipping.remoteExtraFee, "추가 운임"));
-  set(
-    "returnZipCode",
-    /^\d{5}$/.test(shipping.returnZipCode) ? null : "우편번호 5자리를 입력해 주세요."
-  );
-  set("returnAddress", shipping.returnAddress.trim() ? null : "반품지 주소를 입력해 주세요.");
+  if (extrasChanged) {
+    set("baseFee", feeProblem(shipping.baseFee, "기본 배송비"));
+    set("freeThreshold", feeProblem(shipping.freeThreshold, "무료배송 조건 금액"));
+    set("remoteExtraFee", feeProblem(shipping.remoteExtraFee, "추가 운임"));
+    set(
+      "returnZipCode",
+      /^\d{5}$/.test(shipping.returnZipCode) ? null : "우편번호 5자리를 입력해 주세요."
+    );
+    set("returnAddress", shipping.returnAddress.trim() ? null : "반품지 주소를 입력해 주세요.");
+  }
 
   const phone = draft.customerServicePhone.trim();
   set(
@@ -108,11 +122,13 @@ export function validateShopSettings(draft: ShopSettingsDraft): ShopSettingsErro
   const hours = draft.extras.customerServiceHours.trim();
   set(
     "customerServiceHours",
-    !hours
-      ? "운영 시간을 입력해 주세요."
-      : hours.length > SHOP_SETTINGS_LIMITS.customerServiceHours
-        ? `운영 시간은 ${SHOP_SETTINGS_LIMITS.customerServiceHours}자 이하로 입력해 주세요.`
-        : null
+    !extrasChanged
+      ? null
+      : !hours
+        ? "운영 시간을 입력해 주세요."
+        : hours.length > SHOP_SETTINGS_LIMITS.customerServiceHours
+          ? `운영 시간은 ${SHOP_SETTINGS_LIMITS.customerServiceHours}자 이하로 입력해 주세요.`
+          : null
   );
 
   return errors;

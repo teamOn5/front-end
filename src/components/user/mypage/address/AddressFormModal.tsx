@@ -34,12 +34,16 @@ const EMPTY: DeliveryAddressInput = {
 };
 
 /** 다음(카카오) 우편번호 서비스. 처음 누를 때만 불러오고, 못 불러오면 직접 입력한다 */
-const POSTCODE_SCRIPT = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+const POSTCODE_SCRIPT = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
 
 type PostcodeResult = { zonecode: string; roadAddress: string; jibunAddress: string };
 type PostcodeWindow = Window & {
   daum?: {
-    Postcode: new (options: { oncomplete: (data: PostcodeResult) => void }) => { open: () => void };
+    Postcode: new (options: {
+      oncomplete: (data: PostcodeResult) => void;
+      width: string;
+      height: string;
+    }) => { embed: (element: HTMLElement) => void };
   };
 };
 
@@ -93,6 +97,8 @@ export function AddressFormModal({
   const [form, setForm] = useState<DeliveryAddressInput>(() => toInput(address));
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [pending, startTransition] = useTransition();
   const editing = Boolean(address);
   // 첫 배송지는 자동으로 대표
@@ -108,14 +114,12 @@ export function AddressFormModal({
   const set = <K extends keyof DeliveryAddressInput>(key: K, value: DeliveryAddressInput[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const searchAddress = async () => {
-    const ready = await loadPostcode();
+  // 주소 검색은 팝업이 아니라 창 안에 펼친다 (팝업은 브라우저가 막는 경우가 많다)
+  useEffect(() => {
+    const element = searchRef.current;
     const Postcode = (window as PostcodeWindow).daum?.Postcode;
-    if (!ready || !Postcode) {
-      setManual(true);
-      setError("주소 검색을 불러오지 못했어요. 우편번호와 주소를 직접 입력해 주세요.");
-      return;
-    }
+    if (!searching || !element || !Postcode) return;
+    element.replaceChildren();
     new Postcode({
       oncomplete: (data) => {
         setForm((prev) => ({
@@ -124,8 +128,25 @@ export function AddressFormModal({
           address1: data.roadAddress || data.jibunAddress,
         }));
         setError(null);
+        setSearching(false);
       },
-    }).open();
+      width: "100%",
+      height: "100%",
+    }).embed(element);
+    element.scrollIntoView({ block: "nearest" });
+  }, [searching]);
+
+  const searchAddress = async () => {
+    if (searching) {
+      setSearching(false);
+      return;
+    }
+    if (!(await loadPostcode())) {
+      setManual(true);
+      setError("주소 검색을 불러오지 못했어요. 우편번호와 주소를 직접 입력해 주세요.");
+      return;
+    }
+    setSearching(true);
   };
 
   const submit = () => {
@@ -267,9 +288,15 @@ export function AddressFormModal({
               />
               <button type="button" onClick={searchAddress} className={buttonClass.soft}>
                 <MypageIcon name="search" size={16} />
-                주소 검색
+                {searching ? "검색 닫기" : "주소 검색"}
               </button>
             </div>
+            {searching && (
+              <div
+                ref={searchRef}
+                className="mt-2 h-[400px] overflow-hidden rounded-lg border border-line"
+              />
+            )}
             <input
               value={form.address1}
               onChange={(event) => set("address1", event.target.value)}
@@ -314,7 +341,8 @@ export function AddressFormModal({
             <input
               type="checkbox"
               checked={forceDefault || form.isDefault || Boolean(address?.isDefault)}
-              disabled={forceDefault || Boolean(address?.isDefault)}
+              // 끌 수 없는 경우에도 흐리게 만들지 않는다 (체크된 것이 그대로 보이게)
+              aria-readonly={forceDefault || Boolean(address?.isDefault)}
               onChange={(event) => set("isDefault", event.target.checked)}
               className="size-5 accent-primary"
             />

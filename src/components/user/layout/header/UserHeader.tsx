@@ -70,7 +70,7 @@ export function UserHeader({ viewer, pending = false }: UserHeaderProps) {
               </>
             )}
             <CartButton itemCount={viewer?.cartCount ?? 0} />
-            <ProfileButton />
+            <ProfileButton signedIn={Boolean(viewer)} />
           </div>
         )}
       </div>

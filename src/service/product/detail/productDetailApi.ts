@@ -1,3 +1,4 @@
+import { readSession } from "@/lib/session";
 import type { ProductSaleStatus } from "@/service/product/manage/productManagePort";
 import { getProductService } from "@/service/product/publicProducts";
 import { storefrontService } from "@/service/shop/storefront";
@@ -79,8 +80,11 @@ async function shopNameOf(shopUuid: string) {
 /** 진짜 product-service 공개 상품 상세 */
 export const productDetailApi: ProductDetailPort = {
   async getProduct(productId) {
+    // 상세 조회는 로그인 토큰이 있어야 한다 (없으면 401)
+    const accessToken = (await readSession())?.accessToken;
     const response = await getProductService<ProductDetailResponse>(
-      `/api/v1/products/${encodeURIComponent(productId)}`
+      `/api/v1/products/${encodeURIComponent(productId)}`,
+      { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined }
     );
     const body = response.data;
     if (!body?.product) return { ...response, data: null };

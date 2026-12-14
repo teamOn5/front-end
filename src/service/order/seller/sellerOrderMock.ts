@@ -33,6 +33,25 @@ function notFound<T>(): ApiResponse<T> {
 }
 
 export const sellerOrderMock: SellerOrderPort = {
+  async getReturn({ shopUuid }, orderShopId) {
+    const row = rows(shopUuid).find((entry) => entry.orderShopId === orderShopId);
+    if (!row) return notFound();
+    return mockOk({
+      status: "REQUESTED" as const,
+      reasonLabel: row.claimReason ?? "단순 변심 (구매자 귀책 - 왕복 배송비 부담)",
+      buyerFault: true,
+      reasonDetail: null,
+      pickupMethod: "COURIER_PICKUP" as const,
+      driverMessage: null,
+      returnFee: 6_000,
+    });
+  },
+  async decideReturn({ shopUuid }, orderShopId, rejectReason) {
+    const row = rows(shopUuid).find((entry) => entry.orderShopId === orderShopId);
+    if (!row) return notFound();
+    row.deliveryStatus = rejectReason === null ? "RETURNED" : "DELIVERED";
+    return mockOk(null);
+  },
   async getOrders({ shopUuid }, query) {
     const keyword = query.keyword.trim().toLowerCase();
     const filtered = rows(shopUuid).filter(

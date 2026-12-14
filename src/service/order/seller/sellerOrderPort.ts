@@ -102,7 +102,26 @@ export type SellerDeliveryUpdate = {
  * - 완료: 목록·상세·판매자 취소·배송 상태/송장 변경
  * - 백엔드 없음: 발주 확인, 등록한 택배사·송장 조회 (목록·상세 응답에 없다)
  */
+/** 판매자가 보는 반품 접수 (order-service OrderReturnResponse) */
+export type SellerReturn = {
+  status: "REQUESTED" | "APPROVED" | "REJECTED" | "COMPLETED";
+  reasonLabel: string;
+  buyerFault: boolean;
+  reasonDetail: string | null;
+  pickupMethod: "COURIER_PICKUP" | "SELF_SEND";
+  driverMessage: string | null;
+  returnFee: number;
+};
+
 export interface SellerOrderPort {
+  /** GET …/orders/{orderShopId}/return */
+  getReturn(request: SellerRequest, orderShopId: string): Promise<ApiResponse<SellerReturn>>;
+  /** POST …/return/approve · reject. rejectReason 이 null 이면 승인 */
+  decideReturn(
+    request: SellerRequest,
+    orderShopId: string,
+    rejectReason: string | null
+  ): Promise<ApiResponse<null>>;
   getOrders(
     request: SellerRequest,
     query: SellerOrderQuery

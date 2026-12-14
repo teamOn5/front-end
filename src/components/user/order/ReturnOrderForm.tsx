@@ -27,7 +27,18 @@ const ACCEPT = "image/jpeg,image/png,video/mp4,video/quicktime";
 type Picked = { name: string; size: number; preview: string | null };
 
 /** 주문 상품 목록(반품할 상품 고르기) + 반품 사유 + 수거지 + 반품 환불 명세서 */
-export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
+export function ReturnOrderForm({
+  order,
+  wholeShopOnly = false,
+}: {
+  order: MyOrderDetail;
+  /** 진짜 백엔드: 쇼핑몰 묶음 전체만 반품. 사진 첨부 · 새 수거지는 없다 */
+  wholeShopOnly?: boolean;
+}) {
+  const initialIds = (entry: MyOrderDetail["shops"][number] | null | undefined) =>
+    new Set(
+      (wholeShopOnly ? entry?.items : entry?.items.slice(0, 1))?.map((item) => item.orderItemId)
+    );
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const shippedShops = order.shops.filter((shop) =>
@@ -35,9 +46,7 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
   );
   const [shopId, setShopId] = useState(shippedShops[0]?.orderShopId ?? "");
   const shop = order.shops.find((entry) => entry.orderShopId === shopId) ?? null;
-  const [itemIds, setItemIds] = useState<Set<string>>(
-    () => new Set(shop?.items.slice(0, 1).map((item) => item.orderItemId))
-  );
+  const [itemIds, setItemIds] = useState<Set<string>>(() => initialIds(shop));
   const [reason, setReason] = useState<ReturnReasonCode>("DEFECT_SELLER");
   const [detail, setDetail] = useState("");
   const [files, setFiles] = useState<Picked[]>([]);
@@ -116,7 +125,9 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
           </h2>
           <p className="flex items-center gap-1.5 text-xs text-neutral-700">
             <DashboardIcon name="info" size={13} className="text-secondary" />
-            체크박스를 선택하여 개별 품목 단위로 반품을 요청할 수 있습니다.
+            {wholeShopOnly
+              ? "반품은 쇼핑몰별 주문 전체 단위로 접수됩니다."
+              : "체크박스를 선택하여 개별 품목 단위로 반품을 요청할 수 있습니다."}
           </p>
         </div>
         {order.shops.map((entry) => (
@@ -128,7 +139,7 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
                 checked={entry.orderShopId === shopId}
                 onChange={() => {
                   setShopId(entry.orderShopId);
-                  setItemIds(new Set(entry.items.slice(0, 1).map((item) => item.orderItemId)));
+                  setItemIds(initialIds(entry));
                 }}
                 className="size-4 accent-primary"
               />
@@ -154,7 +165,7 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
                       <input
                         type="checkbox"
                         aria-label={`${item.productName} 반품 선택`}
-                        disabled={entry.orderShopId !== shopId}
+                        disabled={wholeShopOnly || entry.orderShopId !== shopId}
                         checked={entry.orderShopId === shopId && itemIds.has(item.orderItemId)}
                         onChange={(event) => toggleItem(item.orderItemId, event.target.checked)}
                         className="size-4 accent-primary"
@@ -266,7 +277,7 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
             className="mt-2 h-28 w-full resize-none rounded-xl bg-surface px-4 py-3 text-sm text-neutral outline-none focus:ring-2 focus:ring-secondary-300"
           />
         </label>
-        <div className="mt-6">
+        <div className={cn("mt-6", wholeShopOnly && "hidden")}>
           <p className="flex justify-between text-xs text-neutral-700">
             <span>
               증빙 사진 / 동영상 첨부 <span className="text-danger">*</span>
@@ -366,7 +377,12 @@ export function ReturnOrderForm({ order }: { order: MyOrderDetail }) {
             수거지 변경
           </Link>
         </label>
-        <label className="mt-3 flex items-center gap-3 px-5 py-3 text-sm text-neutral-700">
+        <label
+          className={cn(
+            "mt-3 flex items-center gap-3 px-5 py-3 text-sm text-neutral-700",
+            wholeShopOnly && "hidden"
+          )}
+        >
           <input
             type="radio"
             checked={pickup === "NEW"}

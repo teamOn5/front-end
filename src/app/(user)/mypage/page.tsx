@@ -12,6 +12,7 @@ import { RecentViews } from "@/components/user/mypage/dashboard/RecentViews";
 import { SubscriptionFeed } from "@/components/user/mypage/dashboard/SubscriptionFeed";
 import { MypageEmpty, MypageMain, MypageSkeleton } from "@/components/user/mypage/common/mypageUi";
 import { mypageRoutes } from "@/config/user/mypageNavigation";
+import { apiMode } from "@/lib/apiMode";
 import { daysUntil, currentTime } from "@/lib/user/mypageFormat";
 import { requireUserViewer } from "@/lib/user/userViewer";
 import { myCouponService } from "@/service/coupon/my";
@@ -108,7 +109,8 @@ async function Dashboard() {
       unit: "개",
       icon: "store",
       href: mypageRoutes.subscriptions,
-      note: `LIVE 방송중 ${onAirCount}곳`,
+      // 방송중 쇼핑몰 수는 백엔드에 없다
+      note: apiMode() === "api" ? "LIVE 방송 현황 준비 중" : `LIVE 방송중 ${onAirCount}곳`,
       tone: "accent",
     },
     {
@@ -134,7 +136,7 @@ async function Dashboard() {
         <DashboardStats stats={stats} />
         <AddressSummary addresses={addresses.data ?? []} />
         <SubscriptionFeed shops={shopList} />
-        <RecentViews items={recentViews.data ?? []} now={now} />
+        <RecentViews items={recentViews.data ?? []} now={now} preparing={apiMode() === "api"} />
       </div>
     </MypageMain>
   );

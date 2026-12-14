@@ -1,4 +1,5 @@
 import { gatewayClient } from "@/service/gatewayClient";
+import { productDetailService } from "@/service/product/detail";
 import type { ApiResponse } from "@/types/response/apiResponse";
 import type { PageResult } from "@/types/response/pageResult";
 
@@ -6,6 +7,7 @@ import {
   isCanceled,
   type LiveDetail,
   type LiveDetailPort,
+  type LiveProduct,
   type LiveViewer,
   type UpcomingLive,
 } from "./liveDetailPort";
@@ -30,6 +32,33 @@ type LiveListResponse = { page: PageResult<LiveItemResponse> };
 /** GET /api/v1/lives/{liveId}/viewer-sessions/count (ViewerCountResponse) */
 type ViewerCountResponse = { viewerCount: number; visitorCount: number };
 
+/**
+ * 읽기 모델에 상품 이름 · 가격이 비어 오는 라이브가 있다 (0원으로 보인다).
+ * 빈 상품만 product-service 에서 다시 읽어 채운다. 못 읽으면 받은 값을 그대로 둔다.
+ */
+async function fillProducts(products: LiveProduct[]) {
+  return Promise.all(
+    (products ?? []).map(async (item) => {
+      if (item.productName && item.salePrice > 0) return item;
+      const { data: found } = await productDetailService().getProduct(item.productId);
+      if (!found) return item;
+      const option = found.options.find((entry) => entry.optionId === item.productOptionId);
+      const extra = option?.extraPrice ?? 0;
+      const price = found.price + extra;
+      const salePrice = (found.salePrice ?? found.price) + extra;
+      return {
+        ...item,
+        productName: found.productName,
+        optionName: [option?.color, option?.size].filter(Boolean).join(" / ") || null,
+        imageUrl: item.imageUrl ?? found.mainImageUrl,
+        price,
+        salePrice,
+        discountRate: price > 0 ? Math.round(((price - salePrice) / price) * 100) : 0,
+      };
+    })
+  );
+}
+
 /** 상세 응답을 화면에서 쓰게 다듬는다 (회원 상세 · 판매자 상세 공통) */
 export async function completeLiveDetail(
   viewer: LiveViewer,
@@ -43,6 +72,7 @@ export async function completeLiveDetail(
   const data = {
     ...detail,
     shop: detail.shop ? { ...detail.shop, name: detail.shop.name ?? "" } : null,
+    products: await fillProducts(detail.products),
   };
   // 상세의 시청자 수는 갱신되지 않아, 방송 중에는 시청자 수 API 값을 쓴다
   if (data.status === "RUNNING" || data.status === "PAUSED") {

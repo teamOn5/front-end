@@ -30,7 +30,7 @@ export function SearchSection({ id, title, description, moreHref, children }: Se
           <Link
             href={moreHref}
             scroll={false}
-            className="inline-flex shrink-0 items-center gap-0.5 text-xs text-neutral-500 transition-colors hover:text-primary sm:text-[13px]"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-secondary bg-white px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
           >
             더보기
             <Icon name="chevronRight" size={14} />

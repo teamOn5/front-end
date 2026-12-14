@@ -36,7 +36,7 @@ function DashboardTop({ dashboard, isOwner }: { dashboard: SellerDashboard; isOw
     <>
       <ShopOverviewCard summary={summary} />
       <KpiCards dashboard={dashboard} />
-      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
         <WeeklySalesCard orders={orders} isOwner={isOwner} />
         <HourlyOrdersCard orders={orders} />
       </div>
@@ -51,7 +51,7 @@ function OwnerDashboard({ dashboard, now }: ViewProps) {
   return (
     <div className="space-y-4 sm:space-y-5">
       <DashboardTop dashboard={dashboard} isOwner />
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.15fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1.15fr]">
         <TopProductsCard products={products} shopUuid={summary.shopUuid} isOwner />
         <div className="flex flex-col gap-4">
           <StaffAccessCard staff={staffAccess} shopUuid={summary.shopUuid} isOwner />
@@ -76,7 +76,7 @@ function StaffDashboard({ dashboard, now }: ViewProps) {
   return (
     <div className="space-y-4 sm:space-y-5">
       <DashboardTop dashboard={dashboard} isOwner={false} />
-      <div className="grid gap-4 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
         <div className="flex flex-col gap-4">
           <TopProductsCard products={products} shopUuid={summary.shopUuid} isOwner={false} />
           <CategoryShareCard products={products} layout="wide" />

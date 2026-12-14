@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 /**
  * 주문 상세 및 결제취소·반품 신청 (/mypage/orders/{orderId}/return)
- * 반품 API 가 백엔드에 없어 임시 경로. 발송 전이면 결제 취소(완료 API)도 함께 보여 준다.
+ * 반품은 order-service (쇼핑몰 묶음 단위). 발송 전이면 결제 취소도 함께 보여 준다.
  */
 export default function OrderReturnPage({ params }: PageProps<"/mypage/orders/[orderId]/return">) {
   return (
@@ -57,12 +57,7 @@ async function ReturnContent({
             <OrderHeaderCard order={order} />
           </div>
           {canCancel(order) && <CancelOrderForm order={order} cancelable />}
-          {apiMode() === "api" && (
-            <p role="status" className="mt-6 rounded-xl bg-surface px-5 py-4 text-sm text-danger">
-              반품 신청은 아직 서비스 준비 중이라 접수되지 않아요.
-            </p>
-          )}
-          <ReturnOrderForm order={order} />
+          <ReturnOrderForm order={order} wholeShopOnly={apiMode() === "api"} />
         </>
       )}
     </MypageMain>

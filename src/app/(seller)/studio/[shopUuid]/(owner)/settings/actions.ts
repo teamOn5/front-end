@@ -44,11 +44,6 @@ export async function saveShopSettingsAction(
   const owner = await requireOwner(shopUuid);
   if (!owner.ok) return owner;
 
-  const fieldErrors = validateShopSettings(draft);
-  if (Object.keys(fieldErrors).length > 0) {
-    return { ok: false, message: "입력 내용을 확인해 주세요.", fieldErrors };
-  }
-
   const service = shopSettingsService();
   const request = { shopUuid, accessToken: owner.accessToken };
   const current = await service.getSettings(request);
@@ -56,6 +51,13 @@ export async function saveShopSettingsAction(
     return { ok: false, message: current.message || "스토어 정보를 불러오지 못했어요." };
   }
   const { profile } = current.data;
+  const fieldErrors = validateShopSettings(draft, {
+    shopUrl: profile.shopUrl,
+    extras: current.data.extras,
+  });
+  if (Object.keys(fieldErrors).length > 0) {
+    return { ok: false, message: "입력 내용을 확인해 주세요.", fieldErrors };
+  }
 
   const steps: { label: string; run: () => Promise<{ status: number; message: string }> }[] = [];
 

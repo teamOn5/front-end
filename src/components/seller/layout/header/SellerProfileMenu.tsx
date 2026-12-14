@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { SHOP_STATUS_BADGE } from "@/components/seller/hub/shopStatusLabel";
@@ -170,6 +171,14 @@ export function SellerProfileMenu({
             >
               <Icon name="grid" size={16} />내 쇼핑몰 관리 전체 보기
             </Link>
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/" })}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-neutral-700 hover:bg-page hover:text-danger"
+            >
+              <Icon name="user" size={16} />
+              로그아웃
+            </button>
           </div>
         </div>
       ) : null}

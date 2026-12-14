@@ -1,5 +1,7 @@
 "use client";
 
+import { signOut } from "next-auth/react";
+import { avatarTone } from "@/lib/user/randomProfile";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
 import {
@@ -58,7 +60,13 @@ function useCountdown() {
 
 // ───────── 프로필 기본 정보 ─────────
 
-function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
+function ProfileBasics({
+  profile,
+  photoReady,
+}: {
+  profile: MyAccountProfile;
+  photoReady: boolean;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [nickname, setNickname] = useState(profile.nickname);
@@ -153,7 +161,9 @@ function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
             // 로컬 미리보기(blob:)는 MypageImage 가 알아서 최적화 없이 보여 준다
             <MypageImage src={image} alt="" fill sizes="80px" className="object-cover" />
           ) : (
-            <span className="flex size-full items-center justify-center text-2xl text-primary">
+            <span
+              className={`flex size-full items-center justify-center text-2xl ${avatarTone(profile.nickname)}`}
+            >
               {profile.nickname.slice(0, 1)}
             </span>
           )}
@@ -163,7 +173,10 @@ function ProfileBasics({ profile }: { profile: MyAccountProfile }) {
           <p className="mt-1 text-xs leading-5 text-neutral-700">
             정방형 비율(1:1), 10MB 이하 · JPG/PNG 권장
           </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          {!photoReady && (
+            <p className="mt-2 text-xs text-neutral-500">사진 변경은 준비 중이에요.</p>
+          )}
+          <div className={cn("mt-2 flex flex-wrap gap-1.5", !photoReady && "hidden")}>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
@@ -298,8 +311,9 @@ function VerifyBox({
 }: {
   title: string;
   current: ReactNode;
-  changeLabel: string;
-  onChangeClick: () => void;
+  /** 없으면 변경 버튼을 그리지 않는다 */
+  changeLabel?: string;
+  onChangeClick?: () => void;
   children: ReactNode;
   footer: ReactNode;
 }) {
@@ -310,13 +324,15 @@ function VerifyBox({
           <p className="text-sm text-neutral">{title}</p>
           <p className="mt-1 text-xs text-neutral-700">{current}</p>
         </div>
-        <button
-          type="button"
-          onClick={onChangeClick}
-          className="rounded-md bg-white px-3 py-1.5 text-xs text-neutral hover:text-primary"
-        >
-          {changeLabel}
-        </button>
+        {changeLabel && (
+          <button
+            type="button"
+            onClick={onChangeClick}
+            className="rounded-md bg-white px-3 py-1.5 text-xs text-neutral hover:text-primary"
+          >
+            {changeLabel}
+          </button>
+        )}
       </div>
       <div className="mt-4 flex flex-col gap-2">{children}</div>
       <div className="mt-3 text-xs text-neutral-700">{footer}</div>
@@ -329,10 +345,12 @@ const whiteInput = cn(inputClass, "bg-white");
 function ContactSection({
   profile,
   phoneVerification,
+  emailReady,
 }: {
   profile: MyAccountProfile;
   /** false = 인증번호 API 가 없어 번호를 바로 저장한다 */
   phoneVerification: boolean;
+  emailReady: boolean;
 }) {
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -491,58 +509,72 @@ function ContactSection({
         {phoneMessage && <Notice message={phoneMessage} />}
       </VerifyBox>
 
-      <VerifyBox
-        title="이메일 주소"
-        current={
-          <>
-            현재 등록 이메일: <b className="font-mono text-neutral">{profile.email ?? "-"}</b>
-          </>
-        }
-        changeLabel="이메일 변경"
-        onChangeClick={() => emailRef.current?.focus()}
-        footer="배송 상태, 라이브 경품 당첨 안내 및 전자세금계산서 발행 시 사용됩니다."
-      >
-        <div className="flex gap-2">
-          <input
-            ref={emailRef}
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value.trim())}
-            placeholder="새 이메일 주소"
-            aria-label="새 이메일 주소"
-            className={whiteInput}
-          />
-          <button
-            type="button"
-            onClick={sendEmail}
-            disabled={pending}
-            className={cn(buttonClass.outline, "w-36 shrink-0 border-0")}
-          >
-            인증 메일 발송
-          </button>
-        </div>
-        <div className="flex gap-2">
-          <input
-            value={emailCode}
-            onChange={(event) =>
-              setEmailCode(event.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 8))
-            }
-            placeholder="이메일로 전송된 8자리 보안 코드"
-            aria-label="이메일 보안 코드"
-            disabled={!emailSent}
-            className={whiteInput}
-          />
-          <button
-            type="button"
-            onClick={verifyEmail}
-            disabled={pending || !emailSent}
-            className={cn(buttonClass.outline, "w-36 shrink-0 border-0")}
-          >
-            인증코드 확인
-          </button>
-        </div>
-        {emailMessage && <Notice message={emailMessage} />}
-      </VerifyBox>
+      {emailReady ? (
+        <VerifyBox
+          title="이메일 주소"
+          current={
+            <>
+              현재 등록 이메일: <b className="font-mono text-neutral">{profile.email ?? "-"}</b>
+            </>
+          }
+          changeLabel="이메일 변경"
+          onChangeClick={() => emailRef.current?.focus()}
+          footer="배송 상태, 라이브 경품 당첨 안내 및 전자세금계산서 발행 시 사용됩니다."
+        >
+          <div className="flex gap-2">
+            <input
+              ref={emailRef}
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value.trim())}
+              placeholder="새 이메일 주소"
+              aria-label="새 이메일 주소"
+              className={whiteInput}
+            />
+            <button
+              type="button"
+              onClick={sendEmail}
+              disabled={pending}
+              className={cn(buttonClass.outline, "w-36 shrink-0 border-0")}
+            >
+              인증 메일 발송
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <input
+              value={emailCode}
+              onChange={(event) =>
+                setEmailCode(event.target.value.replace(/[^A-Za-z0-9]/g, "").slice(0, 8))
+              }
+              placeholder="이메일로 전송된 8자리 보안 코드"
+              aria-label="이메일 보안 코드"
+              disabled={!emailSent}
+              className={whiteInput}
+            />
+            <button
+              type="button"
+              onClick={verifyEmail}
+              disabled={pending || !emailSent}
+              className={cn(buttonClass.outline, "w-36 shrink-0 border-0")}
+            >
+              인증코드 확인
+            </button>
+          </div>
+          {emailMessage && <Notice message={emailMessage} />}
+        </VerifyBox>
+      ) : (
+        <VerifyBox
+          title="이메일 주소"
+          current={
+            <>
+              현재 등록 이메일: <b className="font-mono text-neutral">{profile.email ?? "-"}</b>
+            </>
+          }
+          footer="배송 상태, 라이브 경품 당첨 안내 및 전자세금계산서 발행 시 사용됩니다."
+        >
+          <p className="text-xs text-neutral-500">이메일 변경은 준비 중이에요.</p>
+        </VerifyBox>
+      )}
     </MypageCard>
   );
 }
@@ -665,11 +697,13 @@ function WithdrawSection({ mileage }: { mileage: number | null }) {
     setMessage(null);
     startTransition(async () => {
       const done = await withdrawAction();
-      setMessage(
-        done.ok
-          ? { tone: "ok", text: "탈퇴 신청이 접수됐어요." }
-          : { tone: "error", text: done.message }
-      );
+      if (!done.ok) {
+        setMessage({ tone: "error", text: done.message });
+        return;
+      }
+      // 탈퇴한 계정의 로그인 세션은 남기지 않는다
+      window.alert("탈퇴가 완료됐어요.");
+      await signOut({ callbackUrl: "/" });
     });
   };
 
@@ -713,16 +747,23 @@ export function ProfileEditor({
   profile,
   mileage,
   phoneVerification,
+  photoAndEmailReady,
 }: {
   profile: MyAccountProfile;
   mileage: number | null;
   phoneVerification: boolean;
+  /** false 면 사진 업로드 · 이메일 변경을 "준비 중"으로 보여 준다 */
+  photoAndEmailReady: boolean;
 }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <ProfileBasics profile={profile} />
-        <ContactSection profile={profile} phoneVerification={phoneVerification} />
+        <ProfileBasics profile={profile} photoReady={photoAndEmailReady} />
+        <ContactSection
+          profile={profile}
+          phoneVerification={phoneVerification}
+          emailReady={photoAndEmailReady}
+        />
       </div>
       <PasswordSection />
       <WithdrawSection mileage={mileage} />

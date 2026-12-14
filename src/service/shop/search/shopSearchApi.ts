@@ -27,7 +27,7 @@ async function searchShopService(
       categories: shop.categoryList.join(" · "),
       description: shop.shopDescription ?? "",
       productCount: shop.productCount,
-      liveCount: 0,
+      liveCount: null,
       subscribed: false,
     })),
     totalCount: response.data.totalElements,

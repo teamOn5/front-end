@@ -122,7 +122,7 @@ async function DeliveryContent({
           <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
             <section className="flex flex-col rounded-2xl bg-primary px-6 py-6 text-white">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg">배송 추적</h2>
+                <h2 className="text-lg">{tracking.fromOrderOnly ? "배송 현황" : "배송 추적"}</h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-primary">
                   <span className="size-1.5 rounded-full bg-primary" />
                   {STATUS_LABEL[tracking.deliveryStatus] ?? tracking.deliveryStatus}

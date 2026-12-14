@@ -122,7 +122,7 @@ export function LiveInfoCard({
               key={tag}
               className="rounded-full bg-accent-soft/70 px-3 py-1.5 text-xs font-medium text-secondary"
             >
-              #{tag}
+              #{tag.replace(/^#+/, "")}
             </li>
           ))}
         </ul>

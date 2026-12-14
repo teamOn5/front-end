@@ -19,7 +19,12 @@ export type SearchState = {
   keyword: string;
   tab: SearchTab;
   sort: SearchSort;
+  /** 종류 탭에서 "더보기"로 불러온 쪽 수 */
+  pages: number;
 };
+
+/** 한 화면에 이어 붙이는 최대 쪽 수 (20개씩) */
+export const SEARCH_MAX_PAGES = 500;
 
 type RawSearchParams = Record<string, string | string[] | undefined>;
 
@@ -35,13 +40,20 @@ export function parseSearchParams(raw: RawSearchParams): SearchState {
   const keyword = (first(raw.q) ?? "").trim().slice(0, SEARCH_KEYWORD_MAX);
   const tab = SEARCH_TABS.find((item) => item.value === first(raw.tab))?.value ?? "all";
   const sort = SEARCH_SORTS.find((item) => item.value === first(raw.sort))?.value ?? "popular";
-  return { keyword, tab, sort };
+  const pages = Math.min(Math.max(Number(first(raw.pages)) || 1, 1), SEARCH_MAX_PAGES);
+  return { keyword, tab, sort, pages: Math.floor(pages) };
 }
 
 /** 검색 주소 만들기. 기본값(전체 탭, 인기순)은 주소에 안 붙인다. */
-export function searchHref({ keyword, tab, sort }: SearchState) {
+export function searchHref({
+  keyword,
+  tab,
+  sort,
+  pages = 1,
+}: Omit<SearchState, "pages"> & { pages?: number }) {
   const params = new URLSearchParams({ q: keyword });
   if (tab !== "all") params.set("tab", tab);
   if (sort !== "popular") params.set("sort", sort);
+  if (pages > 1) params.set("pages", String(pages));
   return `/search?${params.toString()}`;
 }

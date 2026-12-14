@@ -4,7 +4,7 @@ import { mockOk } from "@/service/mockOk";
 import { unsupported } from "@/service/unsupported";
 import type { ApiResponse } from "@/types/response/apiResponse";
 
-import type { MeProfilePort, MyAccountProfile } from "./meProfilePort";
+import type { MeProfilePort, MyAccountProfile, NicknameAvailability } from "./meProfilePort";
 
 const PROFILE_PATH = "/api/v1/profiles/me";
 
@@ -78,9 +78,11 @@ export const meProfileApi: MeProfilePort = {
     };
     return toProfile(await gatewayClient.patch<ProfileResponse>(PROFILE_PATH, body, auth(viewer)));
   },
-  // 확인 API 가 없다 → available=null. 중복이면 저장할 때 PROFILE4090 이 온다
-  async checkNickname(_viewer, nickname) {
-    return mockOk({ nickname, available: null });
+  checkNickname(viewer, nickname) {
+    return gatewayClient.get<NicknameAvailability>("/api/v1/profiles/nicknames/availability", {
+      ...auth(viewer),
+      params: { nickname },
+    });
   },
   async requestContactCode() {
     return unsupported("휴대폰 인증은 아직 지원하지 않아요.");
@@ -101,8 +103,8 @@ export const meProfileApi: MeProfilePort = {
       auth(viewer)
     );
   },
-  async withdraw() {
-    return unsupported("회원 탈퇴는 아직 지원하지 않아요. 고객센터로 문의해 주세요.");
+  withdraw(viewer) {
+    return gatewayClient.delete<null>("/api/v1/auth/me", auth(viewer));
   },
   async getRecentViews() {
     return mockOk([]);

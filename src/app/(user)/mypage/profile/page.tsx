@@ -63,6 +63,8 @@ async function ProfileContent() {
           profile={profile.data}
           mileage={authApiMode() === "api" ? null : MOCK_MILEAGE_POINT}
           phoneVerification={authApiMode() !== "api"}
+          // 프로필 사진 업로드 · 이메일 변경은 백엔드에 없다
+          photoAndEmailReady={authApiMode() !== "api"}
         />
       ) : (
         <MypageEmpty>{profile.message || "프로필을 불러오지 못했어요."}</MypageEmpty>

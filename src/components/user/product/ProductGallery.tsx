@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from "@/components/shared/media/AppImage";
 
 type ProductGalleryProps = {
   productName: string;
