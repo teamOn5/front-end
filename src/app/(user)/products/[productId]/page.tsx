@@ -4,11 +4,14 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { DashboardIcon } from "@/components/seller/dashboard/DashboardIcon";
-import { LoginGate } from "@/components/shared/feedback/LoginGate";
 import { ProductDetailContent } from "@/components/user/product/ProductDetailContent";
 import { ProductGallery } from "@/components/user/product/ProductGallery";
 import { ProductPurchasePanel } from "@/components/user/product/ProductPurchasePanel";
 import { productDetailService } from "@/service/product/detail";
+import {
+  GUEST_PRODUCT_FAILED,
+  GUEST_PRODUCT_MISSING,
+} from "@/service/product/detail/productDetailPort";
 import type { ProductCategory } from "@/service/product/manage/productManagePort";
 
 const CATEGORY_EN: Record<ProductCategory, string> = {
@@ -57,15 +60,18 @@ async function ProductContent({ params }: Pick<PageProps<"/products/[productId]"
   await connection();
   const response = await productDetailService().getProduct(productId);
   if (response.status === 404) notFound();
-  // 상품 상세는 로그인이 필요하다 (백엔드 정책). 비회원 · 만료된 토큰은 같은 창
-  if (response.status === 401) {
-    return <LoginGate feature="상품 상세" callbackPath={`/products/${productId}`} />;
-  }
   const product = response.data;
   if (!product) {
+    // 상품 상세는 비회원도 본다 (좋아요 · 채팅 · 라이브 · 장바구니 · 구매만 로그인). 401 이어도 로그인 창은 띄우지 않는다
+    const message =
+      response.code === GUEST_PRODUCT_MISSING
+        ? "판매가 끝났거나 비공개된 상품이에요."
+        : response.status === 401 || response.code === GUEST_PRODUCT_FAILED
+          ? "상품 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+          : response.message || "상품 정보를 불러오지 못했어요.";
     return (
       <p className="rounded-2xl border border-dashed border-line bg-white/60 px-4 py-16 text-center text-sm text-neutral-500">
-        {response.message || "상품 정보를 불러오지 못했어요."}
+        {message}
       </p>
     );
   }
