@@ -46,22 +46,6 @@ export function sameOriginHls(url: string | null) {
     : url;
 }
 
-/** OBS 송출 포트. stream.livepick.site:1935 는 AWS NLB 가 TLS 를 풀어 영상 서버(nginx-rtmp)로 넘긴다 */
-const INGEST_PORT = "1935";
-
-/**
- * OBS 에 넣을 송출 주소. 우리 영상 서버면 항상 rtmps://stream.livepick.site:1935/<앱> 로 보여 준다.
- * - 라이브의 송출 주소는 만들 때 DB 에 저장돼서, 예전 라이브는 IP · rtmp:// 주소로 올 수 있다.
- * - 도메인의 1935 는 TLS(rtmps)만 받고, IP 로는 인증서 확인이 안 되어 rtmps 로 붙을 수 없다.
- * 다른 서버 주소는 그대로 둔다.
- */
-export function obsIngestUrl(url: string) {
-  const match = /^rtmps?:\/\/([^/:]+)(?::\d+)?(\/.*)?$/i.exec(url.trim());
-  const streamHosts = [new URL(LEGACY_HLS_ORIGIN).hostname, new URL(DEFAULT_HLS_ORIGIN).hostname];
-  if (!match || !streamHosts.includes(match[1].toLowerCase())) return url;
-  return `rtmps://${new URL(DEFAULT_HLS_ORIGIN).hostname}:${INGEST_PORT}${match[2] ?? "/live"}`;
-}
-
 export function gatewayOrigin() {
   const configured = process.env.GATEWAY_ORIGIN?.trim();
   return (configured || PRODUCTION_GATEWAY_ORIGIN).replace(/\/$/, "");

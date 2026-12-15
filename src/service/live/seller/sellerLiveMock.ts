@@ -29,7 +29,7 @@ import type {
 
 const MINUTE = 60_000;
 /** 가짜 송출 서버 주소 (백엔드 live.stream.ingest-url 기본값과 같다). 진짜는 preflight 의 ingestUrl */
-const MOCK_INGEST_URL = "rtmps://ingest.livepick/live";
+const MOCK_INGEST_URL = "rtmp://ingest.livepick/live";
 /** 가짜 OBS 가 송출을 시작하기까지 걸리는 시간 (장비 테스트 화면에서 첫 점검 뒤) */
 const MOCK_INGEST_DELAY_MS = 8_000;
 

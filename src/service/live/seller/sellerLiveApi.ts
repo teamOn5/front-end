@@ -1,4 +1,3 @@
-import { obsIngestUrl } from "@/config/apiuri";
 import { gatewayClient } from "@/service/gatewayClient";
 import { unsupported } from "@/service/unsupported";
 import type { PageResult } from "@/types/response/pageResult";
@@ -93,8 +92,8 @@ export const sellerLiveApi: SellerLivePort = {
       liveId,
       response.data.previewPlaybackUrl
     );
-    const ingestUrl = obsIngestUrl(response.data.ingestUrl);
-    return { ...response, data: { ...response.data, ingestUrl, previewPlaybackUrl } };
+    // 송출 주소(ingestUrl)는 백엔드가 준 값을 그대로 보여 준다
+    return { ...response, data: { ...response.data, previewPlaybackUrl } };
   },
 
   startLive(request, liveId) {
