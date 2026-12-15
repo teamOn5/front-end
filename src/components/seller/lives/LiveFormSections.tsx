@@ -403,12 +403,14 @@ export function LiveProductSection({
   draft,
   errors,
   products,
+  emptyReason,
   onChange,
   onMessage,
 }: {
   draft: LiveDraft;
   errors: LiveDraftErrors;
   products: SellerProduct[];
+  emptyReason: string | null;
   onChange: SetField;
   onMessage: Message;
 }) {
@@ -447,7 +449,13 @@ export function LiveProductSection({
       required="*필수"
       aside={`최소 1개 · 최대 ${rules.productMax}개 (${draft.products.length}/${rules.productMax})`}
     >
-      <LiveProductPicker products={products} picked={draft.products} full={full} onPick={add} />
+      <LiveProductPicker
+        products={products}
+        emptyReason={emptyReason}
+        picked={draft.products}
+        full={full}
+        onPick={add}
+      />
 
       {draft.products.length === 0 ? (
         <p className="mt-3 rounded-xl border border-dashed border-line py-8 text-center text-xs text-neutral-500">

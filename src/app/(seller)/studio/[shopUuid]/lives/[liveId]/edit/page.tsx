@@ -56,6 +56,7 @@ async function EditLiveContent({
       scheduled={live.status === "CREATED" || live.status === "READY"}
       pinned={live.products[0] ?? null}
       products={data.products}
+      productsEmptyReason={data.productsEmptyReason}
       coupons={data.coupons}
       slots={data.slots}
       now={now}
