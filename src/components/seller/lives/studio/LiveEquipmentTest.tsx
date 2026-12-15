@@ -38,7 +38,7 @@ type Step = { label: string; state: "done" | "current" | "todo" };
 /**
  * STEP 02 방송 장비 테스트. 예약한 라이브의 스트림 키로 OBS 송출을 확인한다.
  * 백엔드(live-service) 흐름
- * - 송출 점검 LIVE-10 이 이 라이브의 streamKey · ingestUrl(rtmps) · ingestConnected 를 준다.
+ * - 송출 점검 LIVE-10 이 이 라이브의 streamKey · ingestUrl(rtmp) · ingestConnected 를 준다.
  * - OBS 송출이 들어오면(Nginx-RTMP on_publish) ingestConnected = true, 처음 송출 시각(ingestCheckedAt)이 남는다 = 테스트 통과.
  * - 예정 시각이 지나면 점검 기록이 있는 라이브만 READY 가 되고, 송출이 붙어 있어야 방송을 시작할 수 있다.
  */

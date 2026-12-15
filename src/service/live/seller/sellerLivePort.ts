@@ -103,7 +103,7 @@ export type SellerLivePreflight = {
   scheduledStartAt: string;
   /** OBS 에 넣는 스트림 키 (외부에 보이면 안 된다) */
   streamKey: string;
-  /** OBS 에 넣는 송출 서버 주소 (rtmps://…) */
+  /** OBS 에 넣는 송출 서버 주소 (rtmp://…) */
   ingestUrl: string;
   /** OBS 가 지금 송출 서버에 붙어 있는지 */
   ingestConnected: boolean;

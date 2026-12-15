@@ -62,7 +62,4 @@ export function obsIngestUrl(url: string) {
   return `rtmps://${new URL(DEFAULT_HLS_ORIGIN).hostname}:${INGEST_PORT}${match[2] ?? "/live"}`;
 }
 
-export function gatewayOrigin() {
-  const configured = process.env.GATEWAY_ORIGIN?.trim();
-  return (configured || PRODUCTION_GATEWAY_ORIGIN).replace(/\/$/, "");
-}
+
