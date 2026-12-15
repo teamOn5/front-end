@@ -14,7 +14,6 @@ export type AddToCartResult =
  * 상품 상세 → 장바구니 담기.
  * 비회원이면 "로그인이 필요합니다" 창을 띄우도록 loginRequired 를 돌려준다.
  * 가격 · 재고 · 이름은 브라우저 값을 믿지 않고 상품 상세를 다시 읽어 정한다.
- * (장바구니 백엔드 API 가 아직 없어 cartService 는 가짜 저장소다. 생기면 cartApi.ts 만 붙인다)
  */
 export async function addToCartAction(input: {
   productId: string;

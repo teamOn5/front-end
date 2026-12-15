@@ -6,7 +6,7 @@ import { cartService } from "@/service/cart";
 import { myOrderService } from "@/service/order/my";
 import { paymentService } from "@/service/payment";
 
-/** 결제한 상품을 장바구니에서 뺀다. 장바구니는 아직 프론트가 갖고 있어서 여기서 지운다 */
+/** 결제한 상품을 장바구니에서 뺀다. 주문 서버가 비워 주지 않아 여기서 지운다 */
 async function removeOrdered(viewer: UserViewer, orderId: string) {
   const [order, cart] = await Promise.all([
     myOrderService().getOrder(viewer, orderId),

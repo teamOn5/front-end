@@ -207,9 +207,9 @@ export function LiveListCard({
       라이브 전용 최대 <b>{formatCount(live.maxCouponDiscount)}원</b> 할인 쿠폰
     </p>
   ) : view === "grid" ? (
-    // 혜택이 없어도 같은 높이의 빈 줄을 둬서 옆 카드와 제목 줄을 맞춘다
-    <p aria-hidden="true" className="invisible flex items-center gap-2 px-4 py-3 text-xs">
-      <MypageIcon name="gift" size={15} />-
+    // 혜택이 없어도 같은 높이 · 같은 색의 빈 띠를 둬서 옆 카드와 사진 영역 · 제목 줄을 맞춘다
+    <p aria-hidden="true" className="bg-surface px-4 py-3 text-xs">
+      &nbsp;
     </p>
   ) : null;
 
@@ -225,7 +225,7 @@ export function LiveListCard({
       <div className="flex min-w-0 flex-1 flex-col">
         {benefit}
         <div className="flex flex-1 flex-col px-4 pt-4 pb-5">
-          <p className="truncate text-xs text-neutral-500">{live.shopName}</p>
+          <p className="min-h-[1lh] truncate text-xs text-neutral-500">{live.shopName}</p>
           {/* 제목은 한 줄이어도 두 줄 높이를 차지한다 → 카드 높이가 글자 수에 따라 달라지지 않는다 */}
           <h3 className="mt-1.5 line-clamp-2 min-h-[2lh] text-lg leading-snug font-semibold break-keep text-neutral">
             <Link href={href} onClick={guardWatch} className="hover:text-primary">

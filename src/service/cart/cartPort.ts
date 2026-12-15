@@ -61,7 +61,7 @@ export type Cart = {
 };
 
 /**
- * 장바구니 (백엔드 서비스 없음 — 담당 서비스 미정). 화면 확인용 가짜 구현만 있다.
+ * 장바구니 (product-service /api/v1/cart, cartApi). 가짜 구현은 cartMock.
  * 주문은 cartItemId 를 실어 order-service 로 보낸다.
  */
 /** 장바구니에 담을 상품 한 줄 (서버 액션이 상품 상세를 다시 읽어 만든다. 브라우저 값은 믿지 않는다) */
