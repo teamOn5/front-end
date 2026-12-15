@@ -27,6 +27,7 @@ export async function liveSellableProducts(request: {
     apiMode() === "api"
       ? await productManageApi.getProducts(request, query)
       : await productManageMock.getProducts(request, query);
+
   if (!response.data) {
     return {
       products: [],
@@ -35,9 +36,14 @@ export async function liveSellableProducts(request: {
       }) 잠시 뒤 다시 열어 주세요.`,
     };
   }
+
   const all = response.data.content;
   const products = all.filter((item) => item.saleStatus === "ON_SALE");
-  if (products.length > 0) return { products, emptyReason: null };
+
+  if (products.length > 0) {
+    return { products, emptyReason: null };
+  }
+
   return {
     products,
     emptyReason:
