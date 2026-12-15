@@ -70,29 +70,7 @@ export function sameOriginHls(url: string | null) {
     : url;
 }
 
-/** OBS 송출 포트 */
-const INGEST_PORT = "1935";
-
-/**
- * OBS에 넣을 송출 주소.
- * 우리 영상 서버면 항상 rtmps://stream.livepick.site:1935/<앱> 로 보여 준다.
- * 다른 서버 주소는 그대로 둔다.
- */
-export function obsIngestUrl(url: string) {
-  const match = /^rtmps?:\/\/([^/:]+)(?::\d+)?(\/.*)?$/i.exec(url.trim());
-
-  const streamHosts = [
-    parseUrl(LEGACY_HLS_ORIGIN)?.hostname,
-    parseUrl(DEFAULT_HLS_ORIGIN)?.hostname,
-  ].filter((host): host is string => Boolean(host));
-
-  if (!match || !streamHosts.includes(match[1].toLowerCase())) {
-    return url;
-  }
-
-  const streamHost = parseUrl(DEFAULT_HLS_ORIGIN)?.hostname;
-
-  if (!streamHost) return url;
-
-  return `rtmps://${streamHost}:${INGEST_PORT}${match[2] ?? "/live"}`;
+export function gatewayOrigin() {
+  const configured = process.env.GATEWAY_ORIGIN?.trim();
+  return (configured || PRODUCTION_GATEWAY_ORIGIN).replace(/\/$/, "");
 }
