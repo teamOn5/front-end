@@ -9,6 +9,7 @@ import {
   type StoreProductDetail,
   type StoreProductOption,
 } from "./productDetailPort";
+import { findPublicProduct } from "./guestProduct";
 
 /** product-service ProductContents.Image */
 type ProductImage = {
@@ -86,7 +87,18 @@ export const productDetailApi: ProductDetailPort = {
       `/api/v1/products/${encodeURIComponent(productId)}`,
       { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined }
     );
-    const body = response.data;
+    let body = response.data;
+    // 비회원은 상세가 401 이라 공개 목록에서 찾아 보여 준다 (설명은 없다). 못 찾으면 로그인 창
+    const guest = response.status === 401 && !accessToken;
+    if (guest) {
+      const product = await findPublicProduct(productId);
+      if (product)
+        body = {
+          product: product as ProductDetailResponse["product"],
+          productDescription: null,
+          detailContent: null,
+        };
+    }
     if (!body?.product) return { ...response, data: null };
 
     const { product } = body;
@@ -120,6 +132,6 @@ export const productDetailApi: ProductDetailPort = {
       liveHighlight: null,
       shippingNote: "",
     };
-    return { ...response, data };
+    return guest ? { ...response, status: 200, message: "", data } : { ...response, data };
   },
 };

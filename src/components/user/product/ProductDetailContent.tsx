@@ -10,8 +10,8 @@ import {
 
 /**
  * PRODUCT DETAIL (서버 컴포넌트)
- * - 기본: 상세 이미지(최대 10장)를 문구 없이 세로로 쌓아 보여 준다.
- * - 판매자가 수정 화면에서 HTML 로 상세를 꾸몄으면(detailContent) 그 HTML 을 대신 보여 준다.
+ * - 판매자가 HTML 로 꾸민 상세(detailContent)를 먼저 보여 주고, 그 아래에 상세 이미지(최대 10장)를 세로로 쌓는다.
+ *   둘 중 있는 것만 보이고, 둘 다 없으면 준비 중 안내.
  *   판매자 HTML 은 여기서 한 번 더 걸러서 넣는다 (script·style·on* 속성·class 제거, https 이미지만).
  */
 export function ProductDetailContent({ product }: { product: StoreProductDetail }) {
@@ -41,8 +41,9 @@ export function ProductDetailContent({ product }: { product: StoreProductDetail 
             // renderProductHtml 로 걸러낸 HTML 만 넣는다
             dangerouslySetInnerHTML={{ __html: html }}
           />
-        ) : detailImages.length > 0 ? (
-          <ul className="flex flex-col gap-3 sm:gap-4">
+        ) : null}
+        {detailImages.length > 0 ? (
+          <ul className={cn("flex flex-col gap-3 sm:gap-4", useHtml && "mt-8 sm:mt-10")}>
             {detailImages.map((url, index) => (
               <li key={`${url}-${index}`} className="overflow-hidden rounded-2xl sm:rounded-3xl">
                 <Image
@@ -56,7 +57,7 @@ export function ProductDetailContent({ product }: { product: StoreProductDetail 
               </li>
             ))}
           </ul>
-        ) : (
+        ) : useHtml ? null : (
           <p className="rounded-3xl border border-line-soft bg-surface/60 py-16 text-center text-sm text-neutral-500">
             상세 이미지를 준비 중이에요.
           </p>

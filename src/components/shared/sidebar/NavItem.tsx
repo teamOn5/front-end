@@ -21,6 +21,8 @@ type NavItemProps = {
   /** 선택됐을 때 오른쪽 초록 점 (유저 디자인). 판매자 디자인은 점 없음 */
   activeDot?: boolean;
   onNavigate?: () => void;
+  /** 주소만으로 알 수 없을 때(?category= 등) 선택 여부를 직접 정한다 */
+  active?: boolean;
 };
 
 function isActive(pathname: string, href: string, exact: boolean) {
@@ -38,9 +40,10 @@ export function NavItem({
   exact = false,
   activeDot = true,
   onNavigate,
+  active: forced,
 }: NavItemProps) {
   const pathname = usePathname();
-  const active = isActive(pathname, href, exact);
+  const active = forced ?? isActive(pathname, href, exact);
 
   return (
     <Link

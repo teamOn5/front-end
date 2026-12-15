@@ -2,6 +2,7 @@ import type { LiveViewer } from "@/service/live/detail/liveDetailPort";
 import { gatewayClient } from "@/service/gatewayClient";
 
 import type { ChatSenderRole, LiveChatMessage, LiveChatPort } from "./liveChatPort";
+import { fallbackNickname } from "./liveChatSocket";
 
 function auth({ accessToken }: LiveViewer) {
   return { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined };
@@ -24,7 +25,7 @@ type ChatHistoryResponse = {
   hasMore: boolean;
 };
 
-/** 진짜 live-service 채팅 */
+/** 진짜 live-service 채팅 내역. 보내기는 REST 가 없어지고 소켓(liveChatSocket)으로만 한다 */
 export const liveChatApi: LiveChatPort = {
   async getMessages(viewer, liveId) {
     const response = await gatewayClient.get<ChatHistoryResponse>(
@@ -40,7 +41,7 @@ export const liveChatApi: LiveChatPort = {
       type: message.type,
       sender: {
         userUuid: message.sender.userId,
-        nickname: message.sender.nickname ?? "시청자",
+        nickname: message.sender.nickname ?? fallbackNickname(message.sender.role),
         profileImageUrl: message.sender.profileImageUrl,
         role: message.sender.role,
       },
@@ -48,31 +49,5 @@ export const liveChatApi: LiveChatPort = {
       createdAt: message.createdAt,
     }));
     return { ...response, data };
-  },
-  // 응답에는 ID 와 시각만 있다. 내 화면에 바로 보일 값은 여기서 채우고, 다음 조회 때 서버 값으로 바뀐다
-  async send(viewer, liveId, message, sender) {
-    const response = await gatewayClient.post<{ messageId: string; createdAt: string }>(
-      `/api/v1/lives/${encodeURIComponent(liveId)}/chat-messages`,
-      { content: message.content },
-      { ...auth(viewer), timeout: 8000 }
-    );
-    if (!response.data) return { ...response, data: null };
-    return {
-      ...response,
-      data: {
-        messageUuid: response.data.messageId,
-        clientMessageId: message.clientMessageId,
-        liveUuid: liveId,
-        type: "TEXT",
-        sender: {
-          userUuid: null,
-          nickname: sender?.nickname ?? "나",
-          profileImageUrl: null,
-          role: sender?.role ?? "VIEWER",
-        },
-        content: message.content,
-        createdAt: response.data.createdAt,
-      },
-    };
   },
 };

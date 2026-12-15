@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { signOut } from "next-auth/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { SHOP_STATUS_BADGE } from "@/components/seller/hub/shopStatusLabel";
@@ -10,6 +9,7 @@ import { Badge } from "@/components/shared/ui/Badge";
 import { Icon } from "@/components/shared/ui/Icon";
 import { sellerLinks, studioHref } from "@/config/seller/navigation";
 import { cn } from "@/lib/cn";
+import { signOutTo } from "@/lib/auth/signOutTo";
 import { canEnterStudio, type MyShop } from "@/service/shop/shopPort";
 
 type SellerProfileMenuProps = {
@@ -181,7 +181,7 @@ export function SellerProfileMenu({
             </Link>
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOutTo()}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-neutral-700 hover:bg-page hover:text-danger"
             >
               <Icon name="user" size={16} />

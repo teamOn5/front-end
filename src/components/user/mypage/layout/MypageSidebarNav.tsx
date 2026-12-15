@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
 
 import { MypageIcon, type MypageIconName } from "@/components/user/mypage/common/MypageIcon";
 import { mypageMenu, mypageRoutes, type MypageMenuItem } from "@/config/user/mypageNavigation";
 import { cn } from "@/lib/cn";
+import { signOutTo } from "@/lib/auth/signOutTo";
 
 function isActive(pathname: string, item: MypageMenuItem) {
   if (item.exact) return pathname === item.href;
@@ -94,7 +94,7 @@ export function MypageSidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <li>
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={() => signOutTo()}
             className={cn(rowClass, "text-neutral-700 hover:bg-white/70 hover:text-primary")}
           >
             <BottomRow icon="logout" label="로그아웃" />

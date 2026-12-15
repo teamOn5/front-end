@@ -1,6 +1,5 @@
 "use client";
 
-import { signOut } from "next-auth/react";
 import { avatarTone } from "@/lib/user/randomProfile";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 
@@ -22,6 +21,7 @@ import { buttonClass, inputClass, MypageCard } from "@/components/user/mypage/co
 import { checkMediaFile } from "@/lib/media/uploadMedia";
 import { passwordChecks } from "@/lib/auth/authRules";
 import { cn } from "@/lib/cn";
+import { signOutTo } from "@/lib/auth/signOutTo";
 import { formatCount } from "@/lib/count";
 import { formatDot, formatPhoneInput } from "@/lib/user/mypageFormat";
 import type { MyAccountProfile } from "@/service/profile/me/meProfilePort";
@@ -703,7 +703,7 @@ function WithdrawSection({ mileage }: { mileage: number | null }) {
       }
       // 탈퇴한 계정의 로그인 세션은 남기지 않는다
       window.alert("탈퇴가 완료됐어요.");
-      await signOut({ callbackUrl: "/" });
+      await signOutTo();
     });
   };
 

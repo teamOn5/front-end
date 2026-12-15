@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { Badge } from "@/components/shared/ui/Badge";
 import { NavItem } from "@/components/shared/sidebar/NavItem";
@@ -29,42 +30,14 @@ export function UserSidebar({ categories, emptyText }: UserSidebarProps) {
   const nav = isMypage ? (
     <MypageSidebarNav onNavigate={closeMobile} />
   ) : (
-    <nav aria-label="유저 메뉴" className="flex flex-col gap-8">
-      <NavSection title="MENU">
-        {userMenu.map((item) => (
-          <li key={item.href}>
-            <NavItem
-              href={item.href}
-              label={item.label}
-              onNavigate={closeMobile}
-              trailing={
-                item.liveBadge ? (
-                  <Badge tone="live" dot>
-                    LIVE
-                  </Badge>
-                ) : undefined
-              }
-            />
-          </li>
-        ))}
-      </NavSection>
-
-      <NavSection title="CATEGORIES">
-        {categories.length === 0 && emptyText && (
-          <li className="px-3 py-1.5 text-xs text-neutral-500">{emptyText}</li>
-        )}
-        {categories.map((category) => (
-          <li key={category.categoryId}>
-            <NavItem
-              href={categoryHref(category.categoryUuid)}
-              label={category.name}
-              size="sm"
-              onNavigate={closeMobile}
-            />
-          </li>
-        ))}
-      </NavSection>
-    </nav>
+    // 주소의 ?category= 는 <Suspense> 안에서 읽어야 한다 (cacheComponents 규칙)
+    <Suspense
+      fallback={
+        <UserMenuNav {...{ categories, emptyText }} selected={null} onNavigate={closeMobile} />
+      }
+    >
+      <SelectedUserMenuNav {...{ categories, emptyText }} onNavigate={closeMobile} />
+    </Suspense>
   );
 
   return (
@@ -95,5 +68,61 @@ export function UserSidebar({ categories, emptyText }: UserSidebarProps) {
         </div>
       )}
     </>
+  );
+}
+
+type UserMenuNavProps = UserSidebarProps & {
+  /** 상품 목록에서 고른 카테고리 */
+  selected: string | null;
+  onNavigate: () => void;
+};
+
+function SelectedUserMenuNav(props: Omit<UserMenuNavProps, "selected">) {
+  const pathname = usePathname();
+  const category = useSearchParams().get("category");
+  return <UserMenuNav {...props} selected={pathname === "/products" ? category : null} />;
+}
+
+function UserMenuNav({ categories, emptyText, selected, onNavigate }: UserMenuNavProps) {
+  return (
+    <nav aria-label="유저 메뉴" className="flex flex-col gap-8">
+      <NavSection title="MENU">
+        {userMenu.map((item) => (
+          <li key={item.href}>
+            <NavItem
+              href={item.href}
+              label={item.label}
+              onNavigate={onNavigate}
+              // 카테고리를 고른 동안에는 "상품 전체"를 끈다
+              active={selected && item.href === "/products" ? false : undefined}
+              trailing={
+                item.liveBadge ? (
+                  <Badge tone="live" dot>
+                    LIVE
+                  </Badge>
+                ) : undefined
+              }
+            />
+          </li>
+        ))}
+      </NavSection>
+
+      <NavSection title="CATEGORIES">
+        {categories.length === 0 && emptyText && (
+          <li className="px-3 py-1.5 text-xs text-neutral-500">{emptyText}</li>
+        )}
+        {categories.map((category) => (
+          <li key={category.categoryId}>
+            <NavItem
+              href={categoryHref(category.categoryUuid)}
+              label={category.name}
+              size="sm"
+              active={Boolean(selected) && category.categoryUuid === selected}
+              onNavigate={onNavigate}
+            />
+          </li>
+        ))}
+      </NavSection>
+    </nav>
   );
 }
