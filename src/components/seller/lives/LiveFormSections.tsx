@@ -72,6 +72,7 @@ export function LiveBasicSection({
 }) {
   const [tag, setTag] = useState("");
   const media = liveMediaOptions(shopUuid);
+  const hostMedia = liveMediaOptions(shopUuid, "HOST_PHOTO");
 
   const addTag = () => {
     const value = cleanHashtag(tag);
@@ -282,7 +283,7 @@ export function LiveBasicSection({
                 className="flex items-center gap-3 rounded-xl border border-line-soft bg-page/50 p-2.5"
               >
                 <HostAvatarUpload
-                  {...media}
+                  {...hostMedia}
                   id={`live-host-photo-${host.key}`}
                   label={`호스트 ${index + 1} 사진`}
                   value={host.image}
