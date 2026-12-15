@@ -42,6 +42,8 @@ import {
 export type LiveFormProps = {
   shopUuid: string;
   products: SellerProduct[];
+  /** 고를 상품이 없는 이유 (불러오기 실패 · 판매 중 상품 없음 등) */
+  productsEmptyReason?: string | null;
   /** 고를 수 있는 라이브 쿠폰 */
   coupons: ShopCoupon[];
   /** 이 쇼핑몰의 다른 예정·방송 중 라이브 (겹침·개수 확인) */
@@ -346,6 +348,7 @@ export function LiveForm(props: LiveFormProps) {
               draft={draft}
               errors={shownErrors}
               products={products}
+              emptyReason={props.productsEmptyReason ?? null}
               onChange={set}
               onMessage={message}
             />

@@ -15,7 +15,8 @@ export async function loadLiveFormData(request: SellerLiveRequest) {
     takenSlots(request),
   ]);
   return {
-    products: products.filter((item) => item.saleStatus !== "HIDDEN"),
+    products: products.products,
+    productsEmptyReason: products.emptyReason,
     // 라이브 쿠폰 중 아직 쓸 수 있는 것만 (종료·비활성 제외)
     coupons: (coupons.data?.content ?? []).filter(
       (item) => item.couponType === "LIVE" && item.status !== "ENDED" && item.status !== "INACTIVE"

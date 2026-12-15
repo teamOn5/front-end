@@ -33,6 +33,7 @@ async function NewLiveContent({
       mode="create"
       shopUuid={shopUuid}
       products={data.products}
+      productsEmptyReason={data.productsEmptyReason}
       coupons={data.coupons}
       slots={data.slots}
       now={currentTime()}
