@@ -2,12 +2,11 @@ import type { MediaUploadRequest, MediaUploadTicket, UploadedMedia } from "@/lib
 import type { ApiResponse } from "@/types/response/apiResponse";
 
 /**
- * live-service 미디어 용도 (MediaPurpose.java). 지금은 라이브 썸네일 하나뿐이다.
- * (임시) 호스트 프로필 사진 용도가 아직 없어 LIVE_THUMBNAIL 로 같이 올린다.
+ * live-service 미디어 용도 (MediaPurpose.java). 라이브 썸네일, 호스트 프로필 사진.
  */
-export type LiveMediaPurpose = "LIVE_THUMBNAIL";
+export type LiveMediaPurpose = "LIVE_THUMBNAIL" | "HOST_PHOTO";
 
-export const LIVE_MEDIA_PURPOSES: LiveMediaPurpose[] = ["LIVE_THUMBNAIL"];
+export const LIVE_MEDIA_PURPOSES: LiveMediaPurpose[] = ["LIVE_THUMBNAIL", "HOST_PHOTO"];
 
 /**
  * live-service 공통 미디어 업로드 (완료된 API)
