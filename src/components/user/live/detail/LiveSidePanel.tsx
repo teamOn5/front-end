@@ -16,13 +16,16 @@ import { useLiveChatFeed } from "./useLiveChatFeed";
 type Tab = "product" | "coupon" | "chat";
 
 /**
- * 오른쪽 탭 영역: 상품 / 쿠폰 / 채팅.
+ * 오른쪽 탭 영역: 상품 / 쿠폰 / 채팅. 라이브에 쿠폰이 없으면 쿠폰 탭은 빼고 둘만 보인다.
  * 탭 옆 초록 점은 "다른 탭을 보는 동안 새로 생긴 것"이 있을 때만 뜬다.
  * - 쿠폰: 받을 수 있는 쿠폰이 남아 있으면 (다 받으면 사라진다, 새로 공개되면 다시 뜬다)
  * - 채팅: 마지막으로 채팅 탭을 본 뒤 새 메시지가 오면 (채팅 탭에 들어가면 사라진다)
  */
 export function LiveSidePanel({ detail }: { detail: LiveDetailBody }) {
-  const [tab, setTab] = useState<Tab>("product");
+  const [selected, setTab] = useState<Tab>("product");
+  const hasCoupons = detail.coupons.length > 0;
+  // 쿠폰 탭을 보던 중에 쿠폰이 없어지면 상품 탭으로
+  const tab = selected === "coupon" && !hasCoupons ? "product" : selected;
   const now = useNow();
   const [claimed, setClaimed] = useState<string[]>([]);
   const feed = useLiveChatFeed(detail.liveId, isOnAir(detail.status));
@@ -48,6 +51,7 @@ export function LiveSidePanel({ detail }: { detail: LiveDetailBody }) {
     },
     { id: "chat", label: ended ? "채팅 기록" : "채팅", icon: "chat", dot: chatDot },
   ];
+  const shownTabs = tabs.filter((item) => item.id !== "coupon" || hasCoupons);
 
   return (
     <section
@@ -58,9 +62,12 @@ export function LiveSidePanel({ detail }: { detail: LiveDetailBody }) {
         <div
           role="tablist"
           aria-label="라이브 탭"
-          className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1.5"
+          className={cn(
+            "grid gap-1 rounded-2xl bg-surface p-1.5",
+            hasCoupons ? "grid-cols-3" : "grid-cols-2"
+          )}
         >
-          {tabs.map((item) => {
+          {shownTabs.map((item) => {
             const active = item.id === tab;
             return (
               <button

@@ -77,7 +77,7 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
         aria-live="polite"
         className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-4 pb-3 sm:px-5"
       >
-        <li className="flex gap-2.5 rounded-xl bg-surface px-3.5 py-3 text-xs leading-5 text-neutral-700">
+        <li className="flex gap-2.5 rounded-xl bg-surface px-3.5 py-3 text-[13px] leading-5 text-neutral-700">
           <LiveIcon name="shield" size={18} className="mt-0.5 shrink-0 text-secondary" />
           <span>
             {detail.shop?.name ?? "LIVE PICK"} 공식 라이브에 오신 것을 환영합니다. 방송 중 궁금한
@@ -110,7 +110,7 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
                 {message.sender.nickname.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                <p className="flex flex-wrap items-center gap-1.5 text-[13px]">
                   <span className={cn("font-semibold", staff ? "text-secondary" : "text-neutral")}>
                     {staff
                       ? `${role === "진행자" ? "호스트" : role}_${message.sender.nickname}`
@@ -121,16 +121,13 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
                       {role}
                     </span>
                   ) : null}
-                  <time
-                    className="font-mono text-[11px] text-neutral-400"
-                    dateTime={message.createdAt}
-                  >
+                  <time className="font-mono text-xs text-neutral-400" dateTime={message.createdAt}>
                     {clock(message.createdAt)}
                   </time>
                 </p>
                 <p
                   className={cn(
-                    "mt-1 inline-block max-w-full rounded-xl rounded-tl-sm px-3 py-2 text-[13px] leading-5 break-words whitespace-pre-wrap",
+                    "mt-1 inline-block max-w-full rounded-xl rounded-tl-sm px-3 py-2 text-[15px] leading-6 break-words whitespace-pre-wrap",
                     staff ? "bg-tertiary/70 text-neutral" : "bg-surface text-neutral-700"
                   )}
                 >
@@ -237,21 +234,18 @@ function PinnedMessages({ messages }: { messages: LiveChatMessage[] }) {
                 {message.sender.nickname.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-1.5 text-xs">
+                <p className="flex flex-wrap items-center gap-1.5 text-[13px]">
                   <span className="rounded bg-primary px-1.5 py-px text-[10px] font-semibold text-white">
                     {role}
                   </span>
                   <span className="font-semibold text-secondary">{message.sender.nickname}</span>
-                  <time
-                    className="font-mono text-[11px] text-neutral-400"
-                    dateTime={message.createdAt}
-                  >
+                  <time className="font-mono text-xs text-neutral-400" dateTime={message.createdAt}>
                     {clock(message.createdAt)}
                   </time>
                 </p>
                 <p
                   className={cn(
-                    "mt-0.5 text-[13px] leading-5 break-words whitespace-pre-wrap text-neutral",
+                    "mt-0.5 text-[15px] leading-6 break-words whitespace-pre-wrap text-neutral",
                     !open && "line-clamp-2"
                   )}
                 >

@@ -103,7 +103,7 @@ export function LiveStageChat({ chat, chatEnabled }: { chat: StudioChat; chatEna
                     role && "-mx-1.5 rounded-lg bg-accent/15 px-1.5 py-1"
                   )}
                 >
-                  <span className="flex items-center gap-1.5 text-xs">
+                  <span className="flex items-center gap-1.5 text-[13px]">
                     {role ? (
                       <span className="rounded bg-accent px-1.5 py-0.5 text-[10px] leading-none font-bold text-primary">
                         {role}
@@ -116,7 +116,7 @@ export function LiveStageChat({ chat, chatEnabled }: { chat: StudioChat; chatEna
                       {liveClock(message.createdAt)}
                     </span>
                   </span>
-                  <span className="text-sm leading-relaxed break-words text-white sm:text-[15px]">
+                  <span className="text-base leading-relaxed break-words text-white sm:text-[17px]">
                     {message.content}
                   </span>
                 </li>

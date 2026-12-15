@@ -125,7 +125,7 @@ export function LiveStudioChat({
             messages.map((message) => {
               const role = ROLE_LABEL[message.sender.role];
               return (
-                <li key={message.messageUuid} className="flex gap-2 text-sm leading-relaxed">
+                <li key={message.messageUuid} className="flex gap-2 text-base leading-relaxed">
                   <span className="shrink-0 pt-0.5 font-mono text-[11px] text-neutral-400 tabular-nums">
                     {liveClock(message.createdAt)}
                   </span>
