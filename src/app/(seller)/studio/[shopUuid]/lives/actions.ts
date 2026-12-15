@@ -251,14 +251,14 @@ export async function sellerSendChatAction(
   if (!access.ok) return access;
   // 판매자 대시보드에서 치는 채팅은 쇼핑몰(판매자) 메시지. 이름은 쇼핑몰 이름
   const { shop } = await getStudioContext(shopUuid);
-  const response = await liveChatService().send(
+  const response = await liveChatService().send?.(
     { accessToken: access.request.accessToken },
     liveId,
     { clientMessageId, content: text },
     { nickname: shop.name, role: "SELLER" }
   );
-  if (!response.data)
-    return { ok: false, message: response.message || "메시지를 보내지 못했어요." };
+  if (!response?.data)
+    return { ok: false, message: response?.message || "메시지를 보내지 못했어요." };
   return { ok: true, data: response.data };
 }
 

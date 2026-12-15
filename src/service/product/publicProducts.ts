@@ -10,7 +10,10 @@ export type PublicProduct = {
   regularPrice: number;
   salePrice: number | null;
   saleStatus: string;
-  contents: { representativeImage: { imageUrl: string | null } | null } | null;
+  contents: {
+    representativeImage: { imageUrl: string | null } | null;
+    [key: string]: unknown;
+  } | null;
 };
 
 /** product-service ProductPageResponse (공통 응답으로 감싸지 않는다) */

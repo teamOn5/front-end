@@ -111,8 +111,11 @@ export async function sendChatAction(
   if (text.length > LIVE_CHAT_MAX_LENGTH) {
     return { ok: false, message: `채팅은 ${LIVE_CHAT_MAX_LENGTH}자까지 보낼 수 있어요.` };
   }
-  const response = await liveChatService().send(viewer, liveId, { clientMessageId, content: text });
-  if (!response.data)
-    return { ok: false, message: response.message || "메시지를 보내지 못했어요." };
+  const response = await liveChatService().send?.(viewer, liveId, {
+    clientMessageId,
+    content: text,
+  });
+  if (!response?.data)
+    return { ok: false, message: response?.message || "메시지를 보내지 못했어요." };
   return { ok: true, data: response.data };
 }

@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 
-import { sendChatAction } from "@/actions/live/liveActions";
 import { cn } from "@/lib/cn";
 import { clock, isOnAir, LIVE_CHAT_MAX_LENGTH } from "@/lib/live/liveRules";
-import { randomId } from "@/lib/randomId";
 import type { ChatSenderRole, LiveChatMessage } from "@/service/live/chat/liveChatPort";
 import type { LiveDetailBody } from "@/service/live/detail/liveDetailPort";
 
@@ -28,12 +26,12 @@ const AVATAR_COLORS = [
 ];
 
 /**
- * 채팅 탭. LIVE-23 내역, LIVE-24 보내기.
+ * 채팅 탭. LIVE-23 내역, 보내기·받기는 소켓.
  * 내역은 오른쪽 패널이 읽어서 넘겨준다 (useLiveChatFeed).
  * 방송이 끝나면 "채팅 기록"으로 읽기만 한다.
  */
 export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: LiveChatFeed }) {
-  const { messages, loaded, append } = feed;
+  const { messages, loaded } = feed;
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -41,7 +39,6 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
   const stickRef = useRef(true);
   const onAir = isOnAir(detail.status);
   const canSend = detail.status === "RUNNING";
-  const liveId = detail.liveId;
 
   // 맨 아래를 보고 있을 때만 새 메시지를 따라 내려간다
   useEffect(() => {
@@ -58,14 +55,13 @@ export function LiveChatTab({ detail, feed }: { detail: LiveDetailBody; feed: Li
     if (!content || pending) return;
     setError(null);
     startTransition(async () => {
-      const result = await sendChatAction(liveId, randomId(), content);
-      if (!result.ok) {
-        setError(result.message);
+      stickRef.current = true;
+      const failed = await feed.send(content);
+      if (failed) {
+        setError(failed);
         return;
       }
       setText("");
-      stickRef.current = true;
-      append(result.data);
     });
   };
 

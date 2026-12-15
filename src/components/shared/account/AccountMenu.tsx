@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { signOut } from "next-auth/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { signOutTo } from "@/lib/auth/signOutTo";
 
 /** 오른쪽 위 프로필: 누르면 [마이페이지 · 로그아웃] */
 export function AccountMenu({
@@ -58,7 +58,7 @@ export function AccountMenu({
           <Link href="/mypage" onClick={() => setOpen(false)} className={itemClass}>
             마이페이지
           </Link>
-          <button type="button" onClick={() => signOut({ callbackUrl })} className={itemClass}>
+          <button type="button" onClick={() => signOutTo(callbackUrl)} className={itemClass}>
             로그아웃
           </button>
         </div>

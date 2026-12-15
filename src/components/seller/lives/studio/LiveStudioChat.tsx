@@ -63,7 +63,9 @@ export function LiveStudioChat({
   };
 
   const viewers = new Set(
-    messages.filter((item) => item.sender.role === "VIEWER").map((item) => item.sender.nickname)
+    messages
+      .filter((item) => item.sender.role === "VIEWER")
+      .map((item) => item.sender.userUuid ?? item.sender.nickname)
   ).size;
 
   return (

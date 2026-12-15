@@ -6,6 +6,7 @@ import {
   sellerChatMessagesAction,
   sellerSendChatAction,
 } from "@/app/(seller)/studio/[shopUuid]/lives/actions";
+import { useLiveChatStream } from "@/components/live/useLiveChatStream";
 import { LIVE_CHAT_REFRESH_MS } from "@/lib/live/liveRules";
 import { randomId } from "@/lib/randomId";
 import type { LiveChatMessage } from "@/service/live/chat/liveChatPort";
@@ -21,17 +22,17 @@ export type StudioChat = {
 
 /**
  * 판매자 대시보드 채팅 (화면 위 채팅 · 채팅 탭이 같이 쓴다).
- * (임시) 실시간 소켓(LIVE-31)이 생기기 전까지 방송 중에는 몇 초마다 다시 읽는다.
+ * 실시간은 소켓으로 받고, 방송 중 몇 초마다 다시 읽는 것은 끊긴 사이를 채우기 위해서다.
  */
 export function useStudioChat(shopUuid: string, liveId: string, phase: StudioPhase): StudioChat {
-  const [messages, setMessages] = useState<LiveChatMessage[]>([]);
+  const { messages, add, sendOverSocket } = useLiveChatStream(liveId, phase === "onAir");
   const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     const result = await sellerChatMessagesAction(shopUuid, liveId);
-    if (result.ok) setMessages(result.data);
+    if (result.ok) add(result.data);
     setLoaded(true);
-  }, [shopUuid, liveId]);
+  }, [shopUuid, liveId, add]);
 
   useEffect(() => {
     // 방송 전에는 채팅이 없다
@@ -49,16 +50,15 @@ export function useStudioChat(shopUuid: string, liveId: string, phase: StudioPha
     async (content: string) => {
       const text = content.trim();
       if (!text) return "메시지를 입력해 주세요.";
+      // 판매자 메시지는 고정으로 보낸다 (서버는 판매자 토큰일 때만 받아 준다)
+      const sent = sendOverSocket(text, true);
+      if (sent) return sent;
       const result = await sellerSendChatAction(shopUuid, liveId, randomId(), text);
       if (!result.ok) return result.message;
-      setMessages((list) =>
-        list.some((item) => item.messageUuid === result.data.messageUuid)
-          ? list
-          : [...list, result.data]
-      );
+      add([result.data]);
       return null;
     },
-    [shopUuid, liveId]
+    [shopUuid, liveId, add, sendOverSocket]
   );
 
   return { messages, loaded, send };
