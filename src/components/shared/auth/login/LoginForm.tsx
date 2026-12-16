@@ -182,7 +182,14 @@ export function LoginForm() {
           </div>
 
           {/* method="post": 화면 스크립트가 아직 안 붙었을 때(느린 연결 · 개발 서버 차단) 브라우저가 폼을 그냥 보내도 아이디·비밀번호가 주소창(?password=…)에 남지 않게 */}
-          <form method="post" onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
+          {/* autoComplete="off" + 흔하지 않은 name: 브라우저가 입력한 아이디를 자동완성 기록으로 남기지 않게 (구글 계정 동기화로 다른 PC 에 퍼지는 것도 막는다) */}
+          <form
+            method="post"
+            onSubmit={handleSubmit}
+            noValidate
+            autoComplete="off"
+            className="mt-7 space-y-4"
+          >
             {resetDone && (
               <p
                 role="status"
@@ -200,8 +207,8 @@ export function LoginForm() {
               </label>
               <input
                 id="login-id"
-                name="loginId"
-                autoComplete={DEMO_LOGIN_ON ? "off" : "username"}
+                name="lp-account"
+                autoComplete="off"
                 value={loginId}
                 onChange={(event) => setLoginId(event.target.value)}
                 placeholder="아이디 입력"
@@ -217,8 +224,8 @@ export function LoginForm() {
               </label>
               <PasswordInput
                 id="login-password"
-                name="password"
-                autoComplete={DEMO_LOGIN_ON ? "off" : "current-password"}
+                name="lp-secret"
+                autoComplete="off"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="비밀번호 입력"
