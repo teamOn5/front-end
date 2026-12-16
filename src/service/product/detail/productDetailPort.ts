@@ -17,6 +17,11 @@ import type {
 /** 상세 이미지 최대 장수 (product-service detailImages @Size(max = 10)) */
 export const PRODUCT_DETAIL_IMAGE_MAX = 10;
 
+/** (임시) 비회원 상세: 공개 목록을 다 읽었는데 없는 상품 (비공개 · 판매 종료 등) */
+export const GUEST_PRODUCT_MISSING = "GUEST_PRODUCT_MISSING";
+/** (임시) 비회원 상세: 공개 목록을 읽지 못해 찾지 못함 */
+export const GUEST_PRODUCT_FAILED = "GUEST_PRODUCT_FAILED";
+
 export type StoreProductOption = {
   /** product-service 옵션 조합 UUID (combinationUuid) — 장바구니 · 주문에 쓴다 */
   optionId: string;

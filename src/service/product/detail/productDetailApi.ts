@@ -4,6 +4,8 @@ import { getProductService } from "@/service/product/publicProducts";
 import { storefrontService } from "@/service/shop/storefront";
 
 import {
+  GUEST_PRODUCT_FAILED,
+  GUEST_PRODUCT_MISSING,
   PRODUCT_DETAIL_IMAGE_MAX,
   type ProductDetailPort,
   type StoreProductDetail,
@@ -81,23 +83,29 @@ async function shopNameOf(shopUuid: string) {
 /** 진짜 product-service 공개 상품 상세 */
 export const productDetailApi: ProductDetailPort = {
   async getProduct(productId) {
-    // 상세 조회는 로그인 토큰이 있어야 한다 (없으면 401)
+    // 게이트웨이는 상세 조회에 로그인 토큰을 요구한다 (없으면 401 → 아래에서 공개 목록으로 대신)
     const accessToken = (await readSession())?.accessToken;
     const response = await getProductService<ProductDetailResponse>(
       `/api/v1/products/${encodeURIComponent(productId)}`,
       { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined }
     );
     let body = response.data;
-    // 비회원은 상세가 401 이라 공개 목록에서 찾아 보여 준다 (설명은 없다). 못 찾으면 로그인 창
-    const guest = response.status === 401 && !accessToken;
+    // 상품 상세는 비회원도 본다. 게이트웨이가 401 을 주면(비회원 · 만료된 토큰) 공개 목록에서 찾아 보여 준다 (설명은 없다).
+    // 못 찾으면 401 그대로 두고(가짜 데이터로 바꾸지 않게) code 로 이유를 알린다 → 화면은 안내 문구 (로그인 창 X)
+    const guest = response.status === 401;
     if (guest) {
-      const product = await findPublicProduct(productId);
-      if (product)
-        body = {
-          product: product as ProductDetailResponse["product"],
-          productDescription: null,
-          detailContent: null,
+      const found = await findPublicProduct(productId);
+      if (found.state !== "found")
+        return {
+          ...response,
+          code: found.state === "missing" ? GUEST_PRODUCT_MISSING : GUEST_PRODUCT_FAILED,
+          data: null,
         };
+      body = {
+        product: found.product as ProductDetailResponse["product"],
+        productDescription: null,
+        detailContent: null,
+      };
     }
     if (!body?.product) return { ...response, data: null };
 
