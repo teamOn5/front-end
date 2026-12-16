@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { LoginRequiredNotice } from "@/components/shared/feedback/LoginRequiredNotice";
 import { NoticeDialog } from "@/components/shared/feedback/NoticeDialog";
 import { Logo } from "@/components/shared/logo/Logo";
+import { DEMO_LOGIN_ON, demoAccountFor } from "@/config/auth/demoLogin";
 import { authLinks, homeForRole, safeCallbackUrl, signupHref } from "@/config/auth/links";
 import { isServerTrouble } from "@/lib/api/apiErrors";
 import { loginErrorMessage, unpackAuthError } from "@/lib/auth/authErrors";
@@ -49,11 +50,11 @@ export function LoginForm() {
   // 일반 회원이 판매자 화면에 들어오려다 돌아온 경우
   const sellerDenied = searchParams.get("denied") === "1";
 
-  const [tab, setTab] = useState<SignUpRole>(
-    searchParams.get("type") === "seller" ? "SELLER" : "MEMBER"
-  );
-  const [loginId, setLoginId] = useState("");
-  const [password, setPassword] = useState("");
+  const initialTab: SignUpRole = searchParams.get("type") === "seller" ? "SELLER" : "MEMBER";
+  const [tab, setTab] = useState<SignUpRole>(initialTab);
+  // 시연 모드면 탭에 맞는 계정을 처음부터 채워 둔다 (비밀번호는 가려진 채로)
+  const [loginId, setLoginId] = useState(() => demoAccountFor(initialTab)?.loginId ?? "");
+  const [password, setPassword] = useState(() => demoAccountFor(initialTab)?.password ?? "");
   const [keepLogin, setKeepLogin] = useState(false);
   const [saveId, setSaveId] = useState(false);
   const [error, setError] = useState(sellerDenied ? SELLER_ONLY_MESSAGE : "");
@@ -63,6 +64,12 @@ export function LoginForm() {
 
   // 저장한 아이디 · 로그인 유지 체크를 브라우저에서 꺼낸다 (서버 렌더에는 없음)
   useEffect(() => {
+    // 시연 중에는 브라우저에 아이디 · 로그인 유지 값을 남기지 않는다 (예전에 남은 값도 지운다)
+    if (DEMO_LOGIN_ON) {
+      window.localStorage.removeItem(SAVED_ID_KEY);
+      window.localStorage.removeItem(KEEP_KEY);
+      return;
+    }
     const saved = window.localStorage.getItem(SAVED_ID_KEY);
     const keep = window.localStorage.getItem(KEEP_KEY) === "true";
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 마운트 뒤에만 읽을 수 있다
@@ -70,6 +77,15 @@ export function LoginForm() {
     setSaveId(Boolean(saved));
     setKeepLogin(keep);
   }, []);
+
+  function selectTab(role: SignUpRole) {
+    setTab(role);
+    const demo = demoAccountFor(role);
+    if (!demo) return;
+    setLoginId(demo.loginId);
+    setPassword(demo.password);
+    setError("");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,9 +111,11 @@ export function LoginForm() {
       return;
     }
 
-    if (saveId) window.localStorage.setItem(SAVED_ID_KEY, loginId.trim());
-    else window.localStorage.removeItem(SAVED_ID_KEY);
-    window.localStorage.setItem(KEEP_KEY, String(keepLogin));
+    if (!DEMO_LOGIN_ON) {
+      if (saveId) window.localStorage.setItem(SAVED_ID_KEY, loginId.trim());
+      else window.localStorage.removeItem(SAVED_ID_KEY);
+      window.localStorage.setItem(KEEP_KEY, String(keepLogin));
+    }
 
     const session = await getSession();
     const role = session?.role ?? "MEMBER";
@@ -148,7 +166,7 @@ export function LoginForm() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setTab(item.role)}
+                  onClick={() => selectTab(item.role)}
                   className={cn(
                     "flex h-10 items-center justify-center gap-2 rounded-lg text-[13px] font-medium transition sm:text-sm",
                     active
@@ -183,7 +201,7 @@ export function LoginForm() {
               <input
                 id="login-id"
                 name="loginId"
-                autoComplete="username"
+                autoComplete={DEMO_LOGIN_ON ? "off" : "username"}
                 value={loginId}
                 onChange={(event) => setLoginId(event.target.value)}
                 placeholder="아이디 입력"
@@ -200,7 +218,7 @@ export function LoginForm() {
               <PasswordInput
                 id="login-password"
                 name="password"
-                autoComplete="current-password"
+                autoComplete={DEMO_LOGIN_ON ? "off" : "current-password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="비밀번호 입력"
